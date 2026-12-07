@@ -2347,23 +2347,45 @@
     if(completed)refreshCompletedReferences(i,false);
     else{drawDirs();$('boardState').textContent='Referencia '+names[i]+' invertida. Es una elección válida.';}
   }
-  function refreshCompletedReferences(index,six){
-    // A changed reference multiplies exactly one coefficient column by −1.
-    // Source voltages, traversal senses and physical branch currents stay fixed.
+  function invertCompletedMesh(index,six){
+    if(!solutionComplete(six))return;
+    const model=six?A6:S,loop=(six?A6.done:S.loops)[index];
+    if(!loop)return;
+    // Invert the entire KVL row, including its independent voltage term.
+    // Reversing the traversal also reverses the order of the component terms.
+    const negate=v=>v===0?0:-v;
+    const reverseTerms=terms=>terms.slice().reverse().map(term=>({...term,v:negate(term.v)}));
+    loop.cw=!loop.cw;model.meshDirections[index]=loop.cw;
+    if(model.loop===index)model.cw=loop.cw;
+    loop.row=loop.row.map(negate);
     if(six){
-      for(const row of A6.rowsR)for(const term of row)if(term.i===index)term.v*=-1;
+      loop.b=negate(loop.b);
+      A6.rowsR[index]=reverseTerms(A6.rowsR[index]);
+      A6.rowsU[index]=reverseTerms(A6.rowsU[index]);
+    }else{
+      loop.source=negate(loop.source);
+      loop.resistors=reverseTerms(loop.resistors);
+      loop.sources=reverseTerms(loop.sources);
+    }
+    refreshCompletedReferences(index,six,true);
+  }
+  function refreshCompletedReferences(index,six,mesh=false){
+    // A changed branch reference negates a column; a changed mesh traversal
+    // negates one entire KVL row. Both preserve the physical branch currents.
+    if(six){
+      if(!mesh)for(const row of A6.rowsR)for(const term of row)if(term.i===index)term.v*=-1;
       $('advKCLtext').innerHTML=sixKCLRows();sixRenderRows();sixRenderMatrix();
-      if(A6.solveMethod==='direct'){A6.finalCurrents[index]*=-1;sixRenderSolve();}
+      if(A6.solveMethod==='direct'){if(!mesh)A6.finalCurrents[index]*=-1;sixRenderSolve();}
       else if(A6.solveMethod==='matrix')sixStartMatrixSolve(true);else sixStartSolve(true);
     }else{
-      for(const loop of S.loops){loop.row[index]*=-1;for(const term of loop.resistors)if(term.i===index)term.v*=-1;}
+      if(!mesh)for(const loop of S.loops){loop.row[index]*=-1;for(const term of loop.resistors)if(term.i===index)term.v*=-1;}
       drawFinished();renderBoardEquations();drawMatrix();
       const {A,b}=system();document.querySelectorAll('#matrixInputs input').forEach(el=>{el.value=String(Number(el.dataset.col)===3?b[Number(el.dataset.row)]:A[Number(el.dataset.row)][Number(el.dataset.col)]);el.classList.add('correct');});show('goSolve',true);
       $('solveNodal').textContent='Nudo '+(S.nodeSelected||'A')+' (Σ I entran = Σ I salen): '+nodeSides();
       $('solveMesh1').textContent='Malla 1: '+coefEq(A[1],b[1]);$('solveMesh2').textContent='Malla 2: '+coefEq(A[2],b[2]);
       analyzeNode(true);renderSteps();
     }
-    $('boardState').textContent='Referencia '+(six?NAMES6:names)[index]+' invertida. Ecuaciones, matriz, desarrollo y resultados recalculados.';
+    $('boardState').textContent=mesh?'Malla '+(index+1)+' · giro '+((six?A6.done:S.loops)[index].cw?'horario':'antihorario')+'. Ecuaciones, matriz y desarrollo recalculados. Las intensidades de rama no cambian.':'Referencia '+(six?NAMES6:names)[index]+' invertida. Ecuaciones, matriz, desarrollo y resultados recalculados.';
   }
   function terms(parts,kind){
     if(!parts.length)return '0';
@@ -2450,7 +2472,7 @@
     const positions=six?[[247,139,160,194],[497,139,160,194],[350,259,278,316]]:[[246,166,190,237],[445,166,190,237]];
     const [x,titleY,statusY,turnY]=positions[index],selected=model.loop===index;
     const operation=selected&&model.meshDirectionsConfirmed&&(!six||model.stage==='loops')?(six?(model.pass==='R'?'Σ I·R':'Σ U'):(model.pass==='resistors'?'Σ I·R':'Σ U')):null;
-    return `<g data-mesh-summary="${index}">`+meshStatusLabel(index,x,titleY,statusY,(six?'M':'MALLA ')+(index+1),done,selected,six,operation)+meshTurnIcon(index,x,turnY,cw,done,!six||model.stage==='loops',six?28:36)+`</g>`;
+    return `<g data-mesh-summary="${index}">`+meshStatusLabel(index,x,titleY,statusY,(six?'M':'MALLA ')+(index+1),done,selected,six,operation)+meshTurnIcon(index,x,turnY,cw,done,solutionComplete(six)||(!done&&(!six||model.stage==='loops')),six?28:36)+`</g>`;
   }
   function setTransportState(id,state){
     const button=$(id),labels={ready:'Iniciar recorrido',running:'Detener recorrido',paused:'Reanudar recorrido',waiting:'Continuar recorrido',blocked:'Recorrido detenido: completa el término para continuar',complete:'Malla completada'};
@@ -2470,7 +2492,7 @@
     if(id==='advance')nextInLoop();else sixNext();
   }
   function meshTurnIcon(index,x,y,cw,done,enabled=true,size=36){
-    const disabled=!enabled||done;
+    const disabled=!enabled;
     return `<g class="mesh-turn" data-mesh-turn="${index}" role="button" tabindex="${disabled?-1:0}" aria-label="Invertir giro de malla ${index+1}" aria-disabled="${disabled}"><rect class="mesh-turn-hit" x="${x-(size+14)/2}" y="${y-(size+12)/2}" width="${size+14}" height="${size+12}" rx="9"/><text class="mesh-label" x="${x}" y="${y+size*.39}" text-anchor="middle" style="fill:var(--paint-8ce7ef,#8ce7ef);font:700 ${size}px sans-serif">${cw?'↻':'↺'}</text></g>`;
   }
   function drawSelectedMesh(index,face,cw){
@@ -2498,7 +2520,9 @@
     layer.querySelectorAll('[data-mesh-turn]').forEach(el=>bindClickable(el,()=>activateMesh(Number(el.dataset.meshTurn),true)));
   }
   function activateMesh(index,invert=false){
-    if(active.kind==='multi'){
+    const six=active.kind==='multi';
+    if(invert&&active.kind!=='network'&&solutionComplete(six)){invertCompletedMesh(index,six);return;}
+    if(six){
       if(A6.stage!=='loops'||A6.running||A6.waiting)return;
       if(index!==A6.loop)sixSelectLoop(index);
       if(invert&&!A6.done[index])sixSetOrient(!A6.cw);
@@ -3162,7 +3186,7 @@
       rp.innerHTML=ok?'Verificado: <b>A · I = b</b>.':'Error interno: los resultados no satisfacen la matriz.';
       if(ok&&!S.finished){S.finished=true;S.score+=250;updateHeader();$('boardState').textContent='NIVEL COMPLETADO · tres ecuaciones correctas, tres intensidades verificadas.'}
     }
-    setHeroVictory(solved&&S.finished);syncPhaseNavigation();
+    drawDirectMeshDirections();setHeroVictory(solved&&S.finished);syncPhaseNavigation();
   }
   $('nextStep').onclick=()=>{const steps=buildSteps();if(S.step<steps.length){S.step++;renderSteps()}};
   // La repetición se configura en initBoardActions para regresar a la elección del método.
@@ -3825,7 +3849,7 @@
     }
     $('advSolveNext').disabled=done;show('advSolveNext',!['matrix','direct'].includes(A6.solveMethod));$('advSolveNext').textContent=done?'Ejercicio completado ✓':'Siguiente paso →';
     if(solved){$('percent').textContent='100%';if(!A6.completedScore){A6.completedScore=true;S.score+=250;$('score').textContent=String(S.score).padStart(4,'0')}}
-    setHeroVictory(solved&&A6.finalGood);syncPhaseNavigation();
+    drawDirectMeshDirections();setHeroVictory(solved&&A6.finalGood);syncPhaseNavigation();
   }
   $('advStart').onclick=sixNodeStart;
   $('advNext').onclick=()=>toggleTransport('advNext');$('advToMatrix').onclick=()=>openSimplification(true);
@@ -4822,9 +4846,11 @@
     $('solveDirect').onclick=()=>solveCircuitDirectly();
   }
   function drawDirectMeshDirections(){
-    const six=active.kind==='multi';
-    $('directMeshDirections').innerHTML=(six?[0,1,2]:[0,1]).map(i=>meshSummaryMarkup(i,six)).join('');
-    layoutCurrentAnnotations();
+    // Shared by direct, algebraic and matrix solutions, only after completion.
+    const six=active.kind==='multi',layer=$('directMeshDirections');
+    if(active.kind==='network'||!solutionComplete(six)){layer.replaceChildren();return;}
+    layer.innerHTML=(six?[0,1,2]:[0,1]).map(i=>meshSummaryMarkup(i,six)).join('');
+    bindMeshTurns(layer);layoutCurrentAnnotations();
   }
   function solveCircuitDirectly(){
     try{
@@ -4857,7 +4883,7 @@
       });
       S.solveMethod='direct';S.step=0;S.finalVerified=true;show('nodeEqPanel',true);$('nodeEq').textContent=nodeSides();phase(4);
     }
-    $('phaseHead').textContent='Fase 3 · Resolución';$('phaseChip').textContent='RESULTADOS';drawDirectMeshDirections();syncBoardActions();
+    $('phaseHead').textContent='Fase 3 · Resolución';$('phaseChip').textContent='RESULTADOS';syncBoardActions();
     }catch(error){currentPlacementNotice('No se ha podido resolver el circuito: '+error.message);}
   }
 
