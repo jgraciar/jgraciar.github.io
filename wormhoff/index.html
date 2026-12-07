@@ -861,7 +861,7 @@
   .hero-moving .hero-face{animation:heroTravelFace .9s ease-in-out infinite}
   @keyframes heroTravelFace{0%,100%{transform:translateY(0)}50%{transform:translateY(-.4px)}}
   .hero-victory-pose{display:none;pointer-events:none}
-  :root[data-hide-victory-hero="true"] #hero.hero-victory{visibility:hidden;pointer-events:none}
+  :root[data-hide-victory-hero="true"] #hero.hero-victory,:root[data-hide-victory-hero="true"] #hero.hero-victory *{visibility:hidden!important;pointer-events:none!important}
   #hero.hero-victory #heroShape{transform:none}
   .hero-victory .hero-victory-pose{display:block}
   .hero-victory .hero-eyes,.hero-victory .hero-hand,.hero-victory .hero-open-smile,.hero-victory .hero-pain,.hero-victory .hero-eyebrow{opacity:0}
@@ -1213,7 +1213,7 @@
   <div class="settings-fields">
     <label for="symbolStandard">Simbología<select id="symbolStandard"><option value="iec">IEC · rectangular</option><option value="ansi">ANSI · zigzag</option></select></label>
     <label for="languageSetting">Idioma<select id="languageSetting"><option value="es">Español</option><option value="en">English</option></select></label>
-    <label for="themeSetting">Apariencia<select id="themeSetting"><option value="system">El del sistema</option><option value="dark">Modo oscuro</option><option value="light">Modo claro</option></select></label><label class="grid-setting"><input id="gridSetting" type="checkbox"> Mostrar rejilla de fondo del circuito</label><label class="grid-setting"><input id="victoryHeroSetting" type="checkbox" checked> Mostrar gusano al finalizar</label>
+    <label for="themeSetting">Apariencia<select id="themeSetting"><option value="system">El del sistema</option><option value="dark">Modo oscuro</option><option value="light">Modo claro</option></select></label><label class="grid-setting"><input id="gridSetting" type="checkbox"> Mostrar rejilla de fondo del circuito</label><label class="grid-setting"><input id="victoryHeroSetting" type="checkbox"> Mostrar gusano al finalizar</label>
     <label for="speedSetting"><span>Velocidad de Wormhoff</span><div class="speed-row"><input type="range" id="speedSetting" min="25" max="200" step="5" value="100"><output id="speedValue" for="speedSetting">100%</output></div></label>
   </div>
 </dialog>
@@ -1263,7 +1263,7 @@
   document.addEventListener('pointercancel',endHeroPress);
   window.addEventListener('blur',()=>endHeroPress());
   $('hero').addEventListener('contextmenu',e=>e.preventDefault());
-  const wormhoffSettings={theme:'system',language:'es',speed:100,grid:false,showVictoryHero:true};
+  const wormhoffSettings={theme:'system',language:'es',speed:100,grid:false,showVictoryHero:false};
   const S={phase:0,simplifying:false,simplified:false,currentNumbers:[null,null,null],currentPositions:[null,null,null],meshDirections:[true,true],meshDirectionsConfirmed:false,signs:[1,-1,-1],score:0,nodeDone:false,nodeSelected:null,nodeIds:[],nodeChoices:[],nodeSelectionConfirmed:false,loops:[null,null],scoredLoops:[false,false],loopBonusAwarded:false,loop:0,cw:true,pass:"resistors",route:null,waypoint:-1,legIndex:0,flowBranch:null,flowReq:null,es:[],rs:[],animating:false,motionActive:false,manualPaused:false,finished:false,step:0};
   const X=[146,345,544],TOP=74,BOT=360,SY=136,RY=235;
   const names=['I₁','I₂','I₃'];
@@ -4493,13 +4493,14 @@
     try{const saved=JSON.parse(localStorage.getItem('wormhoff-settings')||'{}');
       if(['dark','light','system'].includes(saved.theme))wormhoffSettings.theme=saved.theme;
       if(typeof saved.grid==='boolean')wormhoffSettings.grid=saved.grid;
-      if(typeof saved.showVictoryHero==='boolean')wormhoffSettings.showVictoryHero=saved.showVictoryHero;
+      // Existing installations also start with the victory pose hidden.
+      if(saved.victoryHeroPreferenceVersion===2&&typeof saved.showVictoryHero==='boolean')wormhoffSettings.showVictoryHero=saved.showVictoryHero;
       if(['es','en'].includes(saved.language))wormhoffSettings.language=saved.language;
       if(Number.isFinite(saved.speed)&&saved.speed>=25&&saved.speed<=200)wormhoffSettings.speed=saved.speed;
     }catch{}
     const scheme=matchMedia('(prefers-color-scheme: light)');
     const apply=()=>{document.documentElement.dataset.theme=wormhoffSettings.theme==='system'?(scheme.matches?'light':'dark'):wormhoffSettings.theme;document.querySelector('meta[name="color-scheme"]').content=document.documentElement.dataset.theme;};
-    const save=()=>{try{localStorage.setItem('wormhoff-settings',JSON.stringify(wormhoffSettings));}catch{}};
+    const save=()=>{try{localStorage.setItem('wormhoff-settings',JSON.stringify({...wormhoffSettings,victoryHeroPreferenceVersion:2}));}catch{}};
     $('victoryHeroSetting').checked=wormhoffSettings.showVictoryHero;
     const applyVictoryHero=()=>{document.documentElement.dataset.hideVictoryHero=String(!wormhoffSettings.showVictoryHero);};
     applyVictoryHero();
