@@ -590,6 +590,196 @@ dictionaries.ar=new Map<string,string>(Object.entries({
  "Capacitive": "سعوي",
  "Show Ω Unit": "إظهار وحدة Ω"
 }));
+const photovoltaicKeys = [
+ "Origen de la alimentación CC", "Datos introducidos", "Elementos conectados",
+ "Generador fotovoltaico", "Tensión de circuito abierto Voc (V)",
+ "Tensión en el punto de máxima potencia Vmp (V)", "Corriente de cortocircuito Isc (A)",
+ "Corriente en el punto de máxima potencia Imp (A)", "Irradiancia (W/m²)",
+ "Valores FV no válidos: Voc/2 ≤ Vmp < Voc e Isc/2 ≤ Imp ≤ Isc",
+ "P FV = ", "P acumulador = ", "Irradiancia = "
+] as const;
+const photovoltaicCatalan = [
+ "Origen de l’alimentació CC", "Dades introduïdes", "Elements connectats",
+ "Generador fotovoltaic", "Tensió de circuit obert Voc (V)",
+ "Tensió en el punt de màxima potència Vmp (V)", "Corrent de curtcircuit Isc (A)",
+ "Corrent en el punt de màxima potència Imp (A)", "Irradiància (W/m²)",
+ "Valors FV no vàlids: Voc/2 ≤ Vmp < Voc i Isc/2 ≤ Imp ≤ Isc",
+ "P FV", "P acumulador", "Irradiància"
+];
+const photovoltaicTranslations: Record<LabLanguage | "ar", readonly string[]> = {
+ ar: [
+  "مصدر التغذية بالتيار المستمر", "القيم المدخلة", "المكونات المتصلة",
+  "مولّد كهروضوئي", "جهد الدارة المفتوحة Voc (V)",
+  "الجهد عند نقطة القدرة القصوى Vmp (V)", "تيار القصر Isc (A)",
+  "التيار عند نقطة القدرة القصوى Imp (A)", "شدة الإشعاع الشمسي (W/m²)",
+  "قيم كهروضوئية غير صالحة: Voc/2 ≤ Vmp < Voc و Isc/2 ≤ Imp ≤ Isc",
+  "قدرة المولّد الكهروضوئي", "قدرة البطارية", "شدة الإشعاع الشمسي"
+ ],
+ ca: photovoltaicCatalan,
+ "ca-es-valencia": photovoltaicCatalan,
+ csx: [
+  "Zdroj stejnosměrného napájení", "Zadané hodnoty", "Připojené součástky",
+  "Fotovoltaický generátor", "Napětí naprázdno Voc (V)",
+  "Napětí v bodě maximálního výkonu Vmp (V)", "Zkratový proud Isc (A)",
+  "Proud v bodě maximálního výkonu Imp (A)", "Intenzita ozáření (W/m²)",
+  "Neplatné fotovoltaické hodnoty: Voc/2 ≤ Vmp < Voc a Isc/2 ≤ Imp ≤ Isc",
+  "Výkon FV", "Výkon akumulátoru", "Intenzita ozáření"
+ ],
+ da: [
+  "Kilde til jævnstrømsforsyning", "Indtastede værdier", "Tilsluttede komponenter",
+  "Solcellegenerator", "Tomgangsspænding Voc (V)",
+  "Spænding ved punktet for maksimal effekt Vmp (V)", "Kortslutningsstrøm Isc (A)",
+  "Strøm ved punktet for maksimal effekt Imp (A)", "Solindstråling (W/m²)",
+  "Ugyldige solcelleværdier: Voc/2 ≤ Vmp < Voc og Isc/2 ≤ Imp ≤ Isc",
+  "Solcelleeffekt", "Batterieffekt", "Solindstråling"
+ ],
+ de: [
+  "Gleichstromversorgung", "Eingegebene Werte", "Angeschlossene Bauteile",
+  "Photovoltaikgenerator", "Leerlaufspannung Voc (V)",
+  "Spannung am Punkt maximaler Leistung Vmp (V)", "Kurzschlussstrom Isc (A)",
+  "Strom am Punkt maximaler Leistung Imp (A)", "Bestrahlungsstärke (W/m²)",
+  "Ungültige PV-Werte: Voc/2 ≤ Vmp < Voc und Isc/2 ≤ Imp ≤ Isc",
+  "PV-Leistung", "Batterieleistung", "Bestrahlungsstärke"
+ ],
+ en: [
+  "DC input source", "Entered values", "Connected components",
+  "Photovoltaic generator", "Open-circuit voltage Voc (V)",
+  "Maximum power point voltage Vmp (V)", "Short-circuit current Isc (A)",
+  "Maximum power point current Imp (A)", "Irradiance (W/m²)",
+  "Invalid PV values: Voc/2 ≤ Vmp < Voc and Isc/2 ≤ Imp ≤ Isc",
+  "PV power", "Battery power", "Irradiance"
+ ],
+ es: photovoltaicKeys.map(key => key.endsWith(" = ") ? key.slice(0, -3) : key),
+ eu: [
+  "Korronte zuzeneko elikadura-iturria", "Sartutako balioak", "Konektatutako osagaiak",
+  "Sorgailu fotovoltaikoa", "Zirkuitu irekiko tentsioa Voc (V)",
+  "Potentzia maximoko puntuko tentsioa Vmp (V)", "Zirkuitulaburreko korrontea Isc (A)",
+  "Potentzia maximoko puntuko korrontea Imp (A)", "Irradiantzia (W/m²)",
+  "Balio fotovoltaiko baliogabeak: Voc/2 ≤ Vmp < Voc eta Isc/2 ≤ Imp ≤ Isc",
+  "Potentzia fotovoltaikoa", "Bateriaren potentzia", "Irradiantzia"
+ ],
+ fi: [
+  "Tasavirtasyötön lähde", "Syötetyt arvot", "Kytketyt komponentit",
+  "Aurinkosähkögeneraattori", "Avoimen piirin jännite Voc (V)",
+  "Suurimman tehon pisteen jännite Vmp (V)", "Oikosulkuvirta Isc (A)",
+  "Suurimman tehon pisteen virta Imp (A)", "Säteilytehotiheys (W/m²)",
+  "Virheelliset aurinkosähköarvot: Voc/2 ≤ Vmp < Voc ja Isc/2 ≤ Imp ≤ Isc",
+  "Aurinkosähköteho", "Akun teho", "Säteilytehotiheys"
+ ],
+ fr: [
+  "Source de l’alimentation CC", "Valeurs saisies", "Composants raccordés",
+  "Générateur photovoltaïque", "Tension en circuit ouvert Voc (V)",
+  "Tension au point de puissance maximale Vmp (V)", "Courant de court-circuit Isc (A)",
+  "Courant au point de puissance maximale Imp (A)", "Irradiance (W/m²)",
+  "Valeurs PV non valides : Voc/2 ≤ Vmp < Voc et Isc/2 ≤ Imp ≤ Isc",
+  "Puissance PV", "Puissance de la batterie", "Irradiance"
+ ],
+ gl: [
+  "Orixe da alimentación CC", "Datos introducidos", "Compoñentes conectados",
+  "Xerador fotovoltaico", "Tensión de circuíto aberto Voc (V)",
+  "Tensión no punto de máxima potencia Vmp (V)", "Corrente de curtocircuíto Isc (A)",
+  "Corrente no punto de máxima potencia Imp (A)", "Irradiancia (W/m²)",
+  "Valores FV non válidos: Voc/2 ≤ Vmp < Voc e Isc/2 ≤ Imp ≤ Isc",
+  "P FV", "P acumulador", "Irradiancia"
+ ],
+ it: [
+  "Sorgente di alimentazione CC", "Valori immessi", "Componenti collegati",
+  "Generatore fotovoltaico", "Tensione a circuito aperto Voc (V)",
+  "Tensione al punto di massima potenza Vmp (V)", "Corrente di cortocircuito Isc (A)",
+  "Corrente al punto di massima potenza Imp (A)", "Irradianza (W/m²)",
+  "Valori FV non validi: Voc/2 ≤ Vmp < Voc e Isc/2 ≤ Imp ≤ Isc",
+  "Potenza FV", "Potenza della batteria", "Irradianza"
+ ],
+ ja: [
+  "直流入力源", "入力した値", "接続された部品",
+  "太陽光発電器", "開放電圧 Voc (V)",
+  "最大電力点電圧 Vmp (V)", "短絡電流 Isc (A)",
+  "最大電力点電流 Imp (A)", "日射強度 (W/m²)",
+  "太陽光発電の値が無効です。条件は Voc/2 ≤ Vmp < Voc かつ Isc/2 ≤ Imp ≤ Isc です",
+  "太陽光発電電力", "蓄電池電力", "日射強度"
+ ],
+ kr: [
+  "직류 전원 공급원", "입력한 값", "연결된 부품",
+  "태양광 발전기", "개방 회로 전압 Voc (V)",
+  "최대 전력점 전압 Vmp (V)", "단락 전류 Isc (A)",
+  "최대 전력점 전류 Imp (A)", "일사 강도 (W/m²)",
+  "잘못된 태양광 발전 값: Voc/2 ≤ Vmp < Voc 및 Isc/2 ≤ Imp ≤ Isc",
+  "태양광 발전 전력", "배터리 전력", "일사 강도"
+ ],
+ nb: [
+  "Kilde for likestrømsforsyning", "Inntastede verdier", "Tilkoblede komponenter",
+  "Solcellegenerator", "Tomgangsspenning Voc (V)",
+  "Spenning ved punktet for maksimal effekt Vmp (V)", "Kortslutningsstrøm Isc (A)",
+  "Strøm ved punktet for maksimal effekt Imp (A)", "Solinnstråling (W/m²)",
+  "Ugyldige solcelleverdier: Voc/2 ≤ Vmp < Voc og Isc/2 ≤ Imp ≤ Isc",
+  "Solcelleeffekt", "Batterieffekt", "Solinnstråling"
+ ],
+ nl: [
+  "Bron van de gelijkstroomvoeding", "Ingevoerde waarden", "Aangesloten componenten",
+  "Fotovoltaïsche generator", "Openklemspanning Voc (V)",
+  "Spanning bij het maximale vermogenspunt Vmp (V)", "Kortsluitstroom Isc (A)",
+  "Stroom bij het maximale vermogenspunt Imp (A)", "Instraling (W/m²)",
+  "Ongeldige PV-waarden: Voc/2 ≤ Vmp < Voc en Isc/2 ≤ Imp ≤ Isc",
+  "PV-vermogen", "Accuvermogen", "Instraling"
+ ],
+ pl: [
+  "Źródło zasilania prądem stałym", "Wprowadzone wartości", "Podłączone elementy",
+  "Generator fotowoltaiczny", "Napięcie obwodu otwartego Voc (V)",
+  "Napięcie w punkcie mocy maksymalnej Vmp (V)", "Prąd zwarcia Isc (A)",
+  "Prąd w punkcie mocy maksymalnej Imp (A)", "Natężenie promieniowania (W/m²)",
+  "Nieprawidłowe wartości PV: Voc/2 ≤ Vmp < Voc oraz Isc/2 ≤ Imp ≤ Isc",
+  "Moc PV", "Moc akumulatora", "Natężenie promieniowania"
+ ],
+ pt: [
+  "Origem da alimentação CC", "Valores introduzidos", "Componentes ligados",
+  "Gerador fotovoltaico", "Tensão de circuito aberto Voc (V)",
+  "Tensão no ponto de máxima potência Vmp (V)", "Corrente de curto-circuito Isc (A)",
+  "Corrente no ponto de máxima potência Imp (A)", "Irradiância (W/m²)",
+  "Valores FV inválidos: Voc/2 ≤ Vmp < Voc e Isc/2 ≤ Imp ≤ Isc",
+  "Potência FV", "Potência da bateria", "Irradiância"
+ ],
+ ru: [
+  "Источник питания постоянного тока", "Введённые значения", "Подключённые компоненты",
+  "Фотоэлектрический генератор", "Напряжение холостого хода Voc (В)",
+  "Напряжение в точке максимальной мощности Vmp (В)", "Ток короткого замыкания Isc (А)",
+  "Ток в точке максимальной мощности Imp (А)", "Интенсивность солнечного излучения (Вт/м²)",
+  "Недопустимые параметры генератора: Voc/2 ≤ Vmp < Voc и Isc/2 ≤ Imp ≤ Isc",
+  "Мощность генератора", "Мощность аккумулятора", "Интенсивность солнечного излучения"
+ ],
+ sv: [
+  "Likströmskälla", "Angivna värden", "Anslutna komponenter",
+  "Solcellsgenerator", "Tomgångsspänning Voc (V)",
+  "Spänning vid maximal effektpunkt Vmp (V)", "Kortslutningsström Isc (A)",
+  "Ström vid maximal effektpunkt Imp (A)", "Solinstrålning (W/m²)",
+  "Ogiltiga solcellsvärden: Voc/2 ≤ Vmp < Voc och Isc/2 ≤ Imp ≤ Isc",
+  "Solcellseffekt", "Batterieffekt", "Solinstrålning"
+ ],
+ zh: [
+  "直流供电来源", "输入的数值", "已连接的元件",
+  "光伏发电器", "开路电压 Voc (V)",
+  "最大功率点电压 Vmp (V)", "短路电流 Isc (A)",
+  "最大功率点电流 Imp (A)", "辐照度 (W/m²)",
+  "光伏参数无效，须满足 Voc/2 ≤ Vmp < Voc 且 Isc/2 ≤ Imp ≤ Isc",
+  "光伏功率", "蓄电池功率", "辐照度"
+ ],
+ "zh-tw": [
+  "直流供電來源", "輸入的數值", "已連接的元件",
+  "太陽光電發電器", "開路電壓 Voc (V)",
+  "最大功率點電壓 Vmp (V)", "短路電流 Isc (A)",
+  "最大功率點電流 Imp (A)", "輻照度 (W/m²)",
+  "太陽光電參數無效，須符合 Voc/2 ≤ Vmp < Voc 且 Isc/2 ≤ Imp ≤ Isc",
+  "太陽光電功率", "蓄電池功率", "輻照度"
+ ]
+};
+for (const [code, translations] of Object.entries(photovoltaicTranslations)) {
+ if (translations.length !== photovoltaicKeys.length || translations.some(value => !value.trim()))
+  throw Error("Traducciones fotovoltaicas incompletas: " + code);
+ photovoltaicKeys.forEach((key, index) => {
+  const suffix = key.endsWith(" = ") ? " = " : "";
+  dictionaries[code].set(key, translations[index] + suffix);
+ });
+}
+
 export function labTranslation(language:string,key:string):string|null{
  const normalized=language.toLowerCase().replace(/_/g,"-");
  const base=normalized.split("-")[0];
