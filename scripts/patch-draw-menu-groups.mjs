@@ -17,7 +17,7 @@ const groups={
  },
  inputMenu:{
   dc:['DCVoltageElm','BatteryElm','RailElm','VarRailElm','CurrentElm'],
-  ac:['ACVoltageElm','ACRailElm','PVInverterElm'],
+  ac:['ACVoltageElm','ACRailElm','PVGeneratorElm','PVInverterElm'],
   signal:['SquareRailElm','ClockElm','SweepElm','AMElm','FMElm','NoiseElm'],
   data:['AudioInputElm','DataInputElm','ExtVoltageElm'],
   reference:['GroundElm','AntennaElm']

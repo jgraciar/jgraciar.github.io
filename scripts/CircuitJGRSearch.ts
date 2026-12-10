@@ -78,6 +78,7 @@ export function componentAliases(cls:string):string {
   [/Ammeter/,'amperimetro corriente intensidad ammeter current'],
   [/Probe/,'sonda tension voltimetro probe voltage'],
   [/PVInverter/,'inversor fotovoltaico solar photovoltaic inverter'],
+  [/PVGenerator/,'generador fotovoltaico panel solar placa fotovoltaica pv array photovoltaic generator'],
   [/Impedance/,'impedancia impedance z rlc'],
   [/Transformer/,'transformador transformer'],
   [/Switch/,'interruptor conmutador pulsador switch'],

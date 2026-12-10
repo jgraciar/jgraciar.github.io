@@ -13,3 +13,9 @@ El código fuente de **Circuit JGR 1.0** está en este mismo repositorio, dentro
 ## Pestañas en la web oficial
 
 La dirección pública `/circuitjgr.html` abre el entorno con pestañas integrado en los menús y la barra de herramientas. Cada pestaña contiene un circuito independiente, con apertura de archivos, guardado `.jgr`, cierre con confirmación si hay cambios y panel lateral ocultable. El motor compilado se conserva en `/circuitjgr-core.html`, utilizado internamente por las pestañas y las pruebas del motor. La ruta de pruebas `/tabs-experimental.html` se conserva para compatibilidad.
+
+## Inversor fotovoltaico
+
+En las opciones del inversor, **Origen de la alimentación CC** permite elegir entre **Datos introducidos** y **Elementos conectados**. Los archivos `.jgr` anteriores abren con **Datos introducidos**. El tipo de salida, **Conexión a red** o **Fotovoltaica aislada**, se configura por separado.
+
+Para usar **Elementos conectados**, cablea el **Generador fotovoltaico** directamente entre **FV+** y **FV−**, el acumulador entre **BAT+** y **BAT−**, y la salida de CA en **L** y **N**, respetando la polaridad de CC. Puedes conectar una sola entrada o las dos. El inversor usa primero la potencia fotovoltaica y toma del acumulador la potencia adicional. En modo aislado, la tensión se reduce si la demanda supera la potencia disponible. El acumulador actúa como respaldo de descarga y la conversión CC/CA se modela como ideal.
