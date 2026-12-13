@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.26.
+Última actualización: versión 0.27.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -62,6 +62,12 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.27
+- Redes de resistencias SMD Bourns CAT16/CAY16: cuatro elementos aislados, interpretación de referencia de cuatro resistencias y códigos numéricos abreviados, esquema interno, numeración didáctica de contactos, resistencia equivalente, potencia nominal y por tolerancia, límite de tensión por elemento. Fuente: ficha CAT16.pdf del fabricante (62 mW a 70 °C). No se certifica disponibilidad de toda combinación de códigos ni disipación simultánea del encapsulado.
+- Condensadores electrolíticos SMD Nichicon UWG: 54 referencias de la tabla CAT.8100M, capacidad, tensión, dimensiones, tolerancia, fuga, factor de pérdidas, impedancia a 100 kHz y rizado con factores de frecuencia tabulados. Reconocimiento del marcado directo en µF, incluido 6V para 6,3 V. No se convierte impedancia en ESR ni se extrapolan factores no documentados.
+- Condensadores de polímero sólido Panasonic OS-CON: 6SVPC100M, 6SVPC220MV y 25SVPF100M, contrastados con fichas oficiales individuales; ESR y rizado a 100 kHz, fuga, factor de pérdidas, dimensiones y ensayo de duración. Cálculo de pérdidas resistivas a 100 kHz. No se infiere serie de un marcado abreviado ni se extrapolan parámetros a otras frecuencias.
+- Atlas ampliado de 48 a 50 ilustraciones, con electrolítico SMD y polímero de aluminio SMD; red SMD vinculada al nuevo calculador. 2.856 comprobaciones automatizadas y sintaxis válida. Motores de examen, Word y entrenamiento fotográfico sin modificaciones. No se ha realizado validación visual o funcional en navegador real. Fotografías y evaluación continúan aplazadas. Siguientes líneas: polímero de tántalo, híbridos, revisión de códigos históricos/militares y semiconductores.
 
 ### v0.26
 - Redes de resistencias Bourns 4600X SIP: interpretación de referencias y marcados abreviados, configuraciones 101 (bus), 102 (aisladas) y 104 (terminación doble). Patillaje, esquema IEC, tolerancias cuando pueden deducirse, potencia nominal por elemento y conjunto a 70 °C y matriz de resistencias equivalentes con el resto de terminales desconectados. No certifica disponibilidad de referencias ni condiciones térmicas reales. Fuente: ficha Bourns 4600X, rev. 10/1/20.
