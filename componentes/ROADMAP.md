@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.15.
+Última actualización: versión 0.16.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -60,6 +60,15 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.16
+- Nueva sección de resistencias dependientes de temperatura, iluminancia y tensión. NTC Vishay NTCLE100E3: siete valores R25, código comercial, B25/85 y tolerancias; curva aproximada por modelo beta de 0–85 °C y divisor resistivo.
+- PTC TDK B59801R1180B010: curva típica aproximada a partir de la gráfica de pequeña señal, interpolada entre −40 y 200 °C; no es una simulación térmica de funcionamiento bajo carga.
+- LDR Advanced Photonix PDV-P8103: modelo de potencia entre 10 y 100 lx, resistencia R10 configurable, divisor y ficha de referencia. No se extrapola a oscuridad.
+- VDR TDK AdvanceD compact S14K…E2K11: siete referencias con código de pedido, tensión permanente CA/CC, tensión nominal a 1 mA, tolerancia y tensión máxima de limitación a 50 A. Se muestran puntos de ensayo separados, no una curva I–V interpolada.
+- Exámenes NTC/PTC/LDR/VDR para GB, GM y GS; identificación, divisores, tolerancias y modelos matemáticos. Actividades complementarias hasta contrastar CE individual. Se ha revisado el banco de GB para diversificar los enunciados.
+- Primera prueba: 3.054 comprobaciones, 220 exámenes y 2.750 preguntas. Segunda prueba tras ajustes: 100 exámenes de sensores y 1.250 preguntas. Sintaxis válida; sin pruebas visuales en navegador real.
+- Los perfiles nuevos se incorporan a un catálogo específico de resistencias dependientes, sin alterar los 113 registros del buscador anterior. Continúan abiertas todas las tareas generales del plan; cobertura de marcados y fabricantes, fotografías, ampliación curricular y validación visual no están completas.
 
 ### v0.15
 - Decodificadores BCD SN7447A, SN7448, SN74LS47, SN74LS48 y CD4511B: tablas de verdad y patillajes DIP-16 de Texas Instruments; controles LT, BI, RBI/RBO y LE según dispositivo. Diferenciación de salidas activas bajas de colector abierto y salidas activas altas, códigos no válidos y fuentes de dígitos 6/9.
