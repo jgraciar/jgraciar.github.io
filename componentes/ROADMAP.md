@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.27.
+Última actualización: versión 0.28.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -62,6 +62,12 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.28
+- Nuevo catálogo de 21 condensadores de tántalo de polímero KEMET KO-CAP (T520, T521, T527, T528, T529 y T530), datos contrastados con tablas TAN ENG KIT 30 y 37, incluyendo código de encapsulado, capacidad, tensión, ESR a 100 kHz/25 °C, fuga a 25 °C/5 min y factor de pérdidas a 120 Hz/25 °C. Temperatura y duración solo cuando constan en la tabla. No se inventa corriente de rizado admisible.
+- Ocho condensadores híbridos Panasonic ZK/ZK(U), con referencias exactas, parámetros y dimensiones de catálogo, y comparación de referencias por familia. Decodificación diferenciada: KEMET usa tres cifras en pF y Panasonic en µF. Cálculo de reactancia y pérdidas estimadas a 100 kHz con ESR máxima de catálogo, sin extrapolación a otras frecuencias ni certificación térmica.
+- Atlas ampliado de 50 a 52 ilustraciones generadas, con tántalo de polímero e híbrido de aluminio y distinción ilustrativa de bandas positiva y negativa. Vistas contextuales vinculadas al nuevo catálogo.
+- 1.241 comprobaciones automatizadas: coherencia de los 29 códigos comerciales con sus datos de catálogo, cálculo y controles, ilustraciones y conservación de motores de evaluación. Corregido factor de conversión de Panasonic antes del commit. Sintaxis válida; validación en navegador real pendiente. Fotografías y exámenes aplazados. Las 17 tareas previas permanecen abiertas. Próxima prioridad: revisión de marcados militares e históricos y buscador SMD/patillajes.
 
 ### v0.27
 - Redes de resistencias SMD Bourns CAT16/CAY16: cuatro elementos aislados, interpretación de referencia de cuatro resistencias y códigos numéricos abreviados, esquema interno, numeración didáctica de contactos, resistencia equivalente, potencia nominal y por tolerancia, límite de tensión por elemento. Fuente: ficha CAT16.pdf del fabricante (62 mW a 70 °C). No se certifica disponibilidad de toda combinación de códigos ni disipación simultánea del encapsulado.
