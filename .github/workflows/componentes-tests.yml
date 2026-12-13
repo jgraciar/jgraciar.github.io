@@ -32,6 +32,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: componentes-validacion
+          overwrite: true
           path: componentes-test-output
           if-no-files-found: ignore
 
@@ -46,7 +47,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
-      actions: read
+      actions: write
       pages: write
       id-token: write
     environment:
@@ -57,6 +58,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Impedir que un reintento elimine una publicación ya realizada
+        if: github.run_attempt > 1
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            for(let attempt=1;attempt<Number(process.env.GITHUB_RUN_ATTEMPT);attempt++){
+              const jobs=await github.paginate('GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs',{owner,repo,run_id:context.runId,attempt_number:attempt,per_page:100});
+              if(jobs.some(j=>(j.steps||[]).some(s=>s.name==='Publicar Componentes'&&s.conclusion==='success'))){
+                throw Error('Este intento anterior ya publicó el portal. Inicia una ejecución nueva mediante workflow_dispatch para preservar su artefacto.');
+              }
+            }
       - name: Encontrar el último sitio efectivamente desplegado
         id: base
         uses: actions/github-script@v7
@@ -109,9 +122,29 @@ jobs:
           grep -Fq 'href="./componentes/"' site-root/index.html
           echo 'Todos los archivos de los demás proyectos conservados byte a byte.'
       - uses: actions/configure-pages@v5
+      - name: Eliminar artefactos duplicados de intentos fallidos de esta ejecución
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:context.runId,per_page:100});
+            const stale=artifacts.filter(a=>a.name==='github-pages'&&!a.expired);
+            for(const a of stale){
+              await github.rest.actions.deleteArtifact({owner,repo,artifact_id:a.id});
+              core.info('Artefacto anterior de esta ejecución eliminado: '+a.id);
+            }
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site-root
+          retention-days: 7
+      - name: Comprobar que hay un único artefacto de Pages
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:context.runId,per_page:100});
+            const n=artifacts.filter(a=>a.name==='github-pages'&&!a.expired).length;
+            if(n!==1)throw Error('Se esperaba exactamente un artefacto github-pages, encontrados '+n);
       - name: Publicar Componentes
         id: deployment
         uses: actions/deploy-pages@v4
@@ -137,5 +170,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: componentes-publicado-validacion
+          overwrite: true
           path: componentes-test-output
           if-no-files-found: ignore
