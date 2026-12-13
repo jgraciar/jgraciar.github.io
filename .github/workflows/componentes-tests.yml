@@ -48,6 +48,7 @@ jobs:
     permissions:
       contents: read
       actions: write
+      deployments: read
       pages: write
       id-token: write
     environment:
@@ -76,25 +77,44 @@ jobs:
         with:
           script: |
             const {owner,repo}=context.repo;
-            const workflows=['pages.yml','pages-calculadora-hotfix.yml','componentes-tests.yml'];
-            const deployNames=new Set(['Publicar en GitHub Pages','Publicar portal','Publicar Componentes']);
-            const candidates=[];
-            for(const workflow_id of workflows){
-              const {data}=await github.rest.actions.listWorkflowRuns({owner,repo,workflow_id,branch:'main',status:'completed',per_page:30});
-              for(const run of data.workflow_runs){
-                const jobs=await github.paginate(github.rest.actions.listJobsForWorkflowRun,{owner,repo,run_id:run.id,filter:'latest',per_page:100});
-                const published=jobs.flatMap(j=>j.steps||[]).filter(s=>deployNames.has(s.name)&&s.conclusion==='success');
-                for(const step of published)candidates.push({id:run.id,time:step.completed_at,url:run.html_url});
-                if(published.length)break;
-              }
+            const params={owner,repo};
+            const workflows=['pages.yml','pages-calculadora-hotfix.yml','karnaught-pages.yml','componentes-tests.yml'];
+            const time=x=>Date.parse(x.created_at??x.updated_at??'')||0;
+            const deployments=await github.paginate(github.rest.repos.listDeployments,{...params,environment:'github-pages',per_page:30},(response,done)=>{done();return response.data;});
+            const successful=[];
+            for(const d of deployments){
+              const {data:statuses}=await github.rest.repos.listDeploymentStatuses({...params,deployment_id:d.id,per_page:30});
+              const status=statuses.filter(x=>x.state==='success').sort((a,b)=>time(b)-time(a)||b.id-a.id)[0];
+              if(status)successful.push({d,status});
             }
-            candidates.sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
-            if(!candidates.length)throw Error('No hay un despliegue anterior confirmado. No se publicará un sitio parcial.');
-            const newest=candidates[0];
-            const {data}=await github.rest.actions.listWorkflowRunArtifacts({owner,repo,run_id:newest.id,name:'github-pages'});
-            if(!data.artifacts.some(a=>a.name==='github-pages'&&!a.expired))throw Error('El artefacto del último despliegue ya no está disponible. Se evita restaurar una versión antigua del portal.');
-            core.setOutput('run_id',String(newest.id));
-            core.info('Base publicada: '+newest.url);
+            successful.sort((a,b)=>time(b.status)-time(a.status)||b.status.id-a.status.id);
+            if(!successful.length)throw Error('No consta un despliegue exitoso de Pages. No se publicará un sitio parcial.');
+            const {d,status}=successful[0];
+            const ids=new Set();
+            for(const url of [status.log_url,status.target_url,d.payload?.log_url,d.payload?.workflow_run_url]){
+              if(typeof url==='string'){const m=url.match(/\/actions\/runs\/(\d+)/);if(m)ids.add(Number(m[1]));}
+            }
+            if(ids.size>1)throw Error('El despliegue identifica ejecuciones diferentes.');
+            let selected;
+            if(ids.size===1){
+              const run_id=[...ids][0];
+              const {data:run}=await github.rest.actions.getWorkflowRun({...params,run_id});
+              if(run.id!==run_id||run.head_sha!==d.sha||run.head_branch!=='main'||run.status!=='completed')throw Error('El despliegue no coincide con la ejecución terminada '+run_id);
+              selected=run;
+            }else{
+              const candidates=[];
+              for(const workflow_id of workflows){
+                const {data}=await github.rest.actions.listWorkflowRuns({...params,workflow_id,status:'success',branch:'main',head_sha:d.sha,per_page:30});
+                candidates.push(...data.workflow_runs.filter(r=>r.head_sha===d.sha));
+              }
+              if(candidates.length!==1)throw Error('No se puede asociar unívocamente el último despliegue con su artefacto.');
+              selected=candidates[0];
+            }
+            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{...params,run_id:selected.id,per_page:100});
+            const matches=artifacts.filter(x=>x.name==='github-pages'&&!x.expired);
+            if(matches.length!==1)throw Error('El último despliegue no tiene exactamente un artefacto disponible. Se evita restaurar el portal.');
+            core.setOutput('run_id',String(selected.id));
+            core.info('Base publicada: '+selected.html_url+' · despliegue '+d.id+' · SHA '+d.sha);
       - name: Descargar sitio existente sin recompilar
         uses: actions/download-artifact@v4
         with:
