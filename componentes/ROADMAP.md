@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.25.
+Última actualización: versión 0.26.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -62,6 +62,12 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.26
+- Redes de resistencias Bourns 4600X SIP: interpretación de referencias y marcados abreviados, configuraciones 101 (bus), 102 (aisladas) y 104 (terminación doble). Patillaje, esquema IEC, tolerancias cuando pueden deducirse, potencia nominal por elemento y conjunto a 70 °C y matriz de resistencias equivalentes con el resto de terminales desconectados. No certifica disponibilidad de referencias ni condiciones térmicas reales. Fuente: ficha Bourns 4600X, rev. 10/1/20.
+- Nuevos perfiles de inductancia Coilcraft CPS (código de referencia en nH, FAQ oficial) y Sumida CDRH74 (25 marcados de la tabla de la serie en µH y tolerancia ±20 %). El código de referencia no se equipara a un marcado físico universal.
+- Atlas ampliado de 46 a 48 ilustraciones generadas, con redes SIP y SMD y vista contextual en calculador. La red SMD es ilustrativa; aún no se ha incorporado su catálogo específico. Ajuste de conexiones y puntos de unión del esquema de terminación doble.
+- 7.685 comprobaciones automatizadas, incluidas comparaciones entre fórmulas analíticas y un segundo cálculo por análisis nodal para todas las parejas de patillas de los modelos ensayados. Sintaxis válida. Motores de evaluación conservados; fotos y exámenes siguen aplazados. Validación visual en navegador pendiente.
 
 ### v0.25
 - Nuevos perfiles explícitos para resistencias numéricas de tres y cuatro cifras, RKM y ejemplos históricos Vishay WSL/WSK y WSLS2512, documento 30327, revisión 22-05-2023. Se distingue el significado de 015 en ambos sistemas y el código de estabilidad G/H de la tolerancia inicial. No se presupone que los componentes actuales lleven esos marcados.
