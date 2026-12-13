@@ -75,10 +75,50 @@ sequential("74LS279",16,"LS","Cuatro latches SR activos a nivel bajo",[
  {kind:"SR",in:{"/CLR":5,"/S":6},out:{Q:7}},
  {kind:"SR",in:{"/CLR":10,"/S":11,"/S2":12},out:{Q:9}},
  {kind:"SR",in:{"/CLR":14,"/S":15},out:{Q:13}}]);
+// TI SDLS060 y SDLS061: contadores síncronos y registro SIPO.
+for(const suffix of [160,161,162,163]){
+ const name="74LS"+suffix,mod=suffix%2===0?10:16,async=suffix<162;
+ sequential(name,16,"LS","Contador módulo "+mod+", borrado "+(async?"asíncrono":"síncrono"),[
+ {kind:"COUNT",edge:1,mod,async,in:{"/CLR":1,CLK:2,A:3,B:4,C:5,D:6,ENP:7,"/LOAD":9,ENT:10},out:{QA:14,QB:13,QC:12,QD:11,RCO:15}}]);
+ models[name].category="Contadores";
+}
+sequential("74LS164",14,"LS","Registro SIPO de 8 bits, borrado asíncrono",[
+ {kind:"SHIFT",edge:1,in:{A:1,B:2,CLK:8,"/CLR":9},out:{QA:3,QB:4,QC:5,QD:6,QE:10,QF:11,QG:12,QH:13}}]);
+models["74LS164"].category="Registros";
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
 const inverse=v=>known(v)?1-v:"X";
+function stepWord(u,a,old,powered){
+ const keys=Object.keys(u.out).filter(k=>k!=="RCO"),size=keys.length,clk=logicValue(a.CLK);
+ let word=old.powered&&Array.isArray(old.word)?old.word.slice():Array(size).fill("X");
+ const fill=v=>Array(size).fill(v),clr=logicValue(a["/CLR"]);
+ const reset=()=>fill(0);
+ function capture(){
+  if(clr===0)return reset();
+  if(clr!==1)return fill("X");
+  if(u.kind==="SHIFT")return [gate("AND",[a.A,a.B]),...word.slice(0,-1)];
+  if(a["/LOAD"]===0)return ["A","B","C","D"].map(k=>logicValue(a[k]));
+  if(a["/LOAD"]!==1)return fill("X");
+  const en=gate("AND",[a.ENP,a.ENT]);if(en===0)return word.slice();
+  if(en!==1||!word.every(known))return fill("X");
+  const n=bits(word);
+  // Fuera de la secuencia BCD normal, no se presupone recuperación.
+  if(n>=u.mod)return fill("X");
+  return bitList((n+1)%u.mod,size);
+ }
+ if(!powered)word=fill("X");
+ else if((u.async||u.kind==="SHIFT")&&clr===0)word=reset();
+ else if((u.async||u.kind==="SHIFT")&&clr!==1)word=fill("X");
+ else if(old.powered&&old.clk===0&&clk===1)word=capture();
+ else if(old.powered&&old.clk!==clk&&(!known(old.clk)||!known(clk))&&(old.clk===0||clk===1)){
+  const next=capture();word=word.map((v,i)=>v===next[i]?v:"X");
+ }
+ const outputs=Object.fromEntries(keys.map((k,i)=>[k,powered?word[i]:"Z"]));
+ if(u.kind==="COUNT")outputs.RCO=powered?gate("AND",[a.ENT,...(u.mod===10?[word[0],word[3]]:word)]):"Z";
+ return {word,clk:powered?clk:"X",powered,invalid:false,...outputs};
+}
 export function stepSequential(u,a,old={},powered=true){
+ if(u.kind==="COUNT"||u.kind==="SHIFT")return stepWord(u,a,old,powered);
  const clk=logicValue(a.CLK),hold=logicValue(old.q);
  if(!powered)return {q:"X",Q:"Z","/Q":"Z",clk:"X",powered:false,invalid:false};
  const clr=logicValue(a["/CLR"]),pre=u.kind==="SR"?gate("AND",[a["/S"],...("/S2" in u.in?[a["/S2"]]:[])]):logicValue(a["/PRE"]);
@@ -96,7 +136,7 @@ export function stepSequential(u,a,old={},powered=true){
  return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
 }
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279"};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164"};
 export function gate(op,inputs,groups){
  if(op==="MSI"){let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return first;}
 
@@ -161,7 +201,7 @@ export function simulate(c,{power=true,inputs={},previous={},ttlFloatingHigh=fal
  for(const k of c.inputs)push(sources,c.find(k),power?(inputs[k]===1?1:0):"Z");
  for(const k of c.clocks??[])push(sources,c.find(k),power?(clocks[k]===1?1:0):"Z");
  let out=Object.fromEntries(c.gates.map(g=>[g.key,power?(previous[g.key]===0||previous[g.key]===1?previous[g.key]:"X"):"Z"]));
- let seqState=Object.fromEntries((c.sequential??[]).map(u=>[u.key,previous.$seq?.[u.key]??{q:"X",Q:power?"X":"Z","/Q":power?"X":"Z",clk:"X",powered:false,invalid:false}]));
+ let seqState=Object.fromEntries((c.sequential??[]).map(u=>[u.key,previous.$seq?.[u.key]??{q:"X",clk:"X",powered:false,invalid:false,...Object.fromEntries(Object.keys(u.outputs).map(k=>[k,power?"X":"Z"]))}]));
  function read(out){const d=new Map([...sources].map(([k,a])=>[k,[...a]]));for(const g of c.gates)push(d,g.out,out[g.key]);for(const u of c.sequential??[])for(const [k,n] of Object.entries(u.outputs))push(d,n,seqState[u.key][k]);const strong=Object.fromEntries(c.nets.map(k=>[k,resolve(d.get(k)||[])]));return {d,strong,values:weakResolve(c.nets,strong,c.resistors??[])}}
  // Primero resolver la red combinacional con los estados almacenados.
  // Después muestrear todos los biestables simultáneamente; repetir para los relojes en cascada.
@@ -177,7 +217,7 @@ export function simulate(c,{power=true,inputs={},previous={},ttlFloatingHigh=fal
   for(const u of c.sequential??[]){const a=Object.fromEntries(Object.entries(u.inputs).map(([k,n])=>[k,ttlFloatingHigh&&["LS","TTL"].includes(u.family)&&values[n]==="Z"?1:values[n]]));
    next[u.key]=stepSequential(u.spec,a,seqState[u.key],power&&strong[u.vcc]===1&&strong[u.gnd]===0)}
   if(JSON.stringify(next)===JSON.stringify(seqState))break;
-  seqState=next;if(delta===127){stable=false;for(const u of c.sequential??[])seqState[u.key]={q:"X",Q:power?"X":"Z","/Q":power?"X":"Z",clk:"X",powered:false,invalid:false};settle()}
+  seqState=next;if(delta===127){stable=false;for(const u of c.sequential??[])seqState[u.key]={q:"X",clk:"X",powered:false,invalid:false,...Object.fromEntries(Object.keys(u.outputs).map(k=>[k,power?"X":"Z"]))};settle()}
  }
  const {d,values,strong}=read(out),warnings=[];
  if(power)for(const r of c.resistors??[]){if(r.a!==r.b&&values[r.a]!=="Z"&&values[r.b]!=="Z"&&values[r.a]!==values[r.b]&&r.ohms<1000)warnings.push("Resistencia inferior a 1 kΩ entre niveles distintos: comprobar corriente real.");}

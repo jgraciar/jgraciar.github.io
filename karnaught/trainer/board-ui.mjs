@@ -1,11 +1,13 @@
 import {models,msiNames,seqNames} from "./digital-engine.mjs";
+import {mountAnalyzer} from "./analyzer-ui.mjs";
 import {empty,validate,boardCompile,boardRun,addChip,addWire,addResistor,demo,pinHole,terminal} from "./board-model.mjs";
 const $=id=>document.getElementById(id);
 let b=empty(),history=[],selected=null,first=null,previous={},result=null,network=null;
+const analyzer=mountAnalyzer(document.getElementById("analyzer"));
 const pressed={},clocks={CLK1:0,CLK2:0},timers={},rates={CLK1:1,CLK2:1};
 function stopClocks(){for(const k of Object.keys(timers)){clearInterval(timers[k]);delete timers[k]}clocks.CLK1=clocks.CLK2=0;updateSourceControls()}
 function note(t,bad=false){$("status").textContent=t;$("status").classList.toggle("error",bad)}
-function change(next,msg){validate(next);stopClocks();for(const k of Object.keys(pressed))delete pressed[k];history.push(b);if(history.length>60)history.shift();b=next;previous={};first=null;paint();note(msg)}
+function change(next,msg){validate(next);stopClocks();for(const k of Object.keys(pressed))delete pressed[k];history.push(b);if(history.length>60)history.shift();b=next;previous={};first=null;analyzer.clear();paint();note(msg)}
 function attempt(fn){try{fn()}catch(e){note(e.message,true)}}
 function button(text,fn){const x=document.createElement("button");x.type="button";x.textContent=text;x.onclick=()=>attempt(fn);return x}
 function svg(tag,attrs={},parent){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.append(e);return e}
@@ -60,7 +62,7 @@ function draw(){
  }
 }
 function paint(recalc=true){
- if(recalc){network=boardCompile(b,pressed);result=boardRun(b,previous,{pressed,clocks});previous=result.outputs}updateSourceControls();
+ if(recalc){network=boardCompile(b,pressed);result=boardRun(b,previous,{pressed,clocks});previous=result.outputs;const signals={};for(const k of [...network.inputs,...network.clocks,...network.leds])signals[k]=result.values[network.find(k)]??"Z";result.pins.forEach((c,i)=>c.values.forEach((v,j)=>{signals["U"+(i+1)+"."+ (j+1)]=v}));analyzer.capture(signals)}updateSourceControls();
  $("title").value=b.title;$("power").textContent="Alimentación: "+(b.power?"ON":"OFF");$("power").setAttribute("aria-pressed",String(b.power));$("undo").disabled=!history.length;$("move").disabled=selected===null;$("remove").disabled=selected===null;
  draw();const sw=$("switches");sw.replaceChildren();for(let i=1;i<=16;i++){const k="S"+i;const bt=button(k+" = "+(b.inputs[k]||0),()=>{b={...b,inputs:{...b.inputs,[k]:1-(b.inputs[k]||0)}};paint()});bt.setAttribute("aria-pressed",String(!!b.inputs[k]));sw.append(bt)}
  const leds=$("leds");leds.replaceChildren();for(let i=1;i<=18;i++){const k="LED"+i,v=result.leds[k]??"Z";const span=document.createElement("span");span.style.cssText="padding:5px 8px;border:1px solid #b1bac6;border-radius:14px";const dot=document.createElement("span");dot.className="swatch";dot.style.background=stateColor(v);span.append(dot,k+" "+v);leds.append(span)}
@@ -70,11 +72,11 @@ function paint(recalc=true){
  const pins=$("pins");pins.replaceChildren();if(selected!==null&&b.chips[selected]){const c=b.chips[selected];result.pins[selected].values.forEach((v,i)=>{const p=document.createElement("div");p.className="pin";p.style.borderLeft="4px solid "+stateColor(v);p.textContent="Pin "+(i+1)+(models[c.name].labels?.[i+1]?" "+models[c.name].labels[i+1]:"")+" · "+v;pins.append(p)})}else pins.textContent="Selecciona un integrado para consultar sus pines.";
 }
 for(const n of Object.keys(models))$("chip").add(new Option(n,n));
-for(const category of [...new Set(msiNames.map(n=>models[n].category))]){const group=document.createElement("optgroup");group.label=category;for(const n of msiNames.filter(n=>models[n].category===category))group.append(new Option(n+" · "+models[n].description,"MSI:"+n));$("demo").append(group)}const seqGroup=document.createElement("optgroup");seqGroup.label="Biestables y montajes secuenciales";for(const n of seqNames)seqGroup.append(new Option(n+" · "+models[n].description,"SEQ:"+n));for(const [k,l] of [["T","Biestable T (JK)"],["DIV2","Divisor por 2 (D)"],["SHIFT2","Registro de 2 bits"],["COUNT2","Contador asíncrono de 2 bits"]])seqGroup.append(new Option(l,k));$("demo").append(seqGroup);$("chip").value="74LS08";
+for(const category of [...new Set(msiNames.map(n=>models[n].category))]){const group=document.createElement("optgroup");group.label=category;for(const n of msiNames.filter(n=>models[n].category===category))group.append(new Option(n+" · "+models[n].description,"MSI:"+n));$("demo").append(group)}const seqGroup=document.createElement("optgroup");seqGroup.label="Biestables y montajes secuenciales";for(const n of seqNames.filter(n=>models[n].category==="Biestables"))seqGroup.append(new Option(n+" · "+models[n].description,"SEQ:"+n));for(const cat of ["Contadores","Registros"]){const group=document.createElement("optgroup");group.label=cat;for(const n of seqNames.filter(n=>models[n].category===cat))group.append(new Option(n+" · "+models[n].description,"SEQ:"+n));$("demo").append(group)}for(const [k,l] of [["T","Biestable T (JK)"],["DIV2","Divisor por 2 (D)"],["SHIFT2","Registro de 2 bits"],["COUNT2","Contador asíncrono de 2 bits"]])seqGroup.append(new Option(l,k));$("demo").append(seqGroup);$("chip").value="74LS08";
 $("title").onchange=()=>attempt(()=>change({...b,title:$("title").value},"Nombre actualizado"));
 $("demo").onchange=()=>attempt(()=>{if(!$("demo").value)return;selected=null;change(demo($("demo").value),"Ejemplo cargado; modifica las entradas para comprobarlo.");$("demo").value=""});
 $("new").onclick=()=>attempt(()=>{selected=null;change(empty(),"Montaje nuevo")});
-$("undo").onclick=()=>attempt(()=>{if(!history.length)return;stopClocks();for(const k of Object.keys(pressed))delete pressed[k];b=history.pop();previous={};selected=null;first=null;paint();note("Operación deshecha.")});
+$("undo").onclick=()=>attempt(()=>{if(!history.length)return;stopClocks();for(const k of Object.keys(pressed))delete pressed[k];b=history.pop();previous={};selected=null;first=null;analyzer.clear();paint();note("Operación deshecha.")});
 $("addchip").onclick=()=>attempt(()=>{const next=addChip(b,$("chip").value,Number($("column").value)-1);selected=next.chips.length-1;change(next,"Integrado colocado.")});
 $("move").onclick=()=>attempt(()=>{if(selected===null)return;const next={...b,chips:b.chips.map((c,i)=>i===selected?{...c,col:Number($("column").value)-1}:c)};change(next,"Integrado movido. Los cables permanecen en sus orificios.")});
 $("remove").onclick=()=>attempt(()=>{if(selected===null)return;const next={...b,chips:b.chips.filter((_,i)=>i!==selected)};selected=null;change(next,"Integrado retirado.")});
