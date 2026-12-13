@@ -281,6 +281,24 @@ sequential("74LS669",16,"LS","Contador binario reversible síncrono, carga y hab
 sequential("74LS195",16,"LS","Registro de 4 bits, carga paralela y desplazamiento serie J–K",[
  {kind:"SHIFT195",in:{"/CLR":1,J:2,"/K":3,A:4,B:5,C:6,D:7,"/LOAD":9,CLK:10},out:{QA:15,QB:14,QC:13,QD:12,"/QD":11}}
 ]);models["74LS195"].category="Registros";
+// Motorola SN54/74LS95B, pp. 5-171/172, relojes independientes de flanco descendente.
+sequential("74LS95",14,"LS","Registro de 4 bits con desplazamiento y carga paralela por relojes separados",[
+ {kind:"SHIFT95",in:{DS:1,A:2,B:3,C:4,D:5,S:6,CP1:9,CP2:8},out:{QA:13,QB:12,QC:11,QD:10}}
+]);models["74LS95"].category="Registros";
+// TI SDLS166, p. 1. Patillaje distinto del LS75.
+sequential("74LS375",16,"LS","Cuatro latches D transparentes, habilitación por parejas",[
+ {kind:"LATCHWORD",in:{G12:4,G34:12,D1:1,D2:7,D3:9,D4:15},out:{Q1:3,Q2:5,Q3:11,Q4:13,"/Q1":2,"/Q2":6,"/Q3":10,"/Q4":14}}
+]);models["74LS375"].category="Registros";
+// Motorola SN54/74LS398/399, pp. 5-1/2. Selección de una palabra y captura ascendente.
+for(const [suffix,size,clock,a,b,q,nq] of [
+ [398,20,11,[4,7,14,17],[5,6,15,16],[2,9,12,19],[3,8,13,18]],
+ [399,16,9,[3,6,11,14],[4,5,12,13],[2,7,10,15],[]]
+]){
+ const name="74LS"+suffix;
+ sequential(name,size,"LS","Registro de dos puertos de 4 bits, flanco ascendente"+(nq.length?", salidas complementarias":""),[
+ {kind:"MUXWORD",edge:1,in:{WS:1,CLK:clock,...Object.fromEntries([..."ABCD"].flatMap((k,i)=>[[k+"1",a[i]],[k+"2",b[i]]]))},out:{...Object.fromEntries(q.map((p,i)=>["Q"+"ABCD"[i],p])),...Object.fromEntries(nq.map((p,i)=>["/Q"+"ABCD"[i],p]))}}
+ ]);models[name].category="Registros";
+}
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
 const inverse=v=>known(v)?1-v:"X";
@@ -451,15 +469,17 @@ function stepStorage(u,a,old,powered){
  return {word,clk:powered?clk:"X",powered,invalid:false,...outputs};
 }
 function stepMuxWord(u,a,old,powered){
- const keys=Object.keys(u.out),clk=logicValue(a.CLK);
+ const keys=Object.keys(u.out).filter(k=>!k.startsWith("/Q")),clk=logicValue(a.CLK),edge=u.edge??0;
  let word=powered&&old.powered&&Array.isArray(old.word)?old.word.slice():keys.map(()=>"X");
  const merge=(a,b)=>a===b?a:"X";
  const capture=()=>[..."ABCD"].map(k=>{const x=logicValue(a[k+"1"]),y=logicValue(a[k+"2"]);return a.WS===0?x:a.WS===1?y:merge(x,y)});
  if(powered&&old.powered){
-  if(old.clk===1&&clk===0)word=capture();
-  else if(old.clk!==clk&&(!known(old.clk)||!known(clk))&&(old.clk===1||clk===0)){const next=capture();word=word.map((v,i)=>merge(v,next[i]))}
+  if(old.clk===1-edge&&clk===edge)word=capture();
+  else if(old.clk!==clk&&(!known(old.clk)||!known(clk))&&(old.clk===1-edge||clk===edge)){const next=capture();word=word.map((v,i)=>merge(v,next[i]))}
  }
- return {word,clk:powered?clk:"X",powered,invalid:false,...Object.fromEntries(keys.map((k,i)=>[k,powered?word[i]:"Z"]))};
+ const outputs=Object.fromEntries(keys.map((k,i)=>[k,powered?word[i]:"Z"]));
+ for(const k of Object.keys(u.out).filter(k=>k.startsWith("/Q")))outputs[k]=powered?inverse(outputs[k.slice(1)]):"Z";
+ return {word,clk:powered?clk:"X",powered,invalid:false,...outputs};
 }
 function stepAddressLatch(u,a,old,powered){
  let word=powered&&old.powered&&Array.isArray(old.word)?old.word.slice():Array(8).fill("X");
@@ -554,7 +574,25 @@ function stepShift195(u,a,old,powered){
  }
  return {word,clk:powered?clk:"X",powered,invalid:false,...Object.fromEntries(keys.map((k,i)=>[k,powered?word[i]:"Z"])),"/QD":powered?inverse(word[3]):"Z"};
 }
+function stepShift95(u,a,old,powered){
+ const keys=["QA","QB","QC","QD"],unknown=()=>Array(4).fill("X");
+ let word=powered&&old.powered&&Array.isArray(old.word)?old.word.slice():unknown();
+ const s=logicValue(a.S),c1=logicValue(a.CP1),c2=logicValue(a.CP2);
+ // Con cambios de modo, se conservan los estados expresamente permitidos en la tabla.
+ if(powered&&old.powered){
+  if(!known(s)||!known(old.s))word=unknown();
+  else if(s!==old.s){
+   if(!(c1===0&&c2===0||old.s===0&&s===1&&c2===1||old.s===1&&s===0&&c1===1&&c2===0))word=unknown();
+  }else{
+   const before=s?old.c2:old.c1,now=s?c2:c1,next=s?[..."ABCD"].map(k=>logicValue(a[k])):[logicValue(a.DS),...word.slice(0,3)];
+   if(before===1&&now===0)word=next;
+   else if(before!==now&&(!known(before)||!known(now))&&(before===1||now===0))word=word.map((v,i)=>v===next[i]?v:"X");
+  }
+ }
+ return {word,s,c1,c2,powered,invalid:false,...Object.fromEntries(keys.map((k,i)=>[k,powered?word[i]:"Z"]))};
+}
 export function stepSequential(u,a,old={},powered=true){
+ if(u.kind==="SHIFT95")return stepShift95(u,a,old,powered);
  if(u.kind==="SHIFT195")return stepShift195(u,a,old,powered);
  if(u.kind==="DECADE490")return stepDecade490(u,a,old,powered);
  if(u.kind==="DECODERLATCH")return stepDecoderLatch(u,a,old,powered);
@@ -587,7 +625,7 @@ export function stepSequential(u,a,old={},powered=true){
  return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
 }
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670",7377:"74LS377",7378:"74LS378",7379:"74LS379",7075:"74LS75",7077:"7477",7298:"74LS298",7259:"74LS259",7352:"74LS352",7247:"74LS247",7137:"74LS137",7256:"74LS256",7168:"74LS168",7169:"74LS169",7109:"74LS109",7113:"74LS113",7114:"74LS114",7290:"74LS290",7293:"74LS293",7490:"74LS490",7196:"74LS196",7197:"74LS197",7669:"74LS669",7195:"74LS195"};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670",7377:"74LS377",7378:"74LS378",7379:"74LS379",7075:"74LS75",7077:"7477",7298:"74LS298",7259:"74LS259",7352:"74LS352",7247:"74LS247",7137:"74LS137",7256:"74LS256",7168:"74LS168",7169:"74LS169",7109:"74LS109",7113:"74LS113",7114:"74LS114",7290:"74LS290",7293:"74LS293",7490:"74LS490",7196:"74LS196",7197:"74LS197",7669:"74LS669",7195:"74LS195",7095:"74LS95",7375:"74LS375",7398:"74LS398",7399:"74LS399"};
 export function gate(op,inputs,groups){
  if(op==="MSI"){if(groups.pullHigh)inputs=inputs.map((v,i)=>v==="Z"&&groups.pullHigh.includes(i)?1:v);let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return groups.openCollector&&first===1?"Z":first;}
 
