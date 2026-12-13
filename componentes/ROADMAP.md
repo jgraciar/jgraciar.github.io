@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.40.
+Última actualización: versión 0.41.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -67,13 +67,18 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 
 1. **Validación y corrección de errores — cerrada (13/12/2026).** Regresión numérica, Chromium de escritorio y móvil, exportación, impresión y publicación verificadas. No se certifica Microsoft Word ni todos los navegadores o dispositivos físicos; la accesibilidad exhaustiva y la validación final de futuras versiones se conservan como tareas posteriores.
 2. **Ilustraciones y encapsulados — cerrada para el catálogo actual (v0.40, 13/12/2026).** Atlas de 77 ilustraciones, 42 perfiles de biblioteca, 25 perfiles dimensionales documentados y 220/220 registros asociados a una representación. Revisión visual en escritorio y móvil; corrección de terminales y segmentos confirmada. Las ampliaciones de cobertura, variantes y cotas de nuevos componentes permanecen como tareas acumulativas de las fases 3 y 4; fotografías y accesibilidad exhaustiva, para las fases posteriores.
-3. **Marcados e identificación — siguiente fase.** Revisar códigos y variantes de resistencias, condensadores e inductancias, coherencia entre codificación y decodificación, y ambigüedades SMD por fabricante.
+3. **Marcados e identificación — en desarrollo.** Revisar códigos y variantes de resistencias, condensadores e inductancias, coherencia entre codificación y decodificación, y ambigüedades SMD por fabricante.
 4. Ampliación del catálogo de componentes — pendiente.
 5. Biblioteca de fotografías reales — aplazada.
 6. Docencia, entrenamiento y exámenes — aplazada.
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.41 — inicio de fase 3, perfiles Vitramon
+- Corregida la interpretación de la cifra 9 del marcado compacto (÷10, no ×10⁹) y exclusión de combinaciones no incluidas en la tabla de Vitramon. Cuatro perfiles específicos M (capacidad), B (fecha sin década), S (dieléctrico/clase/terminación sin capacidad ni tensión), Q (capacidad y tolerancia HiFreq). Codificación inversa M y tabla compacta, comparación de interpretaciones incluso sin valor numérico; enlace a https://www.vishay.com/docs/45028/markingmlcc.pdf, revisión 09/11/2020, pp. 1–2. No se generaliza a otros fabricantes.
+- Rechazo de puentes numéricos en perfiles EIA-96/RKM y comprobación de bandas auxiliares al codificar. Regresión ampliada a 12690 comprobaciones superadas, pruebas de tabla, fecha, seguridad, tolerancia y codificación inversa de colores. Pendiente navegador y publicación. No se cambian fotos, exámenes ni otros proyectos.
+
 
 ### v0.40 — cierre de la fase 2 y corrección visual de terminales
 - Revisadas las capturas de escritorio de las cinco familias del atlas v0.39 (77 ilustraciones). Detectado fallo de Chromium al pintar degradados de coordenadas relativas al objeto en trazos horizontales o verticales sin área: desaparecían terminales y los siete segmentos del display. Sustituidos por trazos sólidos superpuestos con reflejo; segmentos rojos explícitos. Retirada la inscripción genérica 1A del SOT-23 para evitar confusión con referencias no confirmadas.

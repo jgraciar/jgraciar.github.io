@@ -109,6 +109,27 @@ async function check(url, viewport) {
       assert.equal(seen.size,77);
       await page.locator('#visFamily').selectOption('');
     });
+    await record('Marcados Vitramon: capacidad, fecha, seguridad y tolerancia',async()=>{
+      await page.locator('[data-kind="c"]').click();
+      await page.locator('[data-mode="code"]').click();
+      await page.locator('#format').selectOption('vitramonM');
+      await page.locator('#mark').fill('VA9');
+      assert.match(await page.locator('#result').innerText(),/0,1 pF/);
+      await page.locator('#mark').fill('VA8');
+      assert.match(await page.locator('#result').innerText(),/no incluida/);
+      await page.locator('#format').selectOption('vitramonB');
+      await page.locator('#mark').fill('V4Z');
+      assert.match(await page.locator('#result').innerText(),/semana 52/);
+      await page.locator('#format').selectOption('vitramonS');
+      await page.locator('#mark').fill('VC');
+      assert.match(await page.locator('#result').innerText(),/X1 \/ Y2/);
+      await page.locator('#format').selectOption('vitramonQ');
+      await page.locator('#mark').fill('VB 8R2');
+      assert.match(await page.locator('#result').innerText(),/8,2 pF/);
+      assert.match(await page.locator('#result').innerText(),/0,1 pF/);
+      await page.locator('[data-kind="r"]').click();
+      await page.locator('[data-mode="bands"]').click();
+    });
     await record('LED: resultado cambia con la tensión', async () => {
       const before = await page.locator('#ledresult').innerText();
       await page.locator('#ledvs').fill('24');
