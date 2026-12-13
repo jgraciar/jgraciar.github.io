@@ -1,6 +1,6 @@
 // Modelo editable de protoboard. Los identificadores de orificio conservan la fila física;
 // cinco orificios verticales de cada columna y cada lado comparten la misma red.
-import {models,msiNames,originalModels,socket,compile,simulate} from "./digital-engine.mjs";
+import {models,msiNames,seqNames,originalModels,socket,compile,simulate} from "./digital-engine.mjs";
 export const FORMAT="karnaught-board-1";
 export const COLS=64;
 export const palette=["#1671b9","#d23a3a","#158348","#7843a3","#c27616","#293540","#087d87"];
@@ -51,6 +51,21 @@ export function fromOriginal(m,title="Montaje Tourdigital"){
  validate(b);return b;
 }
 export function demo(kind="AND"){
+ if(kind.startsWith("SEQ:")||["T","DIV2","SHIFT2","COUNT2"].includes(kind)){
+  const name=kind.startsWith("SEQ:")?kind.slice(4):kind==="T"?"74LS112":"74LS74";if(!seqNames.includes(name))throw Error("Ejemplo desconocido");
+  const s=models[name];let b=addChip(empty(),name,10);b.title=({T:"Biestable T con JK",DIV2:"Divisor por dos con D",SHIFT2:"Registro de desplazamiento de 2 bits",COUNT2:"Contador asíncrono de 2 bits"})[kind]??name+" · "+s.description;
+  const p=n=>pinHole(b.chips[0],n);const wire=(a,z,c=palette[0])=>{b=addWire(b,a,z,c)};
+  wire("VCC",p(s.vcc),palette[1]);wire("GND",p(s.gnd),palette[5]);
+  if(kind.startsWith("SEQ:")){let i=0,j=0;for(const u of s.units){for(const [k,n] of Object.entries(u.in)){if(k==="CLK"){wire("CLK"+(s.units.indexOf(u)+1),p(n));continue}const sw="S"+(++i);wire(sw,p(n));if(k.startsWith("/"))b.inputs[sw]=1}for(const n of Object.values(u.out))wire(p(n),"LED"+(++j),palette[2])}}
+  else {const u=s.units[0],v=s.units[1];wire("S1",p(u.in["/CLR"]));wire("VCC",p(u.in["/PRE"]),palette[1]);wire("CLK1",p(u.in.CLK));wire(p(u.out.Q),"LED1",palette[2]);wire(p(u.out["/Q"]),"LED2",palette[2]);
+   if(kind==="T"){wire("VCC",p(u.in.J));wire("VCC",p(u.in.K))}
+   else if(kind==="SHIFT2"){wire("S2",p(u.in.D));wire(p(u.out.Q),p(v.in.D));wire("CLK1",p(v.in.CLK))}
+   else {wire(p(u.out["/Q"]),p(u.in.D));if(kind==="COUNT2"){wire(p(v.out["/Q"]),p(v.in.D));wire(p(u.out["/Q"]),p(v.in.CLK))}}
+   if(kind==="SHIFT2"||kind==="COUNT2"){wire("S1",p(v.in["/CLR"]));wire("VCC",p(v.in["/PRE"]));wire(p(v.out.Q),"LED3",palette[2]);wire(p(v.out["/Q"]),"LED4",palette[2])}
+   b.inputs.S1=0;
+  }
+  return b;
+ }
  if(kind.startsWith("MSI:")){const name=kind.slice(4);if(!msiNames.includes(name))throw Error("Ejemplo desconocido");const s=models[name];let b=addChip(empty(),name,10);b.title=name+" · "+s.description;const p=n=>pinHole(b.chips[0],n);b=addWire(b,"VCC",p(s.vcc),palette[1]);b=addWire(b,"GND",p(s.gnd),palette[5]);s.inputs.forEach((n,i)=>{b=addWire(b,"S"+(i+1),p(n),palette[0]);if(s.labels[n]?.startsWith("/I")&&!s.labels[n]?.startsWith("/EI"))b.inputs["S"+(i+1)]=1});s.outputs.forEach((n,i)=>{b=addWire(b,p(n),"LED"+(i+1),palette[2])});if(name==="74LS85")b.inputs.S11=1;return b;}
  let b=empty();const names={AND:"74LS08",NAND:"74LS00",OR:"74LS32",XOR:"74LS86",NOT:"74LS04",CMOS:"CD4071B",NOR:"74LS02",MAJ:"74LS08",PULL:"74HC08",PULLUP:"74HC04",CLOCK:"74HC04"};
  if(!Object.hasOwn(names,kind))throw Error("Ejemplo desconocido");

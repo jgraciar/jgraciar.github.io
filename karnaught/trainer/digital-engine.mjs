@@ -56,7 +56,47 @@ msi("85","Comparadores","Comparador de magnitud de 4 bits, encadenable",
  [...numbered([10,12,13,15],"A"),...numbered([9,11,14,1],"B"),[4,"I A>B"],[2,"I A<B"],[3,"I A=B"]],
  [[5,"A>B"],[7,"A<B"],[6,"A=B"]],a=>{const A=bits(a.slice(0,4)),B=bits(a.slice(4,8));if(A!==B)return[+(A>B),+(A<B),0];return a[10]?[0,0,1]:[1-a[9],1-a[8],0]});
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85"};
+// Biestables ideales. Pinout y función: TI SDLS119, SDLS011, SDLS093.
+// El reloj se evalúa tras estabilizar la lógica combinacional de cada ciclo delta.
+export const seqNames=[];
+function sequential(name,size,family,description,units){
+ const labels={[size]:"VCC",[size/2]:"GND"},inputs=[],outputs=[];
+ for(let i=0;i<units.length;i++){const u=units[i];for(const [k,p] of Object.entries(u.in)){labels[p]=(i+1)+k;inputs.push(p)}for(const [k,p] of Object.entries(u.out)){labels[p]=(i+1)+k;outputs.push(p)}}
+ if(new Set([...inputs,...outputs,size,size/2]).size!==inputs.length+outputs.length+2)throw Error("Pinout secuencial inválido");
+ models[name]={family,op:"SEQ",pins:[],units,inputs,outputs,labels,vcc:size,gnd:size/2,category:"Biestables",description};seqNames.push(name);
+}
+const dUnits=[{kind:"D",edge:1,in:{"/CLR":1,D:2,CLK:3,"/PRE":4},out:{Q:5,"/Q":6}},{kind:"D",edge:1,in:{"/CLR":13,D:12,CLK:11,"/PRE":10},out:{Q:9,"/Q":8}}];
+sequential("74LS74",14,"LS","Doble D, flanco ascendente",dUnits);
+sequential("74LS112",16,"LS","Doble JK, flanco descendente",[
+ {kind:"JK",edge:0,in:{CLK:1,K:2,J:3,"/PRE":4,"/CLR":15},out:{Q:5,"/Q":6}},
+ {kind:"JK",edge:0,in:{CLK:13,K:12,J:11,"/PRE":10,"/CLR":14},out:{Q:9,"/Q":7}}]);
+sequential("74LS279",16,"LS","Cuatro latches SR activos a nivel bajo",[
+ {kind:"SR",in:{"/CLR":1,"/S":2,"/S2":3},out:{Q:4}},
+ {kind:"SR",in:{"/CLR":5,"/S":6},out:{Q:7}},
+ {kind:"SR",in:{"/CLR":10,"/S":11,"/S2":12},out:{Q:9}},
+ {kind:"SR",in:{"/CLR":14,"/S":15},out:{Q:13}}]);
+const known=v=>v===0||v===1;
+const logicValue=v=>known(v)?v:"X";
+const inverse=v=>known(v)?1-v:"X";
+export function stepSequential(u,a,old={},powered=true){
+ const clk=logicValue(a.CLK),hold=logicValue(old.q);
+ if(!powered)return {q:"X",Q:"Z","/Q":"Z",clk:"X",powered:false,invalid:false};
+ const clr=logicValue(a["/CLR"]),pre=u.kind==="SR"?gate("AND",[a["/S"],...("/S2" in u.in?[a["/S2"]]:[])]):logicValue(a["/PRE"]);
+ let q=old.powered?hold:"X",invalid=false;
+ if(clr===0&&pre===0){invalid=true;q="X"}
+ else if(clr===0&&pre===1)q=0;
+ else if(clr===1&&pre===0)q=1;
+ else if(clr!==1||pre!==1)q="X";
+ else if(u.kind!=="SR"){
+  const before=old.clk;
+  const capture=()=>{if(u.kind==="D")return logicValue(a.D);const j=logicValue(a.J),k=logicValue(a.K);return gate("OR",[gate("AND",[j,inverse(q)]),gate("AND",[inverse(k),q])])};
+  if(old.powered&&before===1-u.edge&&clk===u.edge)q=capture();
+  else if(old.powered&&before!==clk&&(!known(before)||!known(clk))&&(before===1-u.edge||clk===u.edge)){const candidate=capture();if(candidate!==q)q="X"}
+ }
+ return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
+}
+
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279"};
 export function gate(op,inputs,groups){
  if(op==="MSI"){let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return first;}
 
@@ -99,8 +139,9 @@ export function compile(m){
  const leds=[...used].filter(k=>/^LED\d+$/.test(k)).sort((a,b)=>+a.slice(3)-+b.slice(3));
  const unknown=[...used].filter(k=>/^N/.test(k));
  const gates=chips.flatMap(c=>c.spec.pins.map((g,i)=>({chip:c.index,key:c.index+":"+i,op:c.spec.op,groups:c.spec.groups?.[i],family:c.spec.family,inputs:g.slice(0,-1).map(p=>find(c.pins[p])),out:find(c.pins[g.at(-1)]),vcc:find(c.pins[c.spec.vcc]),gnd:find(c.pins[c.spec.gnd])})));
+ const sequential=chips.flatMap(c=>(c.spec.units??[]).map((u,i)=>({key:c.index+":"+i,chip:c.index,spec:u,family:c.spec.family,inputs:Object.fromEntries(Object.entries(u.in).map(([k,p])=>[k,find(c.pins[p])])),outputs:Object.fromEntries(Object.entries(u.out).map(([k,p])=>[k,find(c.pins[p])])),vcc:find(c.pins[c.spec.vcc]),gnd:find(c.pins[c.spec.gnd])})));
  const nets=[...new Set([...parent.keys()].map(find))];
- return {chips,gates,nets,inputs,leds,unknown,find,used,resistors,clocks};
+ return {chips,gates,nets,inputs,leds,unknown,find,used,resistors,clocks,sequential};
 }
 export function weakResolve(nets,strong,resistors){
  const adjacency=new Map(nets.map(k=>[k,new Set()]));
@@ -120,22 +161,33 @@ export function simulate(c,{power=true,inputs={},previous={},ttlFloatingHigh=fal
  for(const k of c.inputs)push(sources,c.find(k),power?(inputs[k]===1?1:0):"Z");
  for(const k of c.clocks??[])push(sources,c.find(k),power?(clocks[k]===1?1:0):"Z");
  let out=Object.fromEntries(c.gates.map(g=>[g.key,power?(previous[g.key]===0||previous[g.key]===1?previous[g.key]:"X"):"Z"]));
- function read(out){const d=new Map([...sources].map(([k,a])=>[k,[...a]]));for(const g of c.gates)push(d,g.out,out[g.key]);const strong=Object.fromEntries(c.nets.map(k=>[k,resolve(d.get(k)||[])]));return {d,strong,values:weakResolve(c.nets,strong,c.resistors??[])}}
- const seen=new Set();let stable=false;
- for(let step=0;step<128;step++){
-  const {values,strong}=read(out);const next={};
+ let seqState=Object.fromEntries((c.sequential??[]).map(u=>[u.key,previous.$seq?.[u.key]??{q:"X",Q:power?"X":"Z","/Q":power?"X":"Z",clk:"X",powered:false,invalid:false}]));
+ function read(out){const d=new Map([...sources].map(([k,a])=>[k,[...a]]));for(const g of c.gates)push(d,g.out,out[g.key]);for(const u of c.sequential??[])for(const [k,n] of Object.entries(u.outputs))push(d,n,seqState[u.key][k]);const strong=Object.fromEntries(c.nets.map(k=>[k,resolve(d.get(k)||[])]));return {d,strong,values:weakResolve(c.nets,strong,c.resistors??[])}}
+ // Primero resolver la red combinacional con los estados almacenados.
+ // Después muestrear todos los biestables simultáneamente; repetir para los relojes en cascada.
+ function settle(){const seen=new Set();for(let step=0;step<128;step++){
+  const {values,strong}=read(out),next={};
   for(const g of c.gates){const powered=power&&strong[g.vcc]===1&&strong[g.gnd]===0;next[g.key]=powered?gate(g.op,g.inputs.map(n=>ttlFloatingHigh&&["LS","TTL"].includes(g.family)&&values[n]==="Z"?1:values[n]),g.groups):"Z"}
-  const key=JSON.stringify(next);if(key===JSON.stringify(out)){stable=true;break}if(seen.has(key))break;seen.add(key);out=next;
+  const key=JSON.stringify(next);if(key===JSON.stringify(out))return true;if(seen.has(key))break;seen.add(key);out=next;
+ }for(const g of c.gates)out[g.key]=power?"X":"Z";return false}
+ let stable=true;
+ for(let delta=0;delta<128;delta++){
+  if(!settle()){stable=false;break}
+  const {values,strong}=read(out),next={};
+  for(const u of c.sequential??[]){const a=Object.fromEntries(Object.entries(u.inputs).map(([k,n])=>[k,ttlFloatingHigh&&["LS","TTL"].includes(u.family)&&values[n]==="Z"?1:values[n]]));
+   next[u.key]=stepSequential(u.spec,a,seqState[u.key],power&&strong[u.vcc]===1&&strong[u.gnd]===0)}
+  if(JSON.stringify(next)===JSON.stringify(seqState))break;
+  seqState=next;if(delta===127){stable=false;for(const u of c.sequential??[])seqState[u.key]={q:"X",Q:power?"X":"Z","/Q":power?"X":"Z",clk:"X",powered:false,invalid:false};settle()}
  }
- if(!stable)for(const g of c.gates)out[g.key]=power?"X":"Z";
  const {d,values,strong}=read(out),warnings=[];
  if(power)for(const r of c.resistors??[]){if(r.a!==r.b&&values[r.a]!=="Z"&&values[r.b]!=="Z"&&values[r.a]!==values[r.b]&&r.ohms<1000)warnings.push("Resistencia inferior a 1 kΩ entre niveles distintos: comprobar corriente real.");}
  if(power&&c.nets.some(k=>strong[k]==="Z"&&values[k]==="X"))warnings.push("Polarizaciones opuestas o indefinidas: nivel X; no se calcula el divisor de tensión.");
+ for(const u of c.sequential??[])if(seqState[u.key].invalid)warnings.push("U"+(u.chip+1)+" · biestable "+u.key.split(":")[1]+": SET y RESET activos simultáneamente; estado posterior indeterminado.");
  if(c.unknown.length)warnings.push("Terminales o periféricos aún sin modelo: "+c.unknown.join(", "));
  if(!stable)warnings.push("La red no alcanza un estado estable; posibles oscilaciones o realimentación no resuelta.");
  if(power)for(const ch of c.chips){const v=strong[c.find(ch.pins[ch.spec.vcc])],g=strong[c.find(ch.pins[ch.spec.gnd])];if(v!==1||g!==0)warnings.push("U"+(ch.index+1)+" ("+ch.name+"): alimentación incorrecta o ausente (VCC="+v+", GND="+g+").")}
  if(power)for(const [n,drivers] of d){const a=drivers.filter(x=>x!=="Z");if(a.length>1)warnings.push((resolve(a)==="X"?"Conflicto o indeterminación":"Varios controladores activos")+" en red "+n+".")}
  const floating=new Set(c.gates.flatMap(g=>g.inputs.filter(n=>values[n]==="Z").map(n=>g.chip+":"+n))).size;
  if(power&&floating)warnings.push(floating+" entradas sin señal definida"+(ttlFloatingHigh?" (aproximadas a 1 en TTL).":"."));
- return {outputs:out,values,leds:Object.fromEntries(c.leds.map(k=>[k,values[c.find(k)]??"Z"])),pins:c.chips.map(ch=>({name:ch.name,values:ch.pins.slice(1).map(k=>values[c.find(k)]??"Z")})),warnings:[...new Set(warnings)],stable};
+ return {outputs:{...out,$seq:seqState},values,leds:Object.fromEntries(c.leds.map(k=>[k,values[c.find(k)]??"Z"])),pins:c.chips.map(ch=>({name:ch.name,values:ch.pins.slice(1).map(k=>values[c.find(k)]??"Z")})),warnings:[...new Set(warnings)],stable};
 }

@@ -1,4 +1,4 @@
-import {compile,simulate,models,gate} from "./digital-engine.mjs";
+import {compile,simulate,models,gate,stepSequential} from "./digital-engine.mjs";
 let state=null,power=true,inputs={},previous={},container=null,ttl=false;
 const div=(tag,text,cls)=>{let e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 function control(text,click){const b=div("button",text);b.type="button";b.onclick=click;return b}
@@ -20,8 +20,9 @@ function render(){
  container.replaceChildren(h,note,bar,div("h3","Entradas"),switches,div("h3","Salidas"),lamps,warnings,details);
 }
 export function mountBench(){
- const parent=document.getElementById("model");const box=div("section");box.style.marginTop="14px";parent.append(box);let selected="74LS08",idx=0,bits=Array(13).fill(0),on=true;
- function paint(){const spec=models[selected];const p=spec.pins[idx];const sel=document.createElement("select");for(const n of Object.keys(models))sel.add(new Option(n,n));sel.value=selected;sel.onchange=()=>{selected=sel.value;idx=0;bits=Array(13).fill(0);paint()};
+ const parent=document.getElementById("model");const box=div("section");box.style.marginTop="14px";parent.append(box);let selected="74LS08",idx=0,bits=Array(13).fill(0),on=true,seqBits={},seqMemory={};
+ function paint(){const spec=models[selected];const p=spec.pins[idx];const sel=document.createElement("select");for(const n of Object.keys(models))sel.add(new Option(n,n));sel.value=selected;sel.onchange=()=>{selected=sel.value;idx=0;bits=Array(13).fill(0);seqBits={};seqMemory={};paint()};
+ if(spec.op==="SEQ"){const controls=div("div","","tools");controls.append(control(on?"VCC = 5 V":"VCC desconectada",()=>{on=!on;seqMemory={};paint()}));const groups=div("div");spec.units.forEach((u,i)=>{const a=Object.fromEntries(Object.entries(u.in).map(([k,p])=>[k,seqBits[p]??(k.startsWith("/")?1:0)]));const r=stepSequential(u,a,seqMemory[i],on);seqMemory[i]=r;const row=div("div","","tools");for(const [k,p] of Object.entries(u.in))row.append(control(k+" ("+p+") = "+a[k],()=>{seqBits[p]=1-a[k];paint()}));groups.append(div("h3","Biestable "+(i+1)),row,div("p",Object.entries(u.out).map(([k,p])=>k+" ("+p+") = "+r[k]).join(" · ")+(r.invalid?" · SET/RESET simultáneos":"")));});box.replaceChildren(div("h2","Banco de prueba secuencial"),div("p",spec.description+" · Estado inicial X hasta un borrado o una carga válida.","muted"),sel,controls,groups);return;}
  if(spec.op==="MSI"){const controls=div("div","","tools");controls.append(control(on?"VCC = 5 V":"VCC desconectada",()=>{on=!on;paint()}));spec.inputs.forEach((p,j)=>controls.append(control(spec.labels[p]+" (pin "+p+") = "+bits[j],()=>{bits[j]^=1;paint()})));const results=div("div","","tools");spec.outputs.forEach((p,j)=>results.append(div("span",spec.labels[p]+" (pin "+p+") = "+(on?gate("MSI",bits.slice(0,spec.inputs.length),spec.groups[j]):"Z"))));box.replaceChildren(div("h2","Banco de prueba de integrados DIP-16"),div("p",spec.description+" · / indica activo a nivel bajo.","muted"),sel,controls,div("h3","Salidas"),results,div("p","VCC: pin 16 · GND: pin 8","muted"));return;}
  const which=document.createElement("select");for(let i=0;i<spec.pins.length;i++)which.add(new Option("Puerta "+(i+1),String(i)));which.value=idx;which.onchange=()=>{idx=Number(which.value);paint()};
  const controls=div("div","","tools");controls.append(control(on?"VCC = 5 V":"VCC desconectada",()=>{on=!on;paint()}));

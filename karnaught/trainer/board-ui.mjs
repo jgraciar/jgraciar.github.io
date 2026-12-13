@@ -1,4 +1,4 @@
-import {models,msiNames} from "./digital-engine.mjs";
+import {models,msiNames,seqNames} from "./digital-engine.mjs";
 import {empty,validate,boardCompile,boardRun,addChip,addWire,addResistor,demo,pinHole,terminal} from "./board-model.mjs";
 const $=id=>document.getElementById(id);
 let b=empty(),history=[],selected=null,first=null,previous={},result=null,network=null;
@@ -70,7 +70,7 @@ function paint(recalc=true){
  const pins=$("pins");pins.replaceChildren();if(selected!==null&&b.chips[selected]){const c=b.chips[selected];result.pins[selected].values.forEach((v,i)=>{const p=document.createElement("div");p.className="pin";p.style.borderLeft="4px solid "+stateColor(v);p.textContent="Pin "+(i+1)+(models[c.name].labels?.[i+1]?" "+models[c.name].labels[i+1]:"")+" · "+v;pins.append(p)})}else pins.textContent="Selecciona un integrado para consultar sus pines.";
 }
 for(const n of Object.keys(models))$("chip").add(new Option(n,n));
-for(const category of [...new Set(msiNames.map(n=>models[n].category))]){const group=document.createElement("optgroup");group.label=category;for(const n of msiNames.filter(n=>models[n].category===category))group.append(new Option(n+" · "+models[n].description,"MSI:"+n));$("demo").append(group)}$("chip").value="74LS08";
+for(const category of [...new Set(msiNames.map(n=>models[n].category))]){const group=document.createElement("optgroup");group.label=category;for(const n of msiNames.filter(n=>models[n].category===category))group.append(new Option(n+" · "+models[n].description,"MSI:"+n));$("demo").append(group)}const seqGroup=document.createElement("optgroup");seqGroup.label="Biestables y montajes secuenciales";for(const n of seqNames)seqGroup.append(new Option(n+" · "+models[n].description,"SEQ:"+n));for(const [k,l] of [["T","Biestable T (JK)"],["DIV2","Divisor por 2 (D)"],["SHIFT2","Registro de 2 bits"],["COUNT2","Contador asíncrono de 2 bits"]])seqGroup.append(new Option(l,k));$("demo").append(seqGroup);$("chip").value="74LS08";
 $("title").onchange=()=>attempt(()=>change({...b,title:$("title").value},"Nombre actualizado"));
 $("demo").onchange=()=>attempt(()=>{if(!$("demo").value)return;selected=null;change(demo($("demo").value),"Ejemplo cargado; modifica las entradas para comprobarlo.");$("demo").value=""});
 $("new").onclick=()=>attempt(()=>{selected=null;change(empty(),"Montaje nuevo")});

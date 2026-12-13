@@ -64,6 +64,7 @@ assert(existsSync(join(trainerDest,"board.html")),"Falta protoboard editable");
 await import(new URL("file://"+join(trainerDest,"board-model.test.mjs")));
 await import(new URL("file://"+join(trainerDest,"peripherals.test.mjs")));
 await import(new URL("file://"+join(trainerDest,"msi.test.mjs")));
+await import(new URL("file://"+join(trainerDest,"sequential.test.mjs")));
 assert(existsSync(join(trainerDest,"schematic.html")),"Falta editor lógico");
 await import(new URL("file://"+join(trainerDest,"schematic-model.test.mjs")));
 console.log("OK: /karnaught/trainer/, protoboard y editor lógico incorporados a GitHub Pages");
