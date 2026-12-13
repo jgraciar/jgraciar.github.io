@@ -11,7 +11,7 @@ export function terminal(id){
  if(m&&+m[2]<COLS)return m[1]+Number(m[2]);
  m=/^R([0-3])\.(0|[1-9]\d?)$/.exec(id);
  if(m&&+m[2]<60)return "R"+m[1];
- if(/^(VCC|GND|S(?:[1-9]|1[0-6])|LED(?:[1-9]|1[0-8])|P[1-4][AB]|CLK[12])$/.test(id))return id;
+ if(/^(VCC|GND|S(?:[1-9]|1[0-6])|LED(?:[1-9]|1[0-8])|P[1-4][AB]|CLK[12]|DISP(?:[a-g]|COM))$/.test(id))return id;
  throw Error("Terminal no reconocido: "+id);
 }
 export function pinHole(c,p){
@@ -50,13 +50,28 @@ export function fromOriginal(m,title="Montaje Tourdigital"){
  b.wires=m.wires.map(w=>{const [a,z]=w.endpoints.map(originalHole);const color="#"+[w.color&255,(w.color>>8)&255,(w.color>>16)&255].map(n=>n.toString(16).padStart(2,"0")).join("");return{a,b:z,color}});
  validate(b);return b;
 }
+// Display virtual: común y siete segmentos accesibles como terminales independientes.
+// Sin carga analógica; Z en una salida de colector abierto se interpreta como apagado.
+export function displayState(common,segments){return segments.map(v=>common==="X"||v==="X"?"X":common==="Z"||v==="Z"?0:+(v!==common))}
 export function demo(kind="AND"){
+ if(kind==="DISPLAY47"||kind==="COUNTDISPLAY"){
+  let b=addChip(empty(),"74LS47",26);b.title="74LS47 · visualizador de ánodo común";
+  if(kind==="COUNTDISPLAY"){b=addChip(b,"74LS160",10);b.title="Contador decimal y visualizador";}
+  const pin=(i,p)=>pinHole(b.chips[i],p);const wire=(a,z,c=palette[0])=>{b=addWire(b,a,z,c)};
+  b.chips.forEach((c,i)=>{wire("VCC",pin(i,16),palette[1]);wire("GND",pin(i,8),palette[5])});
+  const dec=models["74LS47"];dec.inputs.slice(0,4).forEach((p,i)=>wire(kind==="COUNTDISPLAY"?pin(1,14-i):"S"+(i+1),pin(0,p)));
+  for(const p of [3,4,5])wire("VCC",pin(0,p),palette[1]);
+  wire("VCC","DISPCOM",palette[1]);dec.outputs.forEach((p,i)=>wire(pin(0,p),"DISP"+"abcdefg"[i],palette[2]));
+  if(kind==="COUNTDISPLAY"){wire("S1",pin(1,1));wire("CLK1",pin(1,2));for(const p of [3,4,5,6])wire("GND",pin(1,p));for(const p of [7,9,10])wire("VCC",pin(1,p));}
+  return b;
+ }
+
  if(kind.startsWith("SEQ:")||["T","DIV2","SHIFT2","COUNT2"].includes(kind)){
   const name=kind.startsWith("SEQ:")?kind.slice(4):kind==="T"?"74LS112":"74LS74";if(!seqNames.includes(name))throw Error("Ejemplo desconocido");
   const s=models[name];let b=addChip(empty(),name,10);b.title=({T:"Biestable T con JK",DIV2:"Divisor por dos con D",SHIFT2:"Registro de desplazamiento de 2 bits",COUNT2:"Contador asíncrono de 2 bits"})[kind]??name+" · "+s.description;
   const p=n=>pinHole(b.chips[0],n);const wire=(a,z,c=palette[0])=>{b=addWire(b,a,z,c)};
   wire("VCC",p(s.vcc),palette[1]);wire("GND",p(s.gnd),palette[5]);
-  if(kind.startsWith("SEQ:")){let i=0,j=0;for(const u of s.units){for(const [k,n] of Object.entries(u.in)){if(k==="CLK"){wire("CLK"+(s.units.indexOf(u)+1),p(n));continue}const sw="S"+(++i);wire(sw,p(n));if(k.startsWith("/")||k==="ENP"||k==="ENT")b.inputs[sw]=1}for(const n of Object.values(u.out))wire(p(n),"LED"+(++j),palette[2])}}
+  if(kind.startsWith("SEQ:")){let i=0,j=0;for(const u of s.units){for(const [k,n] of Object.entries(u.in)){if(k==="CLK"){wire("CLK"+(s.units.indexOf(u)+1),p(n));continue}const sw="S"+(++i);wire(sw,p(n));if(k.startsWith("/")||k==="ENP"||k==="ENT"||k==="UP"||k==="DOWN")b.inputs[sw]=1}for(const n of Object.values(u.out))wire(p(n),"LED"+(++j),palette[2])}}
   else {const u=s.units[0],v=s.units[1];wire("S1",p(u.in["/CLR"]));wire("VCC",p(u.in["/PRE"]),palette[1]);wire("CLK1",p(u.in.CLK));wire(p(u.out.Q),"LED1",palette[2]);wire(p(u.out["/Q"]),"LED2",palette[2]);
    if(kind==="T"){wire("VCC",p(u.in.J));wire("VCC",p(u.in.K))}
    else if(kind==="SHIFT2"){wire("S2",p(u.in.D));wire(p(u.out.Q),p(v.in.D));wire("CLK1",p(v.in.CLK))}
@@ -66,7 +81,7 @@ export function demo(kind="AND"){
   }
   return b;
  }
- if(kind.startsWith("MSI:")){const name=kind.slice(4);if(!msiNames.includes(name))throw Error("Ejemplo desconocido");const s=models[name];let b=addChip(empty(),name,10);b.title=name+" · "+s.description;const p=n=>pinHole(b.chips[0],n);b=addWire(b,"VCC",p(s.vcc),palette[1]);b=addWire(b,"GND",p(s.gnd),palette[5]);s.inputs.forEach((n,i)=>{b=addWire(b,"S"+(i+1),p(n),palette[0]);if(s.labels[n]?.startsWith("/I")&&!s.labels[n]?.startsWith("/EI"))b.inputs["S"+(i+1)]=1});s.outputs.forEach((n,i)=>{b=addWire(b,p(n),"LED"+(i+1),palette[2])});if(name==="74LS85")b.inputs.S11=1;return b;}
+ if(kind.startsWith("MSI:")){const name=kind.slice(4);if(!msiNames.includes(name))throw Error("Ejemplo desconocido");const s=models[name];let b=addChip(empty(),name,10);b.title=name+" · "+s.description;const p=n=>pinHole(b.chips[0],n);b=addWire(b,"VCC",p(s.vcc),palette[1]);b=addWire(b,"GND",p(s.gnd),palette[5]);s.inputs.forEach((n,i)=>{b=addWire(b,"S"+(i+1),p(n),palette[0]);if(s.labels[n]?.startsWith("/I")&&!s.labels[n]?.startsWith("/EI"))b.inputs["S"+(i+1)]=1});s.outputs.forEach((n,i)=>{b=addWire(b,p(n),"LED"+(i+1),palette[2])});if(name==="74LS85")b.inputs.S11=1;if(name==="74LS47")for(const i of [5,6,7])b.inputs["S"+i]=1;return b;}
  let b=empty();const names={AND:"74LS08",NAND:"74LS00",OR:"74LS32",XOR:"74LS86",NOT:"74LS04",CMOS:"CD4071B",NOR:"74LS02",MAJ:"74LS08",PULL:"74HC08",PULLUP:"74HC04",CLOCK:"74HC04"};
  if(!Object.hasOwn(names,kind))throw Error("Ejemplo desconocido");
  b.title=({MAJ:"Mayoría de tres entradas",PULL:"Pulsador con pull-down de 10 kΩ",PULLUP:"Pulsador con pull-up de 10 kΩ",CLOCK:"Inversor con reloj"})[kind]??kind+" · "+names[kind];b=addChip(b,names[kind],10);

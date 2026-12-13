@@ -56,6 +56,13 @@ msi("85","Comparadores","Comparador de magnitud de 4 bits, encadenable",
  [...numbered([10,12,13,15],"A"),...numbered([9,11,14,1],"B"),[4,"I A>B"],[2,"I A<B"],[3,"I A=B"]],
  [[5,"A>B"],[7,"A<B"],[6,"A=B"]],a=>{const A=bits(a.slice(0,4)),B=bits(a.slice(4,8));if(A!==B)return[+(A>B),+(A<B),0];return a[10]?[0,0,1]:[1-a[9],1-a[8],0]});
 
+// SDLS111: 74LS47. BI/RBO como entrada BI; cascada RBO pendiente.
+const glyphs=["abcdef","bc","abdeg","abcdg","bcfg","acdfg","cdefg","abc","abcdefg","abcfg","deg","cdg","bfg","adfg","defg",""];
+msi("47","Decodificadores","BCD a siete segmentos, colector abierto; BI/RBO solo entrada",
+ [[7,"A"],[1,"B"],[2,"C"],[6,"D"],[3,"/LT"],[4,"/BI"],[5,"/RBI"]],numbered([13,12,11,10,9,15,14],"/seg"),
+ a=>{const n=bits(a.slice(0,4)),lit=!a[5]?"":!a[4]?"abcdefg":!a[6]&&n===0?"":glyphs[n];return [..."abcdefg"].map(k=>+!lit.includes(k))});
+models["74LS47"].groups.forEach(g=>{g.openCollector=true;g.pullHigh=[4,5,6]});
+models["74LS47"].outputs.forEach((p,i)=>models["74LS47"].labels[p]="/"+ "abcdefg"[i]);
 // Biestables ideales. Pinout y función: TI SDLS119, SDLS011, SDLS093.
 // El reloj se evalúa tras estabilizar la lógica combinacional de cada ciclo delta.
 export const seqNames=[];
@@ -85,6 +92,14 @@ for(const suffix of [160,161,162,163]){
 sequential("74LS164",14,"LS","Registro SIPO de 8 bits, borrado asíncrono",[
  {kind:"SHIFT",edge:1,in:{A:1,B:2,CLK:8,"/CLR":9},out:{QA:3,QB:4,QC:5,QD:6,QE:10,QF:11,QG:12,QH:13}}]);
 models["74LS164"].category="Registros";
+// TI SDLS074 / SDLS075.
+for(const suffix of [192,193]){
+ const name="74LS"+suffix;
+ sequential(name,16,"LS","Contador reversible "+(suffix===192?"BCD módulo 10":"binario módulo 16"),[{kind:"UPDOWN",mod:suffix===192?10:16,in:{CLR:14,"/LOAD":11,UP:5,DOWN:4,A:15,B:1,C:10,D:9},out:{QA:3,QB:2,QC:6,QD:7,"/CO":12,"/BO":13}}]);
+ models[name].category="Contadores";
+}
+sequential("74LS194",16,"LS","Registro universal bidireccional de 4 bits",[{kind:"UNIVERSAL",edge:1,async:true,in:{"/CLR":1,SR:2,A:3,B:4,C:5,D:6,SL:7,S0:9,S1:10,CLK:11},out:{QA:15,QB:14,QC:13,QD:12}}]);
+models["74LS194"].category="Registros";
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
 const inverse=v=>known(v)?1-v:"X";
@@ -97,6 +112,10 @@ function stepWord(u,a,old,powered){
   if(clr===0)return reset();
   if(clr!==1)return fill("X");
   if(u.kind==="SHIFT")return [gate("AND",[a.A,a.B]),...word.slice(0,-1)];
+  if(u.kind==="UNIVERSAL"){
+   if(!known(a.S0)||!known(a.S1))return fill("X");
+   switch(a.S0+2*a.S1){case 0:return word.slice();case 1:return [logicValue(a.SR),...word.slice(0,-1)];case 2:return [...word.slice(1),logicValue(a.SL)];case 3:return ["A","B","C","D"].map(k=>logicValue(a[k]));}
+  }
   if(a["/LOAD"]===0)return ["A","B","C","D"].map(k=>logicValue(a[k]));
   if(a["/LOAD"]!==1)return fill("X");
   const en=gate("AND",[a.ENP,a.ENT]);if(en===0)return word.slice();
@@ -117,8 +136,30 @@ function stepWord(u,a,old,powered){
  if(u.kind==="COUNT")outputs.RCO=powered?gate("AND",[a.ENT,...(u.mod===10?[word[0],word[3]]:word)]):"Z";
  return {word,clk:powered?clk:"X",powered,invalid:false,...outputs};
 }
+function stepUpDown(u,a,old,powered){
+ let word=old.powered&&Array.isArray(old.word)?old.word.slice():Array(4).fill("X");
+ const up=logicValue(a.UP),down=logicValue(a.DOWN),unknown=()=>Array(4).fill("X");
+ const rise=(before,now)=>before===0&&now===1;
+ const uncertain=(before,now)=>before!==now&&(!known(before)||!known(now))&&(before===0||now===1);
+ if(!powered)word=unknown();
+ else if(a.CLR===1)word=[0,0,0,0];
+ else if(a.CLR!==0)word=unknown();
+ else if(a["/LOAD"]===0)word=["A","B","C","D"].map(k=>logicValue(a[k]));
+ else if(a["/LOAD"]!==1)word=unknown();
+ else if(old.powered){
+  const ru=rise(old.up,up),rd=rise(old.down,down);
+  if(ru&&rd)word=unknown();
+  else if((ru&&down===1&&old.down===1)||(rd&&up===1&&old.up===1)){
+   const n=word.every(known)?bits(word):-1;word=n<0||n>=u.mod?unknown():bitList((n+(ru?1:u.mod-1))%u.mod,4);
+  }else if((ru&&down==="X")||(rd&&up==="X")||uncertain(old.up,up)||uncertain(old.down,down))word=unknown();
+ }
+ const n=word.every(known)?bits(word):-1;
+ const pulse=(clock,limit)=>!powered?"Z":clock===1?1:n>=0&&n!==limit?1:clock===0&&n===limit?0:"X";
+ return {word,up:powered?up:"X",down:powered?down:"X",powered,invalid:false,...Object.fromEntries(["QA","QB","QC","QD"].map((k,i)=>[k,powered?word[i]:"Z"])),"/CO":pulse(up,u.mod-1),"/BO":pulse(down,0)};
+}
 export function stepSequential(u,a,old={},powered=true){
- if(u.kind==="COUNT"||u.kind==="SHIFT")return stepWord(u,a,old,powered);
+ if(u.kind==="UPDOWN")return stepUpDown(u,a,old,powered);
+ if(u.kind==="COUNT"||u.kind==="SHIFT"||u.kind==="UNIVERSAL")return stepWord(u,a,old,powered);
  const clk=logicValue(a.CLK),hold=logicValue(old.q);
  if(!powered)return {q:"X",Q:"Z","/Q":"Z",clk:"X",powered:false,invalid:false};
  const clr=logicValue(a["/CLR"]),pre=u.kind==="SR"?gate("AND",[a["/S"],...("/S2" in u.in?[a["/S2"]]:[])]):logicValue(a["/PRE"]);
@@ -136,9 +177,9 @@ export function stepSequential(u,a,old={},powered=true){
  return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
 }
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164"};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47"};
 export function gate(op,inputs,groups){
- if(op==="MSI"){let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return first;}
+ if(op==="MSI"){if(groups.pullHigh)inputs=inputs.map((v,i)=>v==="Z"&&groups.pullHigh.includes(i)?1:v);let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return groups.openCollector&&first===1?"Z":first;}
 
  if(op==="AOI"){if(!groups||groups.reduce((a,b)=>a+b,0)!==inputs.length)throw Error("Grupos AOI incorrectos");let i=0;return gate("NOR",groups.map(n=>{const q=gate("AND",inputs.slice(i,i+n));i+=n;return q}));}
  const a=inputs.map(x=>x==="Z"?"X":x);let q;

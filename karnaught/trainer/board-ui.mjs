@@ -1,6 +1,6 @@
 import {models,msiNames,seqNames} from "./digital-engine.mjs";
 import {mountAnalyzer} from "./analyzer-ui.mjs";
-import {empty,validate,boardCompile,boardRun,addChip,addWire,addResistor,demo,pinHole,terminal} from "./board-model.mjs";
+import {empty,validate,boardCompile,boardRun,addChip,addWire,addResistor,demo,pinHole,terminal,displayState} from "./board-model.mjs";
 const $=id=>document.getElementById(id);
 let b=empty(),history=[],selected=null,first=null,previous={},result=null,network=null;
 const analyzer=mountAnalyzer(document.getElementById("analyzer"));
@@ -12,7 +12,7 @@ function attempt(fn){try{fn()}catch(e){note(e.message,true)}}
 function button(text,fn){const x=document.createElement("button");x.type="button";x.textContent=text;x.onclick=()=>attempt(fn);return x}
 function svg(tag,attrs={},parent){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.append(e);return e}
 function text(s,x,y,t,a={}){const e=svg("text",{x,y,"font-family":"Arial","font-size":11,fill:"#28323d",...a},s);e.textContent=t;return e}
-const W=1300,H=465,X=68,DX=19;
+const W=1300,H=525,X=68,DX=19;
 const positions=new Map();
 for(let c=0;c<64;c++)for(let r=0;r<5;r++){positions.set("U"+c+"."+r,[X+DX*c,115+r*16]);positions.set("L"+c+"."+r,[X+DX*c,221+r*16])}
 for(let r=0;r<4;r++)for(let c=0;c<60;c++)positions.set("R"+r+"."+c,[X+38+DX*c,[76,92,309,325][r]]);
@@ -21,6 +21,7 @@ for(let i=1;i<=16;i++)positions.set("S"+i,[X+(i-1)*76,365]);
 for(let i=1;i<=18;i++)positions.set("LED"+i,[X+(i-1)*69,36]);
 for(let i=1;i<=4;i++){positions.set("P"+i+"A",[90+(i-1)*150,425]);positions.set("P"+i+"B",[125+(i-1)*150,425])}
 positions.set("CLK1",[800,425]);positions.set("CLK2",[960,425]);
+for(const [i,k] of [..."abcdefg","COM"].entries())positions.set("DISP"+k,[90+i*120,490]);
 function state(id){const net=terminal(id);return result?.values[network?.find(net)]??"Z"}
 function stateColor(v){return v===1?"#22954a":v===0?"#334e7d":v==="X"?"#d18a1c":"#a1a8b0"}
 function choose(id){attempt(()=>{if(!first){first=id;draw();note("Origen: "+label(id)+". Selecciona el destino.");return}if(first===id){first=null;draw();note("Conexión cancelada.");return}const origin=first;if($("tool").value==="resistor")change(addResistor(b,origin,id,Number($("ohms").value)),"Resistencia conectada: "+label(origin)+" ↔ "+label(id));else change(addWire(b,origin,id,$("color").value),"Cable conectado: "+label(origin)+" ↔ "+label(id))})}
@@ -54,20 +55,28 @@ function draw(){
   if($("labels").checked)for(let p=1;p<=spec.vcc;p++){const id=pinHole(c,p),[x,y]=positions.get(id);text(g,x,id.startsWith("U")?183:232,p,{"text-anchor":"middle","font-size":8,fill:stateColor(state(id)),"pointer-events":"none"})}
  });
  for(const [id,[x,y]] of positions){
-  const peripheral=/^(S|LED|VCC|GND|P|CLK)/.test(id),v=state(id);
+  const peripheral=/^(S|LED|VCC|GND|P|CLK|DISP)/.test(id),v=state(id);
   const c=svg("circle",{cx:x,cy:y,r:peripheral?7:4.5,fill:id.startsWith("LED")?stateColor(v):id.startsWith("S")?(b.inputs[id]?"#159344":"#3d4c61"):id==="VCC"?"#d14538":id==="GND"?"#303944":v==="Z"?"#5c6268":stateColor(v),stroke:first===id?"#f4af12":"#ffffff","stroke-width":first===id?3:1,class:"hole"},s);
   access(c,()=>choose(id),label(id)+" · "+v);const title=svg("title",{},c);title.textContent=label(id)+" · "+v;
   if(id.startsWith("S"))text(s,x,y+17,id,{"text-anchor":"middle","font-size":10,"pointer-events":"none"});
+  if(id.startsWith("DISP"))text(s,x,y+19,id.slice(4),{"text-anchor":"middle","font-size":10,"pointer-events":"none"});
   if(id.startsWith("LED"))text(s,x,y-12,id,{"text-anchor":"middle","font-size":10,"pointer-events":"none"});
  }
 }
 function paint(recalc=true){
- if(recalc){network=boardCompile(b,pressed);result=boardRun(b,previous,{pressed,clocks});previous=result.outputs;const signals={};for(const k of [...network.inputs,...network.clocks,...network.leds])signals[k]=result.values[network.find(k)]??"Z";result.pins.forEach((c,i)=>c.values.forEach((v,j)=>{signals["U"+(i+1)+"."+ (j+1)]=v}));analyzer.capture(signals)}updateSourceControls();
+ if(recalc){network=boardCompile(b,pressed);result=boardRun(b,previous,{pressed,clocks});previous=result.outputs;const signals={};for(const k of [...network.inputs,...network.clocks,...network.leds,...[...network.used].filter(k=>k.startsWith("DISP"))])signals[k]=result.values[network.find(k)]??"Z";result.pins.forEach((c,i)=>c.values.forEach((v,j)=>{signals["U"+(i+1)+"."+ (j+1)]=v}));analyzer.capture(signals)}updateSourceControls();
  $("title").value=b.title;$("power").textContent="Alimentación: "+(b.power?"ON":"OFF");$("power").setAttribute("aria-pressed",String(b.power));$("undo").disabled=!history.length;$("move").disabled=selected===null;$("remove").disabled=selected===null;
  draw();const sw=$("switches");sw.replaceChildren();for(let i=1;i<=16;i++){const k="S"+i;const bt=button(k+" = "+(b.inputs[k]||0),()=>{b={...b,inputs:{...b.inputs,[k]:1-(b.inputs[k]||0)}};paint()});bt.setAttribute("aria-pressed",String(!!b.inputs[k]));sw.append(bt)}
  const leds=$("leds");leds.replaceChildren();for(let i=1;i<=18;i++){const k="LED"+i,v=result.leds[k]??"Z";const span=document.createElement("span");span.style.cssText="padding:5px 8px;border:1px solid #b1bac6;border-radius:14px";const dot=document.createElement("span");dot.className="swatch";dot.style.background=stateColor(v);span.append(dot,k+" "+v);leds.append(span)}
  const wires=$("wires");wires.replaceChildren();b.wires.forEach((w,i)=>{const row=document.createElement("div");row.className="list-row";const title=document.createElement("span"),swatch=document.createElement("span");swatch.className="swatch";swatch.style.background=w.color;title.append(swatch,label(w.a)+" ↔ "+label(w.b));row.append(title,button("Eliminar",()=>change({...b,wires:b.wires.filter((_,j)=>j!==i)},"Cable eliminado")));wires.append(row)});if(!b.wires.length)wires.textContent="Sin cables.";
  const resistors=$("resistors");resistors.replaceChildren();(b.resistors??[]).forEach((r,i)=>{const row=document.createElement("div");row.className="list-row";const title=document.createElement("span");title.textContent="R"+(i+1)+" · "+r.ohms+" Ω · "+label(r.a)+" ↔ "+label(r.b);row.append(title,button("Eliminar",()=>change({...b,resistors:b.resistors.filter((_,j)=>j!==i)},"Resistencia eliminada")));resistors.append(row)});if(!resistors.children.length)resistors.textContent="Sin resistencias.";
+ const seg=$("sevenseg");seg.replaceChildren();
+ const common=state("DISPCOM"),levels=displayState(common,[..."abcdefg"].map(k=>state("DISP"+k)));
+ const digit=svg("svg",{viewBox:"0 0 90 140",width:90,height:140,role:"img","aria-label":"Display: "+levels.join(",")},seg);
+ svg("rect",{x:5,y:5,width:80,height:130,rx:7,fill:"#242b32"},digit);
+ const strokes=[[24,19,66,19],[70,23,70,65],[70,75,70,117],[24,121,66,121],[20,75,20,117],[20,23,20,65],[24,70,66,70]];
+ strokes.forEach(([x1,y1,x2,y2],i)=>svg("line",{x1,y1,x2,y2,stroke:levels[i]===1?"#ff4141":levels[i]==="X"?"#d6a53c":"#50373b","stroke-width":9,"stroke-linecap":"round"},digit));
+ const desc=document.createElement("span");desc.textContent="Común: "+common+" · "+(common===1?"Ánodo común":common===0?"Cátodo común":"Sin referencia definida");seg.append(desc);
  const warnings=$("warnings");warnings.replaceChildren();if(result.warnings.length){const ul=document.createElement("ul");for(const w of result.warnings){const li=document.createElement("li");li.textContent=w;ul.append(li)}warnings.append(ul)}else warnings.textContent="Sin avisos de red detectados.";
  const pins=$("pins");pins.replaceChildren();if(selected!==null&&b.chips[selected]){const c=b.chips[selected];result.pins[selected].values.forEach((v,i)=>{const p=document.createElement("div");p.className="pin";p.style.borderLeft="4px solid "+stateColor(v);p.textContent="Pin "+(i+1)+(models[c.name].labels?.[i+1]?" "+models[c.name].labels[i+1]:"")+" · "+v;pins.append(p)})}else pins.textContent="Selecciona un integrado para consultar sus pines.";
 }
