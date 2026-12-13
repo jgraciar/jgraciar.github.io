@@ -71,6 +71,19 @@ msi("280","Paridad","Generador y comprobador de paridad par/impar de 9 bits",
  [8,9,10,11,12,13,1,2,4].map((p,i)=>[p,"ABCDEFGHI"[i]]),[[5,"Σ par"],[6,"Σ impar"]],
  a=>{const odd=a.reduce((s,v)=>s^v,0);return[1-odd,odd]},14);
 
+// TI SDLS136, tabla 2 (datos activos a nivel alto) y diagrama de la página 5.
+// X/Y son los terminales físicos 15/17; no confundir con P/G para datos activos bajos.
+msi("181","ALU","Unidad aritmético-lógica de 4 bits, 16 funciones por modo",
+ [...numbered([2,23,21,19],"A"),...numbered([1,22,20,18],"B"),...numbered([6,5,4,3],"S"),[8,"M"],[7,"/Cn"]],
+ [...numbered([9,10,11,13],"F"),[14,"A=B"],[15,"X"],[17,"Y"],[16,"/Cn+4"]],
+ a=>{
+  const A=bits(a.slice(0,4)),B=bits(a.slice(4,8)),nb=15^B;
+  const x=A|(a[8]?B:0)|(a[9]?nb:0),y=A&((a[10]?nb:0)|(a[11]?B:0));
+  const sum=x+y+(1-a[13]),F=a[12]?(15^(x^y)):(sum&15);
+  return [...bitList(F,4),+(F===15),+(y!==0),+(x+y>=15),+(sum<16)];
+ },24);
+models["74LS181"].groups[4].openCollector=true;
+
 // SDLS111: 74LS47. BI/RBO como entrada BI; cascada RBO pendiente.
 const glyphs=["abcdef","bc","abdeg","abcdg","bcfg","acdfg","cdefg","abc","abcdefg","abcfg","deg","cdg","bfg","adfg","defg",""];
 msi("47","Decodificadores","BCD a siete segmentos, colector abierto; BI/RBO solo entrada",
@@ -168,6 +181,13 @@ sequential("74LS390",16,"LS","Doble contador decimal asíncrono, secciones /2 y 
  {kind:"RIPPLE",suffix:90,in:{CKA:1,CLR:2,CKB:4},out:{QA:3,QB:5,QC:6,QD:7}},
  {kind:"RIPPLE",suffix:90,in:{CKA:15,CLR:14,CKB:12},out:{QA:13,QB:11,QC:10,QD:9}}
 ]);models["74LS390"].category="Contadores";
+// TI SDLS065 y SDLS193: fichero de 4 palabras de 4 bits, escritura transparente.
+for(const suffix of [170,670]){
+ const name="74LS"+suffix;
+ sequential(name,16,"LS","Memoria 4 × 4 bits, lectura/escritura independientes; "+(suffix===170?"colector abierto":"salidas de tres estados"),[
+ {kind:"RAM4",openCollector:suffix===170,in:{D1:15,D2:1,D3:2,D4:3,WA:14,WB:13,RA:5,RB:4,"/GW":12,"/GR":11},out:{Q1:10,Q2:9,Q3:7,Q4:6}}
+ ]);models[name].category="Memorias";
+}
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
 const inverse=v=>known(v)?1-v:"X";
@@ -303,7 +323,24 @@ function stepPiso166(u,a,old,powered){
  }
  return {word,clk:powered?clk:"X",powered,invalid:false,QH:powered?word[7]:"Z"};
 }
+function stepRam4(u,a,old,powered){
+ let memory=powered&&old.powered&&Array.isArray(old.memory)?old.memory.map(w=>w.slice()):Array.from({length:4},()=>Array(4).fill("X"));
+ const choices=(lo,hi)=>[0,1,2,3].filter(i=>(!known(lo)||(i&1)===lo)&&(!known(hi)||(i>>1)===hi));
+ const merge=(a,b)=>a===b?a:"X";
+ if(powered&&a["/GW"]!==1){
+  const targets=choices(a.WA,a.WB),data=[1,2,3,4].map(i=>logicValue(a["D"+i]));
+  for(const i of targets)memory[i]=a["/GW"]===0&&targets.length===1?data.slice():memory[i].map((v,j)=>merge(v,data[j]));
+ }
+ const reads=choices(a.RA,a.RB),outputs={};
+ for(let j=0;j<4;j++){
+  const result=!powered||a["/GR"]===1?"Z":reads.map(i=>memory[i][j]).reduce(merge);
+  const driven=u.openCollector&&result===1?"Z":result;
+  outputs["Q"+(j+1)]=!powered||a["/GR"]===1?"Z":a["/GR"]===0?driven:merge(driven,"Z");
+ }
+ return {memory,powered,invalid:false,...outputs};
+}
 export function stepSequential(u,a,old={},powered=true){
+ if(u.kind==="RAM4")return stepRam4(u,a,old,powered);
  if(u.kind==="PISO166")return stepPiso166(u,a,old,powered);
  if(u.kind==="DIRECTION")return stepDirection(u,a,old,powered);
  if(u.kind==="RIPPLE"||u.kind==="RIPPLE4")return stepRipple(u,a,old,powered);
@@ -327,7 +364,7 @@ export function stepSequential(u,a,old={},powered=true){
  return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
 }
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390"};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670"};
 export function gate(op,inputs,groups){
  if(op==="MSI"){if(groups.pullHigh)inputs=inputs.map((v,i)=>v==="Z"&&groups.pullHigh.includes(i)?1:v);let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return groups.openCollector&&first===1?"Z":first;}
 
