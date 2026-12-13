@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.46.
+Última actualización: versión 0.47.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -74,6 +74,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.47 — referencias de resistencias de detección de corriente Panasonic
+- Cuatro perfiles: campo de resistencia y referencia comercial de ERJ de doble capa y ERJL de bajo TCR, 9 + 6 modelos de la ficha AOA0000C313 de 29/09/2023 (pp. 1–4, https://industrial.panasonic.com/cdbs/www-data/pdf/RDN0000/AOA0000C313.pdf). Interpretación de resistencia, tolerancia, tamaño EIA, potencia nominal a 70 °C, TCR y embalaje; comprobación de límites, tolerancias y valores estándar. Se distinguen rangos de catálogo de disponibilidad efectiva. ERJL admite 20M–99M y 10C para 100 mΩ; el código 10C puede ser EIA-96 de 12,4 kΩ. Codificación inversa de campos, no generación indiscriminada de referencias comerciales. Los modelos 0402 y ERJ*BW no llevan inscripción según p. 4. La ilustración de las referencias/campos comerciales no imprime el código completo sobre el cuerpo. No se modifican las fotografías.
+- v0.46 publicada y validada (49168542656). v0.47: 14429 comprobaciones superadas, pendientes navegador y despliegue. Fase 3 abierta; no se cambian fotos, exámenes ni otros proyectos.
+
 
 ### v0.46 — MELF con marca térmica discontinua
 - Tres perfiles de colores MELF para lectura de cuatro y cinco bandas completas y cinco bandas con marca térmica intercalada. Orden específico del documento Vishay 28963, revisión 02/06/2026, p. 13: tres cifras, multiplicador, marca interrumpida (naranja ±15 ppm/K, amarilla ±25 ppm/K), tolerancia final más ancha. Ilustración interactiva sin patillas, marca discontinua y enlace al plano; conservación de tolerancia/TCR en generación inversa. No se certifica disponibilidad de toda combinación de valores/auxiliares ni se deduce TCR de ausencia de banda. Fuente contrastada: https://www.vishay.com/docs/28963/mmu0102_mma0204_mmb0207.pdf#page=13. Corregido también el trazo de terminales de la vista de colores para evitar degradados relativos al objeto sobre caminos sin área.

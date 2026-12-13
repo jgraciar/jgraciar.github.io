@@ -218,6 +218,23 @@ async function check(url, viewport) {
       assert.equal(await page.locator('#melfSource').isVisible(),true);
       await page.locator('#profile').selectOption('r4');
     });
+    await record('Panasonic ERJ: referencia, códigos ambiguos y ausencia de inscripción',async()=>{
+      await page.locator('[data-kind="r"]').click();
+      await page.locator('[data-mode="code"]').click();
+      await page.locator('#format').selectOption('erjlCode');
+      assert.match(await page.locator('#result').innerText(),/100 mΩ/);
+      assert.match(await page.locator('#markConflict').innerText(),/Inscripción ambigua/);
+      await page.locator('#format').selectOption('erjDoubleOrder');
+      assert.match(await page.locator('#result').innerText(),/47 mΩ/);
+      assert.match(await page.locator('#result').innerText(),/no lleva marcado/);
+      assert.match(await page.locator('#printedArt').innerText(),/no se reproduce como inscripción física/);
+      await page.locator('#format').selectOption('erjlOrder');
+      assert.match(await page.locator('#result').innerText(),/50 mΩ/);
+      assert.match(await page.locator('#result').innerText(),/±5 %/);
+      await page.locator('#mark').fill('ERJL14KF51MU');
+      assert.match(await page.locator('#result').innerText(),/valores estándar/);
+      await page.locator('[data-mode="bands"]').click();
+    });
     await record('LED: resultado cambia con la tensión', async () => {
       const before = await page.locator('#ledresult').innerText();
       await page.locator('#ledvs').fill('24');
