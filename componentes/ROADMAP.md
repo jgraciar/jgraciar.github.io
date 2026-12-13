@@ -1,0 +1,62 @@
+# Componentes — plan acumulativo de desarrollo
+
+Estado inicial de este registro: versión 0.8 (13/12/2026).
+
+**Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
+
+## Funcionalidades incorporadas
+
+- [x] Calculadora bidireccional de resistencias y condensadores: colores, códigos impresos y valores.
+- [x] Resistencias IEC de 3, 4, 5 y 6 bandas y puente de 0 Ω.
+- [x] Perfiles históricos iniciales y militares.
+- [x] Códigos numéricos, RKM, EIA-96 y variantes seleccionadas.
+- [x] Series comerciales E3 a E192.
+- [x] Inductancias IEC y perfiles RF seleccionados.
+- [x] Tablas filtrables de referencia.
+- [x] Condensadores de seguridad X/Y.
+- [x] Buscador inicial de semiconductores (36 registros en v0.7).
+- [x] Calculador de resistencia para LED.
+- [x] Tabla inicial de 10 tamaños SMD.
+- [x] Asociaciones serie/paralelo de R, L y C, con tolerancias.
+- [x] RLC serie/paralelo y filtros RC/RL ideales.
+- [x] Entrenamiento con corrección inmediata.
+- [x] Examen diferenciado GB/GM/GS para cinco ciclos iniciales.
+- [x] Selección de 5, 10, 15 o 20 preguntas, temario, RA/CE, corrección sobre 10.
+- [x] Generación inversa de marcados y ejercicios de conversión de unidades.
+- [x] Impresión de examen y solucionario / PDF desde navegador y exportación CSV de resultados (implementadas, pendientes de prueba visual).
+
+## Pendientes acumulativos
+
+### Marcados y componentes
+- [ ] Ampliar y verificar todas las variantes de resistencias, incluidas las especiales, históricas y militares.
+- [ ] Ampliar y verificar todas las variantes de condensadores (colores, puntos, códigos numéricos y alfanuméricos, tecnologías y fabricantes).
+- [ ] Completar perfiles de inductancias axiales y SMD, incluyendo excepciones documentadas por fabricante.
+- [ ] Ampliar el buscador SMD con datos verificables y enlaces a fichas técnicas; no presentar códigos ambiguos como identificaciones inequívocas.
+- [ ] Completar diodos (incluidos Zener), LED, BJT, MOSFET, tiristores y TRIAC, con polaridades, características y patillajes documentados.
+- [ ] Ampliar dimensiones y variantes de encapsulados.
+- [ ] Mejorar ilustraciones y realismo gráfico sin confundir dibujos con fotografías.
+- [ ] Biblioteca de fotografías reales, con licencia y atribución verificadas, clasificadas por tecnología y encapsulado.
+
+### Herramientas de cálculo
+- [ ] Diagramas fasoriales interactivos.
+- [ ] Triángulos de potencias interactivos.
+- [ ] Divisores de tensión y corriente.
+
+### Docencia y evaluación
+- [ ] Ampliar ciclos de la familia de Electricidad y Electrónica.
+- [ ] Completar y contrastar la adaptación curricular valenciana; verificar individualmente RA y CE con normativa vigente y distinguir evidencias parciales de contenidos complementarios.
+- [ ] Ampliar banco de preguntas GB/GM/GS, especialmente los filtros de CE con insuficiente variedad.
+- [ ] Ampliar los ejercicios de generación inversa, conversiones y notación científica.
+- [ ] Exportar examen a Word editable (.docx).
+- [ ] Exportar solucionario a Word editable (.docx).
+
+### Interfaz, calidad y publicación
+- [ ] Reorganizar la navegación por familias y herramientas.
+- [ ] Mejorar representaciones gráficas y accesibilidad.
+- [ ] Pruebas visuales y funcionales en navegadores de escritorio y móvil; comprobar impresión, descarga CSV y demás controles.
+- [ ] Verificar despliegue público en GitHub Pages.
+- [ ] Mantener pruebas de regresión de las funciones ya implementadas y referencias técnicas/curriculares.
+- [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
+
+## Límites
+Las funciones incorporadas se han comprobado principalmente mediante pruebas automatizadas del motor de cálculo y generación. El despliegue y la interfaz real siguen pendientes de verificación. La lista de perfiles de marcados y la base de semiconductores no son exhaustivas. 
