@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.9.
+Última actualización: versión 0.10.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -48,11 +48,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Completar y contrastar la adaptación curricular valenciana; verificar individualmente RA y CE con normativa vigente y distinguir evidencias parciales de contenidos complementarios.
 - [ ] Ampliar banco de preguntas GB/GM/GS, especialmente los filtros de CE con insuficiente variedad.
 - [ ] Ampliar los ejercicios de generación inversa, conversiones y notación científica.
-- [ ] Exportar examen a Word editable (.docx).
-- [ ] Exportar solucionario a Word editable (.docx).
+- [x] Exportar examen a Word editable (.docx). (v0.10; implementado, comprobación en navegador y aplicaciones de escritorio pendiente).
+- [x] Exportar solucionario a Word editable (.docx). (v0.10; implementado, comprobación en navegador y aplicaciones de escritorio pendiente).
 
 ### Interfaz, calidad y publicación
-- [ ] Reorganizar la navegación por familias y herramientas.
+- [x] Reorganizar la navegación por familias y herramientas. (v0.10; implementado, comprobación en navegador y aplicaciones de escritorio pendiente).
 - [ ] Mejorar representaciones gráficas y accesibilidad.
 - [ ] Pruebas visuales y funcionales en navegadores de escritorio y móvil; comprobar impresión, descarga CSV y demás controles.
 - [ ] Verificar despliegue público en GitHub Pages.
@@ -60,6 +60,12 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.10
+- Exportación local de exámenes y solucionarios a DOCX OOXML, con texto editable, referencias curriculares, opciones de respuesta e imágenes PNG generadas a partir de los SVG del examen.
+- Navegación agrupada por identificación, calculadores y docencia; se conservan todos los accesos previos.
+- 70 paquetes DOCX de prueba con 350 preguntas de origen y 564 entradas ZIP verificadas mediante CRC32. Se utilizaron datos simulados para las imágenes; no se ha probado la rasterización en navegador ni la apertura de los documentos con Word o LibreOffice.
+- Se mantiene la comprobación visual, funcional y del despliegue como pendiente; no se ha eliminado ninguna tarea.
 
 ### v0.9
 - Divisor de tensión con carga opcional y divisor de corriente para dos resistencias, incluyendo potencias y magnitudes de rama.
