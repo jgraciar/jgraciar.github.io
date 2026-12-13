@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.44.
+Última actualización: versión 0.45.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -74,6 +74,12 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.45 — cerámicos monocapa y RF
+- Nuevo perfil térmico Vishay Draloric: 13 materiales de clase 1 y 6 de clase 2, por designación, letra y uno o dos puntos de color. Conserva el signo del coeficiente; no atribuye capacidad ni tensión. Ambigüedades explícitas (L, rojo, amarillo, azul). Tabla cotejada con imagen de página 70, documento 22019, rev. 09/11/2000: https://www.vishay.com/docs/22019/cergenin.pdf#page=15.
+- ATC 600S: comprobado el catálogo de 56 marcados estándar (0,1–100 pF); perfil separado de código de capacidad de referencia, codificación inversa, opciones de tolerancia disponibles y 250 V CC. No deduce la tolerancia concreta. Fuente: https://rfs.kyocera-avx.com/product/30/600s-series-ultra-low-esr-high-q-npo-rf-and-microwave-capacitors-mlcs (tabla de capacidades y especificaciones).
+- v0.44 publicada y validada (49164432633). v0.45: 13209 comprobaciones de regresión superadas, pendientes navegador y publicación. Fase 3 abierta. No se modifican fotos, exámenes ni otros proyectos.
+
 
 ### v0.44 — condensadores de tántalo TAJ
 - Perfiles separados de inscripción física y referencia comercial KYOCERA AVX TAJ. Tabla capacidad/tensión/encapsulado de TDS-PTNO-0024 rev. 3, pp. 5–6 (https://datasheets.kyocera-avx.com/TAJ.pdf), con diferenciación de combinaciones solo M y codificación inversa. Segunda revisión de la tabla y contraste de tres celdas mediante las referencias de las pp. 9–15; corregidas antes del cierre de la versión. La banda identifica el ánodo; tensión nominal CC hasta 85 °C. Se evita deducir tolerancia de la inscripción física. Corregido exponente 8/9 en perfil genérico de tántalo: código de pF de tres cifras con exponente positivo (108 = 1000 µF). No confundir con códigos cerámicos para valores inferiores a 10 pF.

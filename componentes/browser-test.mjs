@@ -176,6 +176,22 @@ async function check(url, viewport) {
       await page.locator('[data-kind="r"]').click();
       await page.locator('[data-mode="bands"]').click();
     });
+    await record('Cerámicos: puntos térmicos Draloric y código ATC RF',async()=>{
+      await page.locator('[data-kind="c"]').click();
+      await page.locator('[data-mode="code"]').click();
+      await page.locator('#format').selectOption('draloricT');
+      assert.match(await page.locator('#result').innerText(),/3 interpretaciones/);
+      assert.match(await page.locator('#result').innerText(),/N470/);
+      await page.locator('#mark').fill('amarillo/naranja');
+      assert.match(await page.locator('#result').innerText(),/-2200 ppm\/K/);
+      await page.locator('#format').selectOption('atc600sCode');
+      assert.match(await page.locator('#result').innerText(),/6,8 pF/);
+      assert.match(await page.locator('#result').innerText(),/250 V CC/);
+      await page.locator('#mark').fill('130');
+      assert.match(await page.locator('#result').innerText(),/no incluido/);
+      await page.locator('[data-kind="r"]').click();
+      await page.locator('[data-mode="bands"]').click();
+    });
     await record('LED: resultado cambia con la tensión', async () => {
       const before = await page.locator('#ledresult').innerText();
       await page.locator('#ledvs').fill('24');
