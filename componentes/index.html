@@ -12,12 +12,12 @@
 <details class="panel" id="rlstepSection"><summary><strong>Transitorio RL · establecimiento y extinción de corriente</strong></summary><div class="layout"><div><label>R total (Ω)<input id="rlR" value="100"></label><label>Inductancia (mH)<input id="rlL" value="100"></label><label>Intensidad inicial (mA)<input id="rlI0" value="0"></label><label>Tensión final de la fuente (V)<input id="rlU" value="12"></label><label>Tiempo (múltiplos de τ) <span id="rlTlabel"></span><input id="rlT" type="range" min="0" max="5" step=".05" value="1"></label><nav><button id="rlOn">Establecimiento</button><button id="rlOff">Extinción con camino cerrado R-L</button></nav><label>Corriente objetivo (mA)<input id="rlTarget" value="60"></label></div><div><div id="rlIGraph"></div><div id="rlVGraph"></div><div id="rlResult" aria-live="polite"></div></div></div><p class="small">Modelo ideal de circuito serie R-L con camino de corriente cerrado después de la conmutación. Abrir una bobina energizada puede producir sobretensiones: este modelo no representa arco, saturación, pérdidas en núcleo ni diodo de rueda libre.</p></details><details class="panel" id="magSection"><summary><strong>Transformadores, autotransformadores e inductancias acopladas</strong></summary><label>Modelo<select id="magmode"><option value="tr">Transformador ideal de dos devanados</option><option value="auto">Autotransformador ideal con toma</option><option value="coupled">Dos inductancias acopladas</option></select></label><div class="layout"><div id="magfields"></div><div><div id="magart"></div><div id="magresult" aria-live="polite"></div></div></div><p id="magnote" class="small"></p></details>
 <details class="panel" id="coresSection"><summary><strong>Núcleos de ferrita y bobinas de choque</strong></summary><label>Familia<select id="coremode"><option value="core">Núcleos de ferrita TDK</option><option value="choke">Choque de modo común Coilcraft</option></select></label><div class="layout"><div id="corefields"></div><div><div id="coreart"></div><div id="coreresult" aria-live="polite"></div></div></div><p id="corenote" class="small"></p><div id="coresource"></div></details>
 <details class="panel" id="rlcstepSection"><summary><strong>Transitorio RLC serie · segundo orden</strong></summary><p>Escalón de tensión con condiciones iniciales de corriente y tensión del condensador.</p><div class="layout"><div><div class="calc-fields"><label>R total (Ω)<input id="r2R" value="20"></label><label>L (mH)<input id="r2L" value="100"></label><label>C (µF)<input id="r2C" value="100"></label><label>Uc inicial (V)<input id="r2U0" value="0"></label><label>i inicial (mA)<input id="r2I0" value="0"></label><label>Tensión final de fuente (V)<input id="r2U" value="12"></label></div><nav><button id="r2under">Subamortiguado</button><button id="r2critical">Crítico</button><button id="r2over">Sobreamortiguado</button><button id="r2free">Descarga libre</button></nav><label>Tiempo de observación <span id="r2time"></span><input id="r2T" type="range" min="0" max="1000" value="250"></label></div><div><div id="r2vg"></div><div id="r2ig"></div><div id="r2result" aria-live="polite"></div></div></div><p class="small">Modelo lineal ideal con circuito cerrado y R positiva. No incluye saturación, ESR, arco ni apertura de bobinas energizadas. El régimen crítico se identifica dentro de la precisión numérica. Las gráficas no representan un ensayo de seguridad.</p></details><details class="panel" id="networkSection"><summary><strong>Redes de resistencias · Bourns 4600X SIP</strong></summary><p>Interpretación de referencias comerciales y marcados abreviados. No confundir el código de configuración con el valor de resistencia.</p><div class="layout"><div><label>Referencia o marcado<input id="rncode" value="4608X-101-103LF"></label><label>Ejemplos<select id="rnexample"><option>4608X-101-103LF</option><option>4608X-102-472LF</option><option>4608X-104-221/331L</option><option>8X-1-103</option><option>8X-2-472</option><option>8X-4-221/331</option></select></label><div class="calc-fields"><label>Primera patilla<select id="rnpin1"></select></label><label>Segunda patilla<select id="rnpin2"></select></label></div></div><div><div id="rnart"></div><div id="rnscheme"></div><div id="rnresult" aria-live="polite"></div></div></div><details><summary>Matriz de resistencia nominal entre patillas</summary><p>Resto de terminales al aire; el símbolo ∞ indica circuito abierto en el modelo ideal.</p><div class="table-scroll"><table id="rnmatrix"></table></div></details><p class="small">La tolerancia de un marcado abreviado no siempre se identifica sin referencia completa. Las potencias son límites de catálogo a 70 °C; deben respetarse simultáneamente el límite individual y el del conjunto. Las combinaciones reconocidas por el formato no certifican disponibilidad comercial.</p><a href="https://www.bourns.com/pdfs/4600X.pdf">Bourns 4600X · ficha técnica, revisión 10/1/2020</a></details><details class="panel" id="arraySection"><summary><strong>Redes de resistencias SMD · Bourns CAT16/CAY16</strong></summary><p>Cuatro resistencias independientes en un encapsulado. Selecciona la familia antes de interpretar el marcado.</p><div class="layout"><div><label>Formato<select id="arrfamily"><option>CAT16</option><option>CAY16</option></select></label><label>Referencia completa o código numérico<input id="arrcode" value="CAT16-103J4LF"></label><label>Tensión continua por elemento (V)<input id="arru" value="5" inputmode="decimal"></label><label>Terminal superior (vista superior)<select id="arrfirst"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Terminal inferior<select id="arrsecond"><option>5</option><option>6</option><option>7</option><option selected>8</option></select></label></div><div><div id="arrart"></div><div id="arrschem"></div><div id="arrresult" aria-live="polite"></div></div></div><p class="small">Numeración didáctica en sentido antihorario desde el extremo izquierdo superior; el circuito interno son cuatro resistencias entre contactos enfrentados. Se usa 62 mW por elemento a 70 °C según la ficha consultada. No se garantiza una referencia comercial por coincidir con el formato; tampoco se deduce tolerancia de un código abreviado. La disipación simultánea puede exigir una reducción adicional.</p><a href="https://www.bourns.com/data/global/pdfs/CAT16.pdf">Bourns CAT/CAY16 · especificaciones y dimensiones</a></details>
-<details class="panel" id="smdcapSection"><summary><strong>Condensadores electrolíticos y de polímero SMD</strong></summary><label>Familia<select id="scfamily"><option value="uwg">Nichicon UWG · aluminio electrolítico</option><option value="oscon">Panasonic OS-CON · aluminio de polímero sólido</option></select></label><div class="layout"><div><label>Referencia exacta o inscripción (UWG)<input id="sccode" value="100 16V"></label><label>Referencias de catálogo<select id="scref"></select></label><label>Frecuencia del rizado (Hz)<input id="scfreq" value="100000" inputmode="decimal"></label><label>Corriente eficaz de rizado (mA)<input id="sci" value="100" inputmode="decimal"></label><label>Tensión de servicio CC (V)<input id="scu" value="5" inputmode="decimal"></label></div><div><div id="scart"></div><div id="scresult" aria-live="polite"></div></div></div><p id="scnote" class="small"></p><div id="scsource"></div></details><details class="panel" id="hybridSection"><summary><strong>Condensadores de tántalo de polímero e híbridos de aluminio</strong></summary><p>Referencias exactas KEMET KO-CAP y Panasonic ZK/ZK(U); una inscripción abreviada no identifica necesariamente la tecnología.</p><div class="layout"><div><label>Familia<select id="hyfamily"><option value="ta">KEMET · tántalo de polímero</option><option value="hy">Panasonic · aluminio híbrido</option></select></label><label>Referencia completa<input id="hycode" value="T520T107M006ATE070"></label><label>Seleccionar referencia<select id="hyref"></select></label><label>Tensión continua aplicada (V)<input id="hyu" value="3.3" inputmode="decimal"></label><label>Corriente eficaz de rizado (mA)<input id="hyi" value="100" inputmode="decimal"></label><label>Frecuencia del rizado (Hz)<input id="hyf" value="100000" inputmode="decimal"></label></div><div><div id="hyart"></div><div id="hyresult" aria-live="polite"></div></div></div><p id="hynote" class="small"></p><div id="hysource"></div><details><summary>Comparar referencias de la familia</summary><div class="table-scroll"><table id="hytable"></table></div></details></details><details class="panel" id="milcapSection"><summary><strong>Condensadores militares de tántalo · M39003/03 (CSR23)</strong></summary><p>Selección de referencias de la tabla Vishay 40157. El número después del guion identifica una combinación de capacidad, tensión, tolerancia y nivel de fiabilidad; no es un código de capacidad.</p><div class="layout"><div><label>Referencia completa<input id="mcapcode" value="M39003/03-0101"></label><label>Referencia de ejemplo<select id="mcapref"></select></label></div><div><div id="mcapart"></div><div id="mcapresult" aria-live="polite"></div></div></div><p class="small">El nivel nominal de fallo es una clasificación estadística de la especificación, no una predicción de vida útil individual. No aplicar tensión de ensayo de sobretensión como tensión continua. Opciones de fabricación y embalaje no equivalen a disponibilidad comercial.</p><a href="https://www.vishay.com/docs/40157/m3900303.pdf" target="_blank" rel="noopener">Vishay · documento 40157, revisión 30-10-2025, páginas 1–3</a></details><details class="panel" id="smdsizeSection"><summary><strong>Dimensiones de componentes SMD</strong></summary><p>Comparación nominal de encapsulados rectangulares de resistencias y condensadores. Los códigos imperiales y métricos no son intercambiables.</p><label>Buscar código<input id="sizefilter" placeholder="0603, 1608…"></label><div class="table-scroll"><table id="sizetable"></table></div><p class="small">Dimensiones nominales L × W. Altura, tolerancia dimensional, huella y potencia dependen de la serie.</p></details><details class="panel" id="semiSection"><summary><strong>Identificación de semiconductores</strong></summary><p>Busca por inscripción o referencia. El resultado es una lista de candidatos documentados, no una identificación inequívoca.</p><div class="layout"><label>Inscripción / referencia<input id="semicode" value="A7" autocomplete="off"></label><label>Encapsulado<select id="semipkg"><option value="">Todos</option><option>SOT-23</option><option>SOT-323</option><option>SOD-123F</option><option>SOD-323</option><option>TO-92</option><option>DO-35</option><option>DO-41</option><option>TO-220AB</option><option>TO-220AB aislado</option><option>D²PAK</option><option>SOD-323F</option><option>SOD-882</option><option>SOT-416</option><option>SOT-883</option><option>SOD-523</option><option>SMA (DO-214AC)</option><option>1.5KE axial</option><option>LED radial 5 mm</option><option>LED RGB radial 5 mm</option><option>5050 direccionable</option><option>LED bicolor radial 5 mm</option><option>Display DIP-10</option><option>DIP-16</option></select></label></div><div class="layout"><label>Fabricante<select id="semimaker"><option value="">Todos</option><option>Nexperia</option><option>onsemi / Fairchild</option><option>Vishay</option><option>STMicroelectronics</option><option>Infineon</option><option>Kingbright</option><option>Worldsemi</option><option>Texas Instruments</option></select></label><label>Tipo<select id="semitype"><option value="">Todos</option><option>Diodo</option><option>Schottky</option><option>Rectificador ultrarrápido</option><option>TVS / ESD</option><option>RET NPN</option><option>RET PNP</option><option>BJT NPN</option><option>BJT PNP</option><option>Zener</option><option>MOSFET N</option><option>MOSFET P</option><option>Tiristor SCR</option><option>TRIAC</option><option>LED</option><option>LED RGB</option><option>LED direccionable</option><option>LED bicolor</option><option>Display 7 segmentos</option><option>Decodificador BCD</option></select></label></div><label><input id="semipins" type="checkbox" checked style="display:inline;width:auto;margin-right:8px"> Mostrar patillaje documentado</label><p id="semicount" class="small"></p><div id="semiresults" aria-live="polite"></div><p class="small">Los códigos SMD pueden coincidir entre fabricantes y familias. Los caracteres de lote, fecha y fábrica no se interpretan automáticamente. Verifica también el circuito y el patillaje antes de sustituir un componente.</p></details>
+<details class="panel" id="smdcapSection"><summary><strong>Condensadores electrolíticos y de polímero SMD</strong></summary><label>Familia<select id="scfamily"><option value="uwg">Nichicon UWG · aluminio electrolítico</option><option value="oscon">Panasonic OS-CON · aluminio de polímero sólido</option></select></label><div class="layout"><div><label>Referencia exacta o inscripción (UWG)<input id="sccode" value="100 16V"></label><label>Referencias de catálogo<select id="scref"></select></label><label>Frecuencia del rizado (Hz)<input id="scfreq" value="100000" inputmode="decimal"></label><label>Corriente eficaz de rizado (mA)<input id="sci" value="100" inputmode="decimal"></label><label>Tensión de servicio CC (V)<input id="scu" value="5" inputmode="decimal"></label></div><div><div id="scart"></div><div id="scresult" aria-live="polite"></div></div></div><p id="scnote" class="small"></p><div id="scsource"></div></details><details class="panel" id="hybridSection"><summary><strong>Condensadores de tántalo de polímero e híbridos de aluminio</strong></summary><p>Referencias exactas KEMET KO-CAP y Panasonic ZK/ZK(U); una inscripción abreviada no identifica necesariamente la tecnología.</p><div class="layout"><div><label>Familia<select id="hyfamily"><option value="ta">KEMET · tántalo de polímero</option><option value="hy">Panasonic · aluminio híbrido</option></select></label><label>Referencia completa<input id="hycode" value="T520T107M006ATE070"></label><label>Seleccionar referencia<select id="hyref"></select></label><label>Tensión continua aplicada (V)<input id="hyu" value="3.3" inputmode="decimal"></label><label>Corriente eficaz de rizado (mA)<input id="hyi" value="100" inputmode="decimal"></label><label>Frecuencia del rizado (Hz)<input id="hyf" value="100000" inputmode="decimal"></label></div><div><div id="hyart"></div><div id="hyresult" aria-live="polite"></div></div></div><p id="hynote" class="small"></p><div id="hysource"></div><details><summary>Comparar referencias de la familia</summary><div class="table-scroll"><table id="hytable"></table></div></details></details><details class="panel" id="milcapSection"><summary><strong>Condensadores militares de tántalo · M39003/03 (CSR23)</strong></summary><p>Selección de referencias de la tabla Vishay 40157. El número después del guion identifica una combinación de capacidad, tensión, tolerancia y nivel de fiabilidad; no es un código de capacidad.</p><div class="layout"><div><label>Referencia completa<input id="mcapcode" value="M39003/03-0101"></label><label>Referencia de ejemplo<select id="mcapref"></select></label></div><div><div id="mcapart"></div><div id="mcapresult" aria-live="polite"></div></div></div><p class="small">El nivel nominal de fallo es una clasificación estadística de la especificación, no una predicción de vida útil individual. No aplicar tensión de ensayo de sobretensión como tensión continua. Opciones de fabricación y embalaje no equivalen a disponibilidad comercial.</p><a href="https://www.vishay.com/docs/40157/m3900303.pdf" target="_blank" rel="noopener">Vishay · documento 40157, revisión 30-10-2025, páginas 1–3</a></details><details class="panel" id="smdsizeSection"><summary><strong>Dimensiones de componentes SMD</strong></summary><p>Comparación nominal de encapsulados rectangulares de resistencias y condensadores. Los códigos imperiales y métricos no son intercambiables.</p><label>Buscar código<input id="sizefilter" placeholder="0603, 1608…"></label><div class="table-scroll"><table id="sizetable"></table></div><p class="small">Dimensiones nominales L × W. Altura, tolerancia dimensional, huella y potencia dependen de la serie.</p></details><details class="panel" id="semiSection"><summary><strong>Identificación de semiconductores</strong></summary><p>Busca por inscripción o referencia. El resultado es una lista de candidatos documentados, no una identificación inequívoca.</p><div class="layout"><label>Inscripción / referencia<input id="semicode" value="A7" autocomplete="off"></label><label>Encapsulado<select id="semipkg"><option value="">Todos</option><option>SOT-23</option><option>SOT-323</option><option>SOD-123F</option><option>SOD-323</option><option>TO-92</option><option>DO-35</option><option>DO-41</option><option>TO-220AB</option><option>TO-220AB aislado</option><option>D²PAK</option><option>SOD-323F</option><option>SOD-882</option><option>SOT-416</option><option>SOT-883</option><option>SOD-523</option><option>SMA (DO-214AC)</option><option>1.5KE axial</option><option>LED radial 5 mm</option><option>LED RGB radial 5 mm</option><option>5050 direccionable</option><option>LED bicolor radial 5 mm</option><option>Display DIP-10</option><option>DIP-16</option></select></label></div><div class="layout"><label>Fabricante<select id="semimaker"><option value="">Todos</option><option>Nexperia</option><option>onsemi / Fairchild</option><option>Vishay</option><option>STMicroelectronics</option><option>Infineon</option><option>Kingbright</option><option>Worldsemi</option><option>Texas Instruments</option></select></label><label>Tipo<select id="semitype"><option value="">Todos</option><option>Diodo</option><option>Schottky</option><option>Rectificador ultrarrápido</option><option>TVS / ESD</option><option>RET NPN</option><option>RET PNP</option><option>BJT NPN</option><option>BJT PNP</option><option>Zener</option><option>MOSFET N</option><option>MOSFET P</option><option>Tiristor SCR</option><option>TRIAC</option><option>LED</option><option>LED RGB</option><option>LED direccionable</option><option>LED bicolor</option><option>Display 7 segmentos</option><option>Decodificador BCD</option></select></label></div><label><input id="semipins" type="checkbox" checked style="display:inline;width:auto;margin-right:8px"> Mostrar patillaje documentado</label><div class="layout"><label>Estado de revisión<select id="semiaudit"><option value="">Todos los registros</option><option value="current">Revisados en v0.32</option><option value="prior">Revisión anotada en versiones anteriores</option><option value="pending">Pendientes de revisión</option></select></label><label>Modo de búsqueda<select id="semimatch"><option value="all">Todos los candidatos</option><option value="exact">Referencia o marcado exacto</option></select></label></div><p id="semicount" class="small"></p><p id="semiauditcount" class="small"></p><div id="semiresults" aria-live="polite"></div><p class="small">Los códigos SMD pueden coincidir entre fabricantes y familias. Los caracteres de lote, fecha y fábrica no se interpretan automáticamente. Verifica también el circuito y el patillaje antes de sustituir un componente.</p></details>
 <details class="panel" id="visualSection"><summary><strong>Atlas de componentes · ilustraciones generadas</strong></summary><p>Ilustraciones vectoriales originales con materiales, volumen, perspectiva y reflejos. No son fotografías, no están a escala y no identifican una referencia comercial concreta. Los patillajes y marcados reales se consultan en sus fichas o en los calculadores.</p><div class="layout"><label>Familia<select id="visFamily"><option value="">Todas</option><option value="r">Resistencias y sensores</option><option value="c">Condensadores</option><option value="l">Bobinas y magnéticos</option><option value="s">Semiconductores y visualización</option><option value="p">Protección</option></select></label><label>Buscar<input id="visSearch" type="search" placeholder="Ej. shunt, ferrita, SOT, tántalo"></label></div><p id="visCount" aria-live="polite"></p><div id="visGrid"></div></details><details class="panel" id="photosSection"><summary><strong>Biblioteca de fotografías reales de componentes</strong></summary><p>Fotografías de referencia de Wikimedia Commons, con autor, licencia y enlace a la ficha original. No son imágenes generadas ni sustituyen las fichas técnicas. Se usa una copia local si está disponible; en caso contrario, se carga desde Wikimedia Commons. El enlace original se conserva.</p><div class="layout"><label>Familia<select id="photoFamily"><option value="">Todas</option><option value="r">Resistencias y sensores</option><option value="c">Condensadores</option><option value="l">Bobinas y magnéticos</option><option value="s">Semiconductores y displays</option></select></label><label>Buscar<input id="photoSearch" type="search" placeholder="Ej. varistor, SMD, ferrita"></label></div><label>Montaje o formato<select id="photoMount"><option value="">Todos</option><option value="tht">Terminales pasantes / axiales</option><option value="smd">Montaje superficial (SMD)</option><option value="mixed">Comparativa de formatos</option><option value="other">Núcleos y otros formatos</option></select></label><p id="photoCount" aria-live="polite"></p><p id="photoLocalStatus" class="small"></p><div id="photoGrid"></div></details><details class="panel" id="photoQuizSection"><summary><strong>Entrenamiento de identificación por fotografías reales</strong></summary><p>Actividad de reconocimiento y razonamiento técnico. Las fotografías proceden de la biblioteca y conservan sus atribuciones. El resultado no forma parte del examen general ni acredita por sí solo un criterio de evaluación.</p><div class="layout"><label>Nivel<select id="photoQuizLevel"><option value="gb">Grado Básico</option><option value="gm">Grado Medio</option><option value="gs">Grado Superior</option></select></label><div><button id="photoQuizStart">Nueva ronda</button><p id="photoQuizScore" aria-live="polite"></p></div></div><div id="photoQuizBody"></div><button id="photoQuizNext" disabled>Siguiente pregunta</button></details><details class="panel" id="pkgSection"><summary><strong>Biblioteca gráfica de encapsulados</strong></summary><p>Ilustraciones originales, no fotografías ni dibujos a escala. Selecciona por familia para comparar formas y terminales. La vista realista añade volumen, perspectiva y reflejos sin cambiar el patillaje.</p><label>Representación<select id="pkgView"><option value="real">Ilustración realista</option><option value="flat">Dibujo esquemático</option></select></label><label>Familia<select id="pkgfilter"><option value="">Todas</option><option value="r">Resistencias</option><option value="c">Condensadores</option><option value="l">Inductancias</option><option value="s">Semiconductores</option></select></label><div class="pkg-grid" id="pkgs"></div></details><details class="panel" id="indSection"><summary><strong>Inductancias y bobinas</strong></summary><p>Selecciona el sistema de marcado según el componente.</p><div class="layout"><div><label>Sistema<select id="lm"><option value="b">Bandas IEC 61605</option><option value="c">Código IEC / SMD (µH)</option><option value="cps">Coilcraft CPS · código de referencia (nH)</option><option value="sumida">Sumida CDRH74 · marcado impreso</option><option value="rf">Tres puntos Coilcraft</option><option value="v">Valor → código y colores</option></select></label><div id="lb"><div id="la"></div><div id="ls"></div><label id="lseriesbox" hidden>Serie Coilcraft para valores inferiores a 10 nH<select id="lseries"><option value="">No identificada</option><option>1008CT</option><option>1008HT</option><option>1008HQ</option><option>1206CS</option></select></label></div><div id="lc" hidden><p class="small">Referencias: <a href="https://cps.coilcraft.com/en-us/faq/">Coilcraft CPS</a> · <a href="https://products.sumida.com/products/pdf/CDRH74%20%28en%29.pdf">Sumida CDRH74</a>. Los códigos pueden utilizar unidades diferentes según la serie.</p><label>Inscripción<input id="lmark" value="4R7J"></label><p class="small">101, 4R7J, R47, 4N7, 47N.</p></div><div id="lv" hidden><label>Valor con unidad<input id="lvalue" value="4,7 µH"></label><label>Tolerancia<select id="lt"><option value="10">5 %</option><option value="11">10 %</option><option value="1">1 %</option><option value="2">2 %</option><option value="13">20 %</option></select></label></div></div><div><h2>Resultado</h2><div id="lr" aria-live="polite"></div></div></div><p class="small">El marcado no determina corriente máxima, resistencia DC ni frecuencia de autorresonancia.</p></details>
 <details class="panel" id="referenceSection"><summary><strong>Tablas de referencia interactivas</strong></summary><label>Tabla<select id="refkind"><option value="r">Resistencias · colores</option><option value="l">Inductancias · colores</option><option value="e">Resistencias · EIA-96</option><option value="c">Condensadores · tolerancias</option></select></label><label>Filtrar<input id="reffilter" placeholder="Color, código o valor"></label><div class="table-scroll"><table id="reftable"></table></div></details>
 <details class="panel" id="assocSection"><summary><strong>Asociaciones de componentes</strong></summary><p>Calcula el valor equivalente y los extremos de tolerancia de resistencias, condensadores y bobinas ideales sin acoplamiento magnético.</p><div class="layout"><div><div class="calc-fields"><label>Componente<select id="assocKind"><option value="r">Resistencias</option><option value="c">Condensadores</option><option value="l">Inductancias</option></select></label><label>Conexión<select id="assocMode"><option value="series">Serie</option><option value="parallel">Paralelo</option></select></label></div><div id="assocInputs"></div><button id="assocAdd">Añadir componente</button><p class="calc-note">Entre 2 y 12 componentes. La tolerancia se expresa como porcentaje simétrico. El intervalo es el peor caso, no una distribución estadística.</p></div><div><div id="assocDiagram"></div><div id="assocResult" class="calc-result" aria-live="polite"></div></div></div></details>
 <details class="panel" id="dividerSection"><summary><strong>Divisores de tensión y de corriente</strong></summary><p>Circuitos resistivos en corriente continua. Se puede incluir una carga en el divisor de tensión.</p><div class="layout"><div><label>Tipo<select id="divMode"><option value="voltage">Divisor de tensión</option><option value="current">Divisor de corriente</option></select></label><label id="divSourceLabel">Tensión de entrada (V)<input id="divSource" value="12" inputmode="decimal"></label><label>R₁ (Ω)<input id="divR1" value="1000" inputmode="decimal"></label><label>R₂ (Ω)<input id="divR2" value="2200" inputmode="decimal"></label><div id="divLoadBox"><label><input id="divHasLoad" type="checkbox" style="display:inline;width:auto;margin-right:8px"> Conectar carga en paralelo con R₂</label><label>R de carga (Ω)<input id="divLoad" value="4700" inputmode="decimal" disabled></label></div></div><div><div id="divDiagram"></div><div id="divResult" aria-live="polite"></div></div></div><p class="calc-note">Fuente ideal; resistencias lineales. La salida se mide sobre R₂. Comprueba las potencias nominales y el efecto de la carga antes del montaje.</p></details><details class="panel" id="acSection"><summary><strong>Circuitos RLC en corriente alterna</strong></summary><p>Régimen senoidal permanente, componentes ideales, tensión eficaz. Introduce los componentes presentes; se puede desactivar L o C.</p><div class="layout"><div><div class="calc-fields"><label>Conexión<select id="acMode"><option value="series">Serie</option><option value="parallel">Paralelo</option></select></label><label>Tensión eficaz U (V)<input id="acU" value="230" inputmode="decimal"></label><label>Frecuencia f (Hz)<input id="acF" value="50" inputmode="decimal"></label><label>R (Ω)<input id="acR" value="100" inputmode="decimal"></label></div><label><input id="acHasL" type="checkbox" checked style="display:inline;width:auto;margin-right:8px"> Bobina</label><label>L (mH)<input id="acL" value="100" inputmode="decimal"></label><label><input id="acHasC" type="checkbox" checked style="display:inline;width:auto;margin-right:8px"> Condensador</label><label>C (µF)<input id="acC" value="100" inputmode="decimal"></label></div><div><div id="acDiagram"></div><div id="acResult" aria-live="polite"></div></div></div><div class="vector-layout"><div><h2>Diagrama fasorial</h2><label>Referencia angular<select id="phasorRef"><option value="natural">Propia del circuito (I en serie / U en paralelo)</option><option value="voltage">Tensión U (0°)</option><option value="current">Intensidad I (0°)</option></select></label><div id="acPhasor"></div><div id="acPhasorLegend" class="vector-legend"></div><p id="acPhasorNote" class="calc-note"></p></div><div><h2>Triángulo de potencias</h2><div id="acPower"></div><p id="acPowerNote" class="calc-note"></p></div></div><p class="calc-note">El ángulo φ corresponde a la impedancia, positivo en cargas inductivas y negativo en capacitivas. El modelo no incluye pérdidas adicionales, saturación, ESR ni transitorios. No es una autorización de montaje a tensión de red.</p></details>
-<details class="panel" id="filterSection"><summary><strong>Filtros pasivos RC y RL de primer orden</strong></summary><p>Calcula frecuencia de corte, ganancia, fase y atenuación. Fuente ideal y salida sin carga.</p><div class="layout"><div><div class="calc-fields"><label>Familia<select id="filterKind"><option value="rc">RC</option><option value="rl">RL</option></select></label><label>Respuesta<select id="filterMode"><option value="low">Paso bajo</option><option value="high">Paso alto</option></select></label></div><label>R (Ω)<input id="filterR" value="1000" inputmode="decimal"></label><label id="filterValueLabel">C (µF)<input id="filterValue" value="100" inputmode="decimal"></label><label>Frecuencia de análisis (Hz)<input id="filterF" value="50" inputmode="decimal"></label><label>Tensión eficaz de entrada (V)<input id="filterU" value="5" inputmode="decimal"></label></div><div><div id="filterDiagram"></div><div id="filterResult" aria-live="polite"></div></div></div><div id="filterGraph"></div><p class="calc-note">Respuesta normalizada en frecuencia logarítmica. Las fórmulas son las del modelo ideal de primer orden.</p></details><details class="panel" id="examSection"><summary><strong>Modo examen · Formación Profesional</strong></summary><p>Selecciona el nivel y ciclo. Número configurable de preguntas; calificación sobre 10 al entregar. Autoevaluación local, no supervisada.</p><div class="layout"><label>Nivel<select id="examlevel"><option value="gb">Grado Básico</option><option value="gm" selected>Grado Medio</option><option value="gs">Grado Superior</option></select></label><label>Ciclo de referencia<select id="examcycle"></select></label></div><p id="examcurr" class="small"></p><label>Temario<select id="examtype"><option value="mix">Mixto</option><option value="r">Resistencias</option><option value="c">Condensadores</option><option value="l">Inductancias</option><option value="units">Conversiones de unidades</option><option value="inverse">Valor → marcado (resistencias y condensadores)</option><option value="circuits">Asociaciones y circuitos</option><option value="rgb">LED RGB y control PWM</option><option value="opto">LED direccionables y displays</option><option value="bcd">BCD y multiplexado</option><option value="sensors">NTC, PTC, LDR y VDR</option><option value="variable">Potenciómetros y protecciones</option><option value="capextra">Condensadores especiales y transitorios RC</option><option value="advancedpassive">Electrolíticos, arranque y transitorios RL</option><option value="magnetic">Transformadores, ferritas y transitorios RLC</option></select></label><div class="layout"><label>Número de preguntas<select id="examcount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label>Marco curricular<select id="examregion"><option value="cv">Comunitat Valenciana</option><option value="es">Estatal</option></select></label></div><label>Filtrar por RA / CE<select id="examcefilter"><option value="">Todos los disponibles</option></select></label><p class="small">El filtro selecciona solo las preguntas con esa vinculación curricular; los contenidos complementarios se ofrecen por separado.</p><label><input id="examshowce" type="checkbox" checked style="display:inline;width:auto;margin-right:8px"> Mostrar RA y CE junto a cada pregunta</label><nav><button id="examstart">Generar examen</button><button id="examprint" disabled>Imprimir examen / PDF</button><button id="examkey" disabled>Imprimir solucionario / PDF</button><button id="examdocx" disabled>Examen Word (.docx)</button><button id="examkeydocx" disabled>Solucionario Word (.docx)</button><button id="examcsv" disabled>Descargar resultados CSV</button></nav><p class="small" id="wordStatus" aria-live="polite"></p><div id="examquestions"></div><button id="examsubmit" hidden>Entregar y corregir</button><p id="examresult" aria-live="polite"></p><div id="examcoverage"></div><p class="small">La selección de ejercicios es una concreción didáctica parcial de las enseñanzas mínimas estatales; no sustituye la programación ni la evaluación práctica del módulo.</p></details><details class="panel" id="seriesSection"><summary><strong>Series comerciales E3 a E192</strong></summary><p>Valores preferentes IEC 60063 para resistencias y condensadores. Selecciona la serie y unidad.</p><div class="layout"><label>Serie<select id="eseries"><option value="3">E3</option><option value="6">E6</option><option value="12">E12</option><option value="24" selected>E24</option><option value="48">E48</option><option value="96">E96</option><option value="192">E192</option></select></label><label>Valor buscado<input id="evalue" value="4,8" inputmode="decimal"></label></div><label>Unidad<select id="eunit"><option>Ω</option><option selected>kΩ</option><option>MΩ</option><option>mΩ</option><option>pF</option><option>nF</option><option>µF</option><option>mF</option><option>F</option></select></label><p id="eseriesResult" aria-live="polite"></p><p id="edecade" class="small"></p></details><details class="panel" id="trainingSection"><summary><strong>Entrenamiento</strong></summary><p>Identifica el valor del componente. En resistencias con bandas, indica también la tolerancia.</p><label>Tipo de ejercicio<select id="qtype"><option value="mix">Mixto</option><option value="r4">Resistencia de 4 bandas</option><option value="r5">Resistencia de 5 bandas</option><option value="rs">Resistencia SMD (3 cifras)</option><option value="cs">Condensador SMD (3 cifras)</option></select></label><div id="qart"></div><p id="qdesc"></p><div class="layout"><label>Valor nominal<input id="qvalue" inputmode="decimal"></label><label>Unidad<select id="qunit"></select></label></div><label id="qtolrow">Tolerancia (± %)<input id="qtol" inputmode="decimal"></label><nav><button id="qcheck">Comprobar</button><button id="qnext">Siguiente ejercicio</button><button id="qreset">Reiniciar puntuación</button></nav><p id="qfeedback" aria-live="polite"></p><p id="qscore">0 de 0 respuestas correctas.</p></details><details class="panel"><summary>Referencias y límites de interpretación</summary><p><a href="https://webstore.iec.ch/en/publication/65655">IEC 60062:2016 + AMD1:2019</a> · códigos de resistencias y condensadores.</p><p><a href="https://www.te.com/en/products/passive-active-electronic-components/resistors/intersection/resistor-color-codes.html">TE Connectivity</a> · bandas de resistencias.</p><p><a href="https://www.mikroe.com/ebooks/components-of-electronic-devices/2-1-1-marking-the-block-capacitors">MIKROE</a> · perfiles históricos de película y tántalo.</p><p><a href="https://www.digikey.com/en/resources/conversion-calculators/conversion-calculator-smd-capacitor-code">DigiKey</a> · marcados SMD de condensadores.</p><p><a href="https://www.govinfo.gov/content/pkg/GOVPUB-W-9d93fba570f2cb32caca4f6bd2fe883a/html/GOVPUB-W-9d93fba570f2cb32caca4f6bd2fe883a.htm">Manual histórico RMA</a> · mica de seis puntos.</p><p><a href="https://www.vishay.com/docs/28372/e-series.pdf">Vishay: series E3–E192 (IEC 60063)</a> · valores preferentes.</p><p><a href="https://www.k4pyr.com/wp-content/uploads/2019/08/smd_code_book.pdf">SMD Codebook</a> · marcados compactos.</p><p><a href="https://www.theiteh.com/catalog/standards/iec/a20c8967-9282-42b3-9573-c1318e1966fe/iec-61605-2016">IEC 61605:2016</a> · inductancias. <a href="https://product.tdk.com/en/contact/faq/inductors-0032.html">TDK: códigos impresos</a>. <a href="https://www.coilcraft.com/en-us/other/rf-inductors-color-coding/">Coilcraft: puntos RF</a>.</p><p>Los marcados históricos, militares y propios de fabricantes no son universales. Los componentes sin inscripción requieren documentación o medición; la potencia de una resistencia no se deduce de sus bandas. Las tensiones y polaridades deben comprobarse en la ficha técnica antes del montaje.</p></details><footer><p class="small">Componentes · versión 0.31 · aplicación local sin dependencias externas</p></footer></main><script>(function ui(E){
+<details class="panel" id="filterSection"><summary><strong>Filtros pasivos RC y RL de primer orden</strong></summary><p>Calcula frecuencia de corte, ganancia, fase y atenuación. Fuente ideal y salida sin carga.</p><div class="layout"><div><div class="calc-fields"><label>Familia<select id="filterKind"><option value="rc">RC</option><option value="rl">RL</option></select></label><label>Respuesta<select id="filterMode"><option value="low">Paso bajo</option><option value="high">Paso alto</option></select></label></div><label>R (Ω)<input id="filterR" value="1000" inputmode="decimal"></label><label id="filterValueLabel">C (µF)<input id="filterValue" value="100" inputmode="decimal"></label><label>Frecuencia de análisis (Hz)<input id="filterF" value="50" inputmode="decimal"></label><label>Tensión eficaz de entrada (V)<input id="filterU" value="5" inputmode="decimal"></label></div><div><div id="filterDiagram"></div><div id="filterResult" aria-live="polite"></div></div></div><div id="filterGraph"></div><p class="calc-note">Respuesta normalizada en frecuencia logarítmica. Las fórmulas son las del modelo ideal de primer orden.</p></details><details class="panel" id="examSection"><summary><strong>Modo examen · Formación Profesional</strong></summary><p>Selecciona el nivel y ciclo. Número configurable de preguntas; calificación sobre 10 al entregar. Autoevaluación local, no supervisada.</p><div class="layout"><label>Nivel<select id="examlevel"><option value="gb">Grado Básico</option><option value="gm" selected>Grado Medio</option><option value="gs">Grado Superior</option></select></label><label>Ciclo de referencia<select id="examcycle"></select></label></div><p id="examcurr" class="small"></p><label>Temario<select id="examtype"><option value="mix">Mixto</option><option value="r">Resistencias</option><option value="c">Condensadores</option><option value="l">Inductancias</option><option value="units">Conversiones de unidades</option><option value="inverse">Valor → marcado (resistencias y condensadores)</option><option value="circuits">Asociaciones y circuitos</option><option value="rgb">LED RGB y control PWM</option><option value="opto">LED direccionables y displays</option><option value="bcd">BCD y multiplexado</option><option value="sensors">NTC, PTC, LDR y VDR</option><option value="variable">Potenciómetros y protecciones</option><option value="capextra">Condensadores especiales y transitorios RC</option><option value="advancedpassive">Electrolíticos, arranque y transitorios RL</option><option value="magnetic">Transformadores, ferritas y transitorios RLC</option></select></label><div class="layout"><label>Número de preguntas<select id="examcount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label>Marco curricular<select id="examregion"><option value="cv">Comunitat Valenciana</option><option value="es">Estatal</option></select></label></div><label>Filtrar por RA / CE<select id="examcefilter"><option value="">Todos los disponibles</option></select></label><p class="small">El filtro selecciona solo las preguntas con esa vinculación curricular; los contenidos complementarios se ofrecen por separado.</p><label><input id="examshowce" type="checkbox" checked style="display:inline;width:auto;margin-right:8px"> Mostrar RA y CE junto a cada pregunta</label><nav><button id="examstart">Generar examen</button><button id="examprint" disabled>Imprimir examen / PDF</button><button id="examkey" disabled>Imprimir solucionario / PDF</button><button id="examdocx" disabled>Examen Word (.docx)</button><button id="examkeydocx" disabled>Solucionario Word (.docx)</button><button id="examcsv" disabled>Descargar resultados CSV</button></nav><p class="small" id="wordStatus" aria-live="polite"></p><div id="examquestions"></div><button id="examsubmit" hidden>Entregar y corregir</button><p id="examresult" aria-live="polite"></p><div id="examcoverage"></div><p class="small">La selección de ejercicios es una concreción didáctica parcial de las enseñanzas mínimas estatales; no sustituye la programación ni la evaluación práctica del módulo.</p></details><details class="panel" id="seriesSection"><summary><strong>Series comerciales E3 a E192</strong></summary><p>Valores preferentes IEC 60063 para resistencias y condensadores. Selecciona la serie y unidad.</p><div class="layout"><label>Serie<select id="eseries"><option value="3">E3</option><option value="6">E6</option><option value="12">E12</option><option value="24" selected>E24</option><option value="48">E48</option><option value="96">E96</option><option value="192">E192</option></select></label><label>Valor buscado<input id="evalue" value="4,8" inputmode="decimal"></label></div><label>Unidad<select id="eunit"><option>Ω</option><option selected>kΩ</option><option>MΩ</option><option>mΩ</option><option>pF</option><option>nF</option><option>µF</option><option>mF</option><option>F</option></select></label><p id="eseriesResult" aria-live="polite"></p><p id="edecade" class="small"></p></details><details class="panel" id="trainingSection"><summary><strong>Entrenamiento</strong></summary><p>Identifica el valor del componente. En resistencias con bandas, indica también la tolerancia.</p><label>Tipo de ejercicio<select id="qtype"><option value="mix">Mixto</option><option value="r4">Resistencia de 4 bandas</option><option value="r5">Resistencia de 5 bandas</option><option value="rs">Resistencia SMD (3 cifras)</option><option value="cs">Condensador SMD (3 cifras)</option></select></label><div id="qart"></div><p id="qdesc"></p><div class="layout"><label>Valor nominal<input id="qvalue" inputmode="decimal"></label><label>Unidad<select id="qunit"></select></label></div><label id="qtolrow">Tolerancia (± %)<input id="qtol" inputmode="decimal"></label><nav><button id="qcheck">Comprobar</button><button id="qnext">Siguiente ejercicio</button><button id="qreset">Reiniciar puntuación</button></nav><p id="qfeedback" aria-live="polite"></p><p id="qscore">0 de 0 respuestas correctas.</p></details><details class="panel"><summary>Referencias y límites de interpretación</summary><p><a href="https://webstore.iec.ch/en/publication/65655">IEC 60062:2016 + AMD1:2019</a> · códigos de resistencias y condensadores.</p><p><a href="https://www.te.com/en/products/passive-active-electronic-components/resistors/intersection/resistor-color-codes.html">TE Connectivity</a> · bandas de resistencias.</p><p><a href="https://www.mikroe.com/ebooks/components-of-electronic-devices/2-1-1-marking-the-block-capacitors">MIKROE</a> · perfiles históricos de película y tántalo.</p><p><a href="https://www.digikey.com/en/resources/conversion-calculators/conversion-calculator-smd-capacitor-code">DigiKey</a> · marcados SMD de condensadores.</p><p><a href="https://www.govinfo.gov/content/pkg/GOVPUB-W-9d93fba570f2cb32caca4f6bd2fe883a/html/GOVPUB-W-9d93fba570f2cb32caca4f6bd2fe883a.htm">Manual histórico RMA</a> · mica de seis puntos.</p><p><a href="https://www.vishay.com/docs/28372/e-series.pdf">Vishay: series E3–E192 (IEC 60063)</a> · valores preferentes.</p><p><a href="https://www.k4pyr.com/wp-content/uploads/2019/08/smd_code_book.pdf">SMD Codebook</a> · marcados compactos.</p><p><a href="https://www.theiteh.com/catalog/standards/iec/a20c8967-9282-42b3-9573-c1318e1966fe/iec-61605-2016">IEC 61605:2016</a> · inductancias. <a href="https://product.tdk.com/en/contact/faq/inductors-0032.html">TDK: códigos impresos</a>. <a href="https://www.coilcraft.com/en-us/other/rf-inductors-color-coding/">Coilcraft: puntos RF</a>.</p><p>Los marcados históricos, militares y propios de fabricantes no son universales. Los componentes sin inscripción requieren documentación o medición; la potencia de una resistencia no se deduce de sus bandas. Las tensiones y polaridades deben comprobarse en la ficha técnica antes del montaje.</p></details><footer><p class="small">Componentes · versión 0.32 · aplicación local sin dependencias externas</p></footer></main><script>(function ui(E){
 window.ComponentesEngine=E;
 const $=id=>document.getElementById(id);let kind='r',mode='bands',bands=[],key='r4';
 const opt=(v,t)=>new Option(t,v);
@@ -528,8 +528,8 @@ function internalDiagram(m){
  }else return "";
  return `<svg viewBox="0 0 240 ${m.internal==='tvsBi'?108:153}" role="img" aria-label="Circuito interno ${m.type}">${d}</svg>`;
 }
- function semis(){const root=$('semiresults');root.replaceChildren();let matches=X.search($('semicode').value,$('semipkg').value,$('semimaker').value,$('semitype').value);$('semicount').textContent=matches.length+' candidatos en una base de '+X.data.length+' registros.';for(const m of matches){let d=document.createElement('div');d.className='semi-result';add(d,'strong',(m.referenceOnly?'Referencia: ':m.pattern?m.pattern+' → ':m.code+' → ')+m.part);add(d,'p',m.maker+' · '+m.pkg+' · '+m.type);add(d,'p',m.desc);if(m.type==='Schottky'&&window.ComponentesAtlas){let pic=document.createElement('div');pic.className='vis-preview';pic.innerHTML=window.ComponentesAtlas.render('schottky',m.part);d.append(pic)}if(m.pattern)add(d,'p','% representa el código de fábrica, según la ficha técnica. La coincidencia con un carácter variable no confirma el origen.','small');if(m.sourceChecked)add(d,'p',m.sourceChecked,'small');if(m.pins&&$('semipins').checked){let card=document.createElement('div');card.className='pin-card';let pic=document.createElement('div');pic.innerHTML=pinDiagram(m);card.append(pic);let detail=document.createElement('div');add(detail,'strong',['LED RGB','LED bicolor'].includes(m.type)?'Esquema de terminales; orientación física en ficha':['LED direccionable','Decodificador BCD'].includes(m.type)?'Vista superior':m.type==='Display 7 segmentos'?'Vista frontal (punto decimal a la derecha)':m.pkg==='1.5KE axial'?(m.internal==='tvsBi'?'Terminales equivalentes, sin banda de polaridad':'Orientación por banda de cátodo'):m.pkg.startsWith('DO-')?'Orientación por banda de cátodo':['SOT-883','SOD-882'].includes(m.pkg)?'Vista superior transparente (contactos inferiores)':m.pkg.startsWith('SOT-')||m.pkg.startsWith('SOD-')||m.pkg==='D²PAK'?'Vista superior':'Vista frontal (terminales hacia abajo)');const terms={IN:'Entrada a través de R1',G:'Puerta',S:'Fuente',D:'Drenador',K:'Cátodo',A:'Ánodo',A1:'Terminal principal 1',A2:'Terminal principal 2',B:'Base',E:'Emisor',C:'Colector',NC:'Sin conexión',VDD:'Alimentación',VSS:'Masa',DIN:'Entrada de datos',DOUT:'Salida de datos',a:'Segmento a',b:'Segmento b',c:'Segmento c',d:'Segmento d',e:'Segmento e',f:'Segmento f',g:'Segmento g',DP:'Punto decimal',R:'Canal rojo',GR:'Canal verde',BL:'Canal azul',KC:'Cátodo común',AC:'Ánodo común',A1d:'Ánodo diodo 1',A2d:'Ánodo diodo 2',K1:'Cátodo diodo 1',K2:'Cátodo diodo 2',K2d:'Cátodo diodo 2','K1/A2':'Unión cátodo 1 / ánodo 2'};add(detail,'p',m.pins.map((p,i)=>(i+1)+' · '+p+' ('+(m.type==='Decodificador BCD'?({A:'Entrada 1',B:'Entrada 2',C:'Entrada 4',D:'Entrada 8',LT:'Prueba de lámparas',BI:'Apagado','BI/RBO':'Apagado entrada/salida',RBI:'Supresión de cero',LE:'Retención',VCC:'Alimentación',GND:'Masa',VDD:'Alimentación',VSS:'Masa'})[p]||terms[p]||p:terms[p]||p)+')').join(' · '));if(m.internal){let diagram=document.createElement('div');diagram.innerHTML=internalDiagram(m);detail.append(diagram)}if(m.tab)add(detail,'p','Aleta: '+m.tab);if(m.pinNote)add(detail,'p',m.pinNote);card.append(detail);d.append(card)}if(!m.pins&&m.pinNote)add(d,'p',m.pinNote,'small');if(m.ratings){let ul=document.createElement('ul');for(const [k,v] of m.ratings)add(ul,'li',k+': '+v);d.append(ul);add(d,'p','Datos de referencia, no límites simultáneamente admisibles. Consultar condiciones, disipación y curvas de la ficha.','small')}let a=add(d,'a',m.type==='LED'?'Catálogo del fabricante':'Ficha del fabricante');a.href=m.url;a.rel='noopener';a.target='_blank';root.append(d)}if(!matches.length)add(root,'p','No hay coincidencias en la base local. Consulta el catálogo del fabricante; no significa que el código no exista.')}
- $('pkgfilter').onchange=lib;$('pkgView').onchange=lib;$('sclass').onchange=safety;for(const id of ['scap','sxvolt','syvolt'])$(id).oninput=safety;$('semicode').oninput=semis;$('semipins').onchange=semis;for(const id of ['semipkg','semimaker','semitype'])$(id).onchange=semis;
+ function semis(){const root=$('semiresults');root.replaceChildren();let matches=X.search($('semicode').value,$('semipkg').value,$('semimaker').value,$('semitype').value,$('semiaudit').value,$('semimatch').value);$('semicount').textContent=matches.length+' candidatos en una base de '+X.data.length+' registros.';$('semiauditcount').textContent='Revisados en v0.32: '+X.data.filter(d=>X.auditStatus(d)==='current').length+' · Con revisión anterior anotada: '+X.data.filter(d=>X.auditStatus(d)==='prior').length+' · Pendientes: '+X.data.filter(d=>X.auditStatus(d)==='pending').length;for(const m of matches){let d=document.createElement('div');d.className='semi-result';add(d,'strong',(m.referenceOnly?'Referencia: ':m.pattern?m.pattern+' → ':m.code+' → ')+m.part);add(d,'p',m.maker+' · '+m.pkg+' · '+m.type);add(d,'p',({current:'Revisado en v0.32',prior:'Revisión anotada anteriormente; no revalidado en v0.32',pending:'Pendiente de contrastar ficha individual'})[X.auditStatus(m)],'small');add(d,'p',m.desc);if(m.type==='Schottky'&&window.ComponentesAtlas){let pic=document.createElement('div');pic.className='vis-preview';pic.innerHTML=window.ComponentesAtlas.render('schottky',m.part);d.append(pic)}if(m.pattern)add(d,'p','% representa el código de fábrica, según la ficha técnica. La coincidencia con un carácter variable no confirma el origen.','small');if(m.sourceChecked)add(d,'p',m.sourceChecked,'small');if(m.pins&&$('semipins').checked){let card=document.createElement('div');card.className='pin-card';let pic=document.createElement('div');pic.innerHTML=pinDiagram(m);card.append(pic);let detail=document.createElement('div');add(detail,'strong',['LED RGB','LED bicolor'].includes(m.type)?'Esquema de terminales; orientación física en ficha':['LED direccionable','Decodificador BCD'].includes(m.type)?'Vista superior':m.type==='Display 7 segmentos'?'Vista frontal (punto decimal a la derecha)':m.pkg==='1.5KE axial'?(m.internal==='tvsBi'?'Terminales equivalentes, sin banda de polaridad':'Orientación por banda de cátodo'):m.pkg.startsWith('DO-')?'Orientación por banda de cátodo':['SOT-883','SOD-882'].includes(m.pkg)?'Vista superior transparente (contactos inferiores)':m.pkg.startsWith('SOT-')||m.pkg.startsWith('SOD-')||m.pkg==='D²PAK'?'Vista superior':'Vista frontal (terminales hacia abajo)');const terms={IN:'Entrada a través de R1',G:'Puerta',S:'Fuente',D:'Drenador',K:'Cátodo',A:'Ánodo',A1:'Terminal principal 1',A2:'Terminal principal 2',B:'Base',E:'Emisor',C:'Colector',NC:'Sin conexión',VDD:'Alimentación',VSS:'Masa',DIN:'Entrada de datos',DOUT:'Salida de datos',a:'Segmento a',b:'Segmento b',c:'Segmento c',d:'Segmento d',e:'Segmento e',f:'Segmento f',g:'Segmento g',DP:'Punto decimal',R:'Canal rojo',GR:'Canal verde',BL:'Canal azul',KC:'Cátodo común',AC:'Ánodo común',A1d:'Ánodo diodo 1',A2d:'Ánodo diodo 2',K1:'Cátodo diodo 1',K2:'Cátodo diodo 2',K2d:'Cátodo diodo 2','K1/A2':'Unión cátodo 1 / ánodo 2'};add(detail,'p',m.pins.map((p,i)=>(i+1)+' · '+p+' ('+(m.type==='Decodificador BCD'?({A:'Entrada 1',B:'Entrada 2',C:'Entrada 4',D:'Entrada 8',LT:'Prueba de lámparas',BI:'Apagado','BI/RBO':'Apagado entrada/salida',RBI:'Supresión de cero',LE:'Retención',VCC:'Alimentación',GND:'Masa',VDD:'Alimentación',VSS:'Masa'})[p]||terms[p]||p:terms[p]||p)+')').join(' · '));if(m.internal){let diagram=document.createElement('div');diagram.innerHTML=internalDiagram(m);detail.append(diagram)}if(m.tab)add(detail,'p','Aleta: '+m.tab);if(m.pinNote)add(detail,'p',m.pinNote);card.append(detail);d.append(card)}if(!m.pins&&m.pinNote)add(d,'p',m.pinNote,'small');if(m.ratings){let ul=document.createElement('ul');for(const [k,v] of m.ratings)add(ul,'li',k+': '+v);d.append(ul);add(d,'p','Datos de referencia, no límites simultáneamente admisibles. Consultar condiciones, disipación y curvas de la ficha.','small')}let a=add(d,'a',m.type==='LED'?'Catálogo del fabricante':'Ficha del fabricante');a.href=m.url;a.rel='noopener';a.target='_blank';root.append(d)}if(!matches.length)add(root,'p','No hay coincidencias en la base local. Consulta el catálogo del fabricante; no significa que el código no exista.')}
+ $('pkgfilter').onchange=lib;$('pkgView').onchange=lib;$('sclass').onchange=safety;for(const id of ['scap','sxvolt','syvolt'])$(id).oninput=safety;$('semicode').oninput=semis;$('semipins').onchange=semis;for(const id of ['semipkg','semimaker','semitype','semiaudit','semimatch'])$(id).onchange=semis;
  for(const [id,t] of [['gotosafety','safetySection'],['gotosemi','semiSection'],['gotopkg','pkgSection']])$(id).onclick=()=>{$(t).open=true;$(t).scrollIntoView({behavior:'smooth'})};
  lib();safety();semis();
 })((function extraEngine(E){
@@ -865,528 +865,6 @@ function internalDiagram(m){
    [
     "IC límite",
     "100 mA"
-   ]
-  ]
- },
- {
-  "code": "Z1",
-  "part": "BZX84-C4V7-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 4,7 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Z1%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "4,7 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Z2",
-  "part": "BZX84-C5V1-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 5,1 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Z2%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "5,1 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Z3",
-  "part": "BZX84-C5V6-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 5,6 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Z3%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "5,6 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Z4",
-  "part": "BZX84-C6V2-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 6,2 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Z4%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "6,2 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Z5",
-  "part": "BZX84-C6V8-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 6,8 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Z5%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "6,8 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Z6",
-  "part": "BZX84-C7V5-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 7,5 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Z6%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "7,5 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Z7",
-  "part": "BZX84-C8V2-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 8,2 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Z7%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "8,2 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Z8",
-  "part": "BZX84-C9V1-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 9,1 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Z8%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "9,1 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Z9",
-  "part": "BZX84-C10-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 10 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Z9%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "10 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Y1",
-  "part": "BZX84-C11-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 11 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Y1%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "11 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Y2",
-  "part": "BZX84-C12-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 12 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Y2%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "12 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Y3",
-  "part": "BZX84-C13-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 13 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Y3%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "13 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Y4",
-  "part": "BZX84-C15-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 15 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Y4%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "15 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Y5",
-  "part": "BZX84-C16-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 16 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Y5%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "16 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Y6",
-  "part": "BZX84-C18-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 18 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Y6%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "18 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Y7",
-  "part": "BZX84-C20-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 20 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Y7%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "20 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Y8",
-  "part": "BZX84-C22-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 22 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Y8%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "22 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Y9",
-  "part": "BZX84-C24-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Zener de 24 V nominales; puede llevar un carácter de planta.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "pattern": "Y9%",
-  "ratings": [
-   [
-    "VZ nominal",
-    "24 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
    ]
   ]
  },
@@ -2269,644 +1747,6 @@ function internalDiagram(m){
    [
     "IGT máxima",
     "50 mA (cuadrantes de ficha)"
-   ]
-  ]
- },
- {
-  "code": "T3",
-  "pattern": "%T3",
-  "part": "BZX84-C2V4-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "2,4 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "T4",
-  "pattern": "%T4",
-  "part": "BZX84-C2V7-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "2,7 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "T9",
-  "pattern": "%T9",
-  "part": "BZX84-C3V0-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "3,0 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "B1",
-  "pattern": "%B1",
-  "part": "BZX84-C3V3-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "3,3 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "B2",
-  "pattern": "%B2",
-  "part": "BZX84-C3V6-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "3,6 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "B3",
-  "pattern": "%B3",
-  "part": "BZX84-C3V9-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "3,9 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "B6",
-  "pattern": "%B6",
-  "part": "BZX84-C4V3-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "4,3 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "T2",
-  "pattern": "%T2",
-  "part": "BZX84-C27-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "27 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "T5",
-  "pattern": "%T5",
-  "part": "BZX84-C30-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "30 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "T6",
-  "pattern": "%T6",
-  "part": "BZX84-C33-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "33 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "T7",
-  "pattern": "%T7",
-  "part": "BZX84-C36-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "36 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "T8",
-  "pattern": "%T8",
-  "part": "BZX84-C39-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "39 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "B4",
-  "pattern": "%B4",
-  "part": "BZX84-C43-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "43 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "B5",
-  "pattern": "%B5",
-  "part": "BZX84-C47-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "47 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "B7",
-  "pattern": "%B7",
-  "part": "BZX84-C51-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "51 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "B8",
-  "pattern": "%B8",
-  "part": "BZX84-C56-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "56 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "B9",
-  "pattern": "%B9",
-  "part": "BZX84-C62-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "62 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "B0",
-  "pattern": "%B0",
-  "part": "BZX84-C68-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "68 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "A1",
-  "pattern": "%A1",
-  "part": "BZX84-C75-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "75 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "aprox. ±5 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Z1",
-  "pattern": "%Z1",
-  "part": "BZX84-B2V7-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "2,7 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "±2 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Y1",
-  "pattern": "%Y1",
-  "part": "BZX84-B33-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "33 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "±2 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
-   ]
-  ]
- },
- {
-  "code": "Y2",
-  "pattern": "%Y2",
-  "part": "BZX84-B36-Q",
-  "maker": "Nexperia",
-  "pkg": "SOT-23",
-  "type": "Zener",
-  "desc": "Diodo regulador de tensión.",
-  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
-  "pins": [
-   "A",
-   "NC",
-   "K"
-  ],
-  "ratings": [
-   [
-    "VZ nominal",
-    "36 V"
-   ],
-   [
-    "Tolerancia de serie",
-    "±2 %"
-   ],
-   [
-    "Ptot máxima",
-    "250 mW (Tamb ≤ 25 °C, PCB de referencia)"
    ]
   ]
  },
@@ -5063,12 +3903,4509 @@ function internalDiagram(m){
    ]
   ],
   "sourceChecked": "Vishay 88301, revisión 09-08-2022, páginas 1–2. Aplicar reducción por temperatura; no son límites continuos."
+ },
+ {
+  "part": "BZX84-A2V4-Q",
+  "code": "50",
+  "pattern": "%50",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 2,4 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "2,4 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "2,37–2,43 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 2.4,
+   "grade": "A",
+   "lo": 2.37,
+   "hi": 2.43,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B2V4-Q",
+  "code": "Z0",
+  "pattern": "%Z0",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 2,4 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "2,4 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "2,35–2,45 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 2.4,
+   "grade": "B",
+   "lo": 2.35,
+   "hi": 2.45,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C2V4-Q",
+  "code": "T3",
+  "pattern": "%T3",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 2,4 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "2,4 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "2,2–2,6 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 2.4,
+   "grade": "C",
+   "lo": 2.2,
+   "hi": 2.6,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A2V7-Q",
+  "code": "51",
+  "pattern": "%51",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 2,7 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "2,7 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "2,67–2,73 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 2.7,
+   "grade": "A",
+   "lo": 2.67,
+   "hi": 2.73,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B2V7-Q",
+  "code": "Z1",
+  "pattern": "%Z1",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 2,7 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "2,7 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "2,65–2,75 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 2.7,
+   "grade": "B",
+   "lo": 2.65,
+   "hi": 2.75,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C2V7-Q",
+  "code": "T4",
+  "pattern": "%T4",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 2,7 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "2,7 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "2,5–2,9 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 2.7,
+   "grade": "C",
+   "lo": 2.5,
+   "hi": 2.9,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A3V0-Q",
+  "code": "52",
+  "pattern": "%52",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 3 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "3 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "2,97–3,03 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 3,
+   "grade": "A",
+   "lo": 2.97,
+   "hi": 3.03,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B3V0-Q",
+  "code": "S1",
+  "pattern": "%S1",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 3 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "3 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "2,94–3,06 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 3,
+   "grade": "B",
+   "lo": 2.94,
+   "hi": 3.06,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C3V0-Q",
+  "code": "T9",
+  "pattern": "%T9",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 3 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "3 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "2,8–3,2 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 3,
+   "grade": "C",
+   "lo": 2.8,
+   "hi": 3.2,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A3V3-Q",
+  "code": "53",
+  "pattern": "%53",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 3,3 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "3,3 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "3,26–3,34 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 3.3,
+   "grade": "A",
+   "lo": 3.26,
+   "hi": 3.34,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B3V3-Q",
+  "code": "S2",
+  "pattern": "%S2",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 3,3 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "3,3 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "3,23–3,37 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 3.3,
+   "grade": "B",
+   "lo": 3.23,
+   "hi": 3.37,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C3V3-Q",
+  "code": "B1",
+  "pattern": "%B1",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 3,3 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "3,3 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "3,1–3,5 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 3.3,
+   "grade": "C",
+   "lo": 3.1,
+   "hi": 3.5,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A3V6-Q",
+  "code": "C1",
+  "pattern": "%C1",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 3,6 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "3,6 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "3,56–3,64 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 3.6,
+   "grade": "A",
+   "lo": 3.56,
+   "hi": 3.64,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B3V6-Q",
+  "code": "S3",
+  "pattern": "%S3",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 3,6 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "3,6 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "3,53–3,67 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 3.6,
+   "grade": "B",
+   "lo": 3.53,
+   "hi": 3.67,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C3V6-Q",
+  "code": "B2",
+  "pattern": "%B2",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 3,6 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "3,6 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "3,4–3,8 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 3.6,
+   "grade": "C",
+   "lo": 3.4,
+   "hi": 3.8,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A3V9-Q",
+  "code": "55",
+  "pattern": "%55",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 3,9 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "3,9 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "3,86–3,94 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 3.9,
+   "grade": "A",
+   "lo": 3.86,
+   "hi": 3.94,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B3V9-Q",
+  "code": "S4",
+  "pattern": "%S4",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 3,9 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "3,9 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "3,82–3,98 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 3.9,
+   "grade": "B",
+   "lo": 3.82,
+   "hi": 3.98,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C3V9-Q",
+  "code": "B3",
+  "pattern": "%B3",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 3,9 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "3,9 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "3,7–4,1 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 3.9,
+   "grade": "C",
+   "lo": 3.7,
+   "hi": 4.1,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A4V3-Q",
+  "code": "56",
+  "pattern": "%56",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 4,3 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "4,3 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "4,25–4,35 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 4.3,
+   "grade": "A",
+   "lo": 4.25,
+   "hi": 4.35,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B4V3-Q",
+  "code": "S7",
+  "pattern": "%S7",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 4,3 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "4,3 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "4,21–4,39 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 4.3,
+   "grade": "B",
+   "lo": 4.21,
+   "hi": 4.39,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C4V3-Q",
+  "code": "B6",
+  "pattern": "%B6",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 4,3 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "4,3 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "4–4,6 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 4.3,
+   "grade": "C",
+   "lo": 4,
+   "hi": 4.6,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A4V7-Q",
+  "code": "57",
+  "pattern": "%57",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 4,7 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "4,7 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "4,65–4,75 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 4.7,
+   "grade": "A",
+   "lo": 4.65,
+   "hi": 4.75,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B4V7-Q",
+  "code": "S8",
+  "pattern": "%S8",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 4,7 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "4,7 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "4,61–4,79 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 4.7,
+   "grade": "B",
+   "lo": 4.61,
+   "hi": 4.79,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C4V7-Q",
+  "code": "Z1",
+  "pattern": "Z1%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 4,7 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "4,7 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "4,4–5 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 4.7,
+   "grade": "C",
+   "lo": 4.4,
+   "hi": 5,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A5V1-Q",
+  "code": "58",
+  "pattern": "%58",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 5,1 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "5,1 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "5,04–5,16 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 5.1,
+   "grade": "A",
+   "lo": 5.04,
+   "hi": 5.16,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B5V1-Q",
+  "code": "R1",
+  "pattern": "%R1",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 5,1 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "5,1 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "5–5,2 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 5.1,
+   "grade": "B",
+   "lo": 5,
+   "hi": 5.2,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C5V1-Q",
+  "code": "Z2",
+  "pattern": "Z2%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 5,1 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "5,1 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "4,8–5,4 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 5.1,
+   "grade": "C",
+   "lo": 4.8,
+   "hi": 5.4,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A5V6-Q",
+  "code": "59",
+  "pattern": "%59",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 5,6 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "5,6 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "5,54–5,66 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 5.6,
+   "grade": "A",
+   "lo": 5.54,
+   "hi": 5.66,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B5V6-Q",
+  "code": "R2",
+  "pattern": "%R2",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 5,6 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "5,6 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "5,49–5,71 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 5.6,
+   "grade": "B",
+   "lo": 5.49,
+   "hi": 5.71,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C5V6-Q",
+  "code": "Z3",
+  "pattern": "Z3%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 5,6 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "5,6 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "5,2–6 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 5.6,
+   "grade": "C",
+   "lo": 5.2,
+   "hi": 6,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A6V2-Q",
+  "code": "60",
+  "pattern": "%60",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 6,2 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "6,2 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "6,13–6,27 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 6.2,
+   "grade": "A",
+   "lo": 6.13,
+   "hi": 6.27,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B6V2-Q",
+  "code": "R5",
+  "pattern": "%R5",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 6,2 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "6,2 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "6,08–6,32 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 6.2,
+   "grade": "B",
+   "lo": 6.08,
+   "hi": 6.32,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C6V2-Q",
+  "code": "Z4",
+  "pattern": "Z4%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 6,2 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "6,2 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "5,8–6,6 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 6.2,
+   "grade": "C",
+   "lo": 5.8,
+   "hi": 6.6,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A6V8-Q",
+  "code": "61",
+  "pattern": "%61",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 6,8 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "6,8 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "6,73–6,87 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 6.8,
+   "grade": "A",
+   "lo": 6.73,
+   "hi": 6.87,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B6V8-Q",
+  "code": "R6",
+  "pattern": "%R6",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 6,8 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "6,8 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "6,66–6,94 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 6.8,
+   "grade": "B",
+   "lo": 6.66,
+   "hi": 6.94,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C6V8-Q",
+  "code": "Z5",
+  "pattern": "Z5%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 6,8 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "6,8 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "6,4–7,2 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 6.8,
+   "grade": "C",
+   "lo": 6.4,
+   "hi": 7.2,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A7V5-Q",
+  "code": "62",
+  "pattern": "%62",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 7,5 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "7,5 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "7,42–7,58 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 7.5,
+   "grade": "A",
+   "lo": 7.42,
+   "hi": 7.58,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B7V5-Q",
+  "code": "R8",
+  "pattern": "%R8",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 7,5 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "7,5 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "7,35–7,65 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 7.5,
+   "grade": "B",
+   "lo": 7.35,
+   "hi": 7.65,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C7V5-Q",
+  "code": "Z6",
+  "pattern": "Z6%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 7,5 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "7,5 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "7–7,9 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 7.5,
+   "grade": "C",
+   "lo": 7,
+   "hi": 7.9,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A8V2-Q",
+  "code": "63",
+  "pattern": "%63",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 8,2 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "8,2 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "8,11–8,29 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 8.2,
+   "grade": "A",
+   "lo": 8.11,
+   "hi": 8.29,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B8V2-Q",
+  "code": "R9",
+  "pattern": "%R9",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 8,2 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "8,2 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "8,04–8,36 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 8.2,
+   "grade": "B",
+   "lo": 8.04,
+   "hi": 8.36,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C8V2-Q",
+  "code": "Z7",
+  "pattern": "Z7%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 8,2 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "8,2 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "7,7–8,7 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 8.2,
+   "grade": "C",
+   "lo": 7.7,
+   "hi": 8.7,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A9V1-Q",
+  "code": "64",
+  "pattern": "%64",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 9,1 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "9,1 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "9–9,2 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 9.1,
+   "grade": "A",
+   "lo": 9,
+   "hi": 9.2,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B9V1-Q",
+  "code": "T1",
+  "pattern": "%T1",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 9,1 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "9,1 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "8,92–9,28 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 9.1,
+   "grade": "B",
+   "lo": 8.92,
+   "hi": 9.28,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C9V1-Q",
+  "code": "Z8",
+  "pattern": "Z8%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 9,1 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "9,1 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "8,5–9,6 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 9.1,
+   "grade": "C",
+   "lo": 8.5,
+   "hi": 9.6,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A10-Q",
+  "code": "65",
+  "pattern": "%65",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 10 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "10 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "9,9–10,1 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 10,
+   "grade": "A",
+   "lo": 9.9,
+   "hi": 10.1,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B10-Q",
+  "code": "66",
+  "pattern": "%66",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 10 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "10 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "9,8–10,2 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 10,
+   "grade": "B",
+   "lo": 9.8,
+   "hi": 10.2,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C10-Q",
+  "code": "Z9",
+  "pattern": "Z9%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 10 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "10 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "9,4–10,6 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 10,
+   "grade": "C",
+   "lo": 9.4,
+   "hi": 10.6,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A11-Q",
+  "code": "04",
+  "pattern": "%04",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 11 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "11 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "10,89–11,11 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 11,
+   "grade": "A",
+   "lo": 10.89,
+   "hi": 11.11,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B11-Q",
+  "code": "Z6",
+  "pattern": "%Z6",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 11 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "11 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "10,8–11,2 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 11,
+   "grade": "B",
+   "lo": 10.8,
+   "hi": 11.2,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C11-Q",
+  "code": "Y1",
+  "pattern": "Y1%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 11 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "11 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "10,4–11,6 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 11,
+   "grade": "C",
+   "lo": 10.4,
+   "hi": 11.6,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A12-Q",
+  "code": "67",
+  "pattern": "%67",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 12 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "12 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "11,88–12,12 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 12,
+   "grade": "A",
+   "lo": 11.88,
+   "hi": 12.12,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B12-Q",
+  "code": "Z7",
+  "pattern": "%Z7",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 12 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "12 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "11,8–12,2 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 12,
+   "grade": "B",
+   "lo": 11.8,
+   "hi": 12.2,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C12-Q",
+  "code": "Y2",
+  "pattern": "Y2%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 12 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "12 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "11,4–12,7 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 12,
+   "grade": "C",
+   "lo": 11.4,
+   "hi": 12.7,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A13-Q",
+  "code": "C0",
+  "pattern": "%C0",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 13 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "13 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "12,87–13,13 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 13,
+   "grade": "A",
+   "lo": 12.87,
+   "hi": 13.13,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B13-Q",
+  "code": "Z8",
+  "pattern": "%Z8",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 13 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "13 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "12,7–13,3 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 13,
+   "grade": "B",
+   "lo": 12.7,
+   "hi": 13.3,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C13-Q",
+  "code": "Y3",
+  "pattern": "Y3%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 13 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "13 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "12,4–14,1 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 13,
+   "grade": "C",
+   "lo": 12.4,
+   "hi": 14.1,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A15-Q",
+  "code": "69",
+  "pattern": "%69",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 15 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "15 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "14,85–15,15 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 15,
+   "grade": "A",
+   "lo": 14.85,
+   "hi": 15.15,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B15-Q",
+  "code": "Z9",
+  "pattern": "%Z9",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 15 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "15 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "14,7–15,3 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 15,
+   "grade": "B",
+   "lo": 14.7,
+   "hi": 15.3,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C15-Q",
+  "code": "Y4",
+  "pattern": "Y4%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 15 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "15 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "13,8–15,6 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 15,
+   "grade": "C",
+   "lo": 13.8,
+   "hi": 15.6,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A16-Q",
+  "code": "KE",
+  "pattern": "KE%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 16 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "16 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "15,84–16,16 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 16,
+   "grade": "A",
+   "lo": 15.84,
+   "hi": 16.16,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B16-Q",
+  "code": "70",
+  "pattern": "%70",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 16 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "16 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "15,7–16,3 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 16,
+   "grade": "B",
+   "lo": 15.7,
+   "hi": 16.3,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C16-Q",
+  "code": "Y5",
+  "pattern": "Y5%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 16 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "16 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "15,3–17,1 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 16,
+   "grade": "C",
+   "lo": 15.3,
+   "hi": 17.1,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A18-Q",
+  "code": "KF",
+  "pattern": "KF%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 18 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "18 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "17,82–18,18 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 18,
+   "grade": "A",
+   "lo": 17.82,
+   "hi": 18.18,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B18-Q",
+  "code": "71",
+  "pattern": "%71",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 18 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "18 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "17,6–18,4 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 18,
+   "grade": "B",
+   "lo": 17.6,
+   "hi": 18.4,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C18-Q",
+  "code": "Y6",
+  "pattern": "Y6%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 18 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "18 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "16,8–19,1 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 18,
+   "grade": "C",
+   "lo": 16.8,
+   "hi": 19.1,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A20-Q",
+  "code": "C2",
+  "pattern": "%C2",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 20 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "20 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "19,8–20,2 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 20,
+   "grade": "A",
+   "lo": 19.8,
+   "hi": 20.2,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B20-Q",
+  "code": "72",
+  "pattern": "%72",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 20 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "20 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "19,6–20,4 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 20,
+   "grade": "B",
+   "lo": 19.6,
+   "hi": 20.4,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C20-Q",
+  "code": "Y7",
+  "pattern": "Y7%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 20 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "20 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "18,8–21,2 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 20,
+   "grade": "C",
+   "lo": 18.8,
+   "hi": 21.2,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A22-Q",
+  "code": "KG",
+  "pattern": "KG%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 22 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "22 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "21,78–22,22 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 22,
+   "grade": "A",
+   "lo": 21.78,
+   "hi": 22.22,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B22-Q",
+  "code": "73",
+  "pattern": "%73",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 22 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "22 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "21,6–22,4 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 22,
+   "grade": "B",
+   "lo": 21.6,
+   "hi": 22.4,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C22-Q",
+  "code": "Y8",
+  "pattern": "Y8%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 22 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "22 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "20,8–23,3 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 22,
+   "grade": "C",
+   "lo": 20.8,
+   "hi": 23.3,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A24-Q",
+  "code": "KH",
+  "pattern": "KH%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 24 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "24 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "23,76–24,24 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 24,
+   "grade": "A",
+   "lo": 23.76,
+   "hi": 24.24,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-B24-Q",
+  "code": "74",
+  "pattern": "%74",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 24 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "24 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "23,5–24,5 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 24,
+   "grade": "B",
+   "lo": 23.5,
+   "hi": 24.5,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-C24-Q",
+  "code": "Y9",
+  "pattern": "Y9%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 24 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "24 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 5 mA, Tj = 25 °C",
+    "22,8–25,6 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 24,
+   "grade": "C",
+   "lo": 22.8,
+   "hi": 25.6,
+   "iz": 5
+  }
+ },
+ {
+  "part": "BZX84-A27-Q",
+  "code": "75",
+  "pattern": "%75",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 27 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "27 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "26,73–27,27 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 27,
+   "grade": "A",
+   "lo": 26.73,
+   "hi": 27.27,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-B27-Q",
+  "code": "Z5",
+  "pattern": "%Z5",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 27 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "27 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "26,5–27,5 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 27,
+   "grade": "B",
+   "lo": 26.5,
+   "hi": 27.5,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-C27-Q",
+  "code": "T2",
+  "pattern": "%T2",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 27 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "27 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "25,1–28,9 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 27,
+   "grade": "C",
+   "lo": 25.1,
+   "hi": 28.9,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-A30-Q",
+  "code": "KJ",
+  "pattern": "KJ%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 30 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "30 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "29,7–30,3 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 30,
+   "grade": "A",
+   "lo": 29.7,
+   "hi": 30.3,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-B30-Q",
+  "code": "Z4",
+  "pattern": "%Z4",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 30 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "30 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "29,4–30,6 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 30,
+   "grade": "B",
+   "lo": 29.4,
+   "hi": 30.6,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-C30-Q",
+  "code": "T5",
+  "pattern": "%T5",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 30 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "30 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "28–32 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 30,
+   "grade": "C",
+   "lo": 28,
+   "hi": 32,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-A33-Q",
+  "code": "KK",
+  "pattern": "KK%",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 33 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "33 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "32,67–33,33 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 33,
+   "grade": "A",
+   "lo": 32.67,
+   "hi": 33.33,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-B33-Q",
+  "code": "Y1",
+  "pattern": "%Y1",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 33 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "33 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "32,3–33,7 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 33,
+   "grade": "B",
+   "lo": 32.3,
+   "hi": 33.7,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-C33-Q",
+  "code": "T6",
+  "pattern": "%T6",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 33 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "33 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "31–35 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 33,
+   "grade": "C",
+   "lo": 31,
+   "hi": 35,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-A36-Q",
+  "code": "C3",
+  "pattern": "%C3",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 36 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "36 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "35,64–36,36 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 36,
+   "grade": "A",
+   "lo": 35.64,
+   "hi": 36.36,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-B36-Q",
+  "code": "Y2",
+  "pattern": "%Y2",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 36 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "36 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "35,3–36,7 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 36,
+   "grade": "B",
+   "lo": 35.3,
+   "hi": 36.7,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-C36-Q",
+  "code": "T7",
+  "pattern": "%T7",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 36 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "36 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "34–38 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 36,
+   "grade": "C",
+   "lo": 34,
+   "hi": 38,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-A39-Q",
+  "code": "C4",
+  "pattern": "%C4",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 39 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "39 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "38,61–39,39 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 39,
+   "grade": "A",
+   "lo": 38.61,
+   "hi": 39.39,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-B39-Q",
+  "code": "S0",
+  "pattern": "%S0",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 39 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "39 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "38,2–39,8 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 39,
+   "grade": "B",
+   "lo": 38.2,
+   "hi": 39.8,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-C39-Q",
+  "code": "T8",
+  "pattern": "%T8",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 39 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "39 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "37–41 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 39,
+   "grade": "C",
+   "lo": 37,
+   "hi": 41,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-A43-Q",
+  "code": "C5",
+  "pattern": "%C5",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 43 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "43 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "42,57–43,43 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 43,
+   "grade": "A",
+   "lo": 42.57,
+   "hi": 43.43,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-B43-Q",
+  "code": "S5",
+  "pattern": "%S5",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 43 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "43 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "42,1–43,9 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 43,
+   "grade": "B",
+   "lo": 42.1,
+   "hi": 43.9,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-C43-Q",
+  "code": "B4",
+  "pattern": "%B4",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 43 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "43 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "40–46 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 43,
+   "grade": "C",
+   "lo": 40,
+   "hi": 46,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-B47-Q",
+  "code": "S6",
+  "pattern": "%S6",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 47 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "47 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "46,1–47,9 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 47,
+   "grade": "B",
+   "lo": 46.1,
+   "hi": 47.9,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-C47-Q",
+  "code": "B5",
+  "pattern": "%B5",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 47 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "47 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "44–50 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 47,
+   "grade": "C",
+   "lo": 44,
+   "hi": 50,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-A51-Q",
+  "code": "C6",
+  "pattern": "%C6",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 51 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "51 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "50,49–51,51 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 51,
+   "grade": "A",
+   "lo": 50.49,
+   "hi": 51.51,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-B51-Q",
+  "code": "S9",
+  "pattern": "%S9",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 51 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "51 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "50–52 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 51,
+   "grade": "B",
+   "lo": 50,
+   "hi": 52,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-C51-Q",
+  "code": "B7",
+  "pattern": "%B7",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 51 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "51 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "48–54 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 51,
+   "grade": "C",
+   "lo": 48,
+   "hi": 54,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-B56-Q",
+  "code": "R0",
+  "pattern": "%R0",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 56 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "56 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "54,9–57,1 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 56,
+   "grade": "B",
+   "lo": 54.9,
+   "hi": 57.1,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-C56-Q",
+  "code": "B8",
+  "pattern": "%B8",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 56 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "56 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "52–60 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 56,
+   "grade": "C",
+   "lo": 52,
+   "hi": 60,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-B62-Q",
+  "code": "R3",
+  "pattern": "%R3",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 62 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "62 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "60,8–63,2 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 62,
+   "grade": "B",
+   "lo": 60.8,
+   "hi": 63.2,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-C62-Q",
+  "code": "B9",
+  "pattern": "%B9",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 62 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "62 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "58–66 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 62,
+   "grade": "C",
+   "lo": 58,
+   "hi": 66,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-B68-Q",
+  "code": "R4",
+  "pattern": "%R4",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 68 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "68 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "66,6–69,4 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 68,
+   "grade": "B",
+   "lo": 66.6,
+   "hi": 69.4,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-C68-Q",
+  "code": "B0",
+  "pattern": "%B0",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 68 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "68 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "64–72 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 68,
+   "grade": "C",
+   "lo": 64,
+   "hi": 72,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-A75-Q",
+  "code": "86",
+  "pattern": "%86",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 75 V nominales, selección A. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "75 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "74,25–75,75 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 75,
+   "grade": "A",
+   "lo": 74.25,
+   "hi": 75.75,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-B75-Q",
+  "code": "R7",
+  "pattern": "%R7",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 75 V nominales, selección B. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "75 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "73,5–76,5 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 75,
+   "grade": "B",
+   "lo": 73.5,
+   "hi": 76.5,
+   "iz": 2
+  }
+ },
+ {
+  "part": "BZX84-C75-Q",
+  "code": "A1",
+  "pattern": "%A1",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "Zener",
+  "desc": "Zener de 75 V nominales, selección C. El intervalo garantizado se indica abajo, sin aproximarlo mediante una tolerancia porcentual simétrica.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/BZX84-Q_SER.pdf",
+  "pins": [
+   "A",
+   "NC",
+   "K"
+  ],
+  "ratings": [
+   [
+    "VZ nominal",
+    "75 V"
+   ],
+   [
+    "VZ mín.–máx. a IZ = 2 mA, Tj = 25 °C",
+    "70–79 V"
+   ],
+   [
+    "Ptot máx. a Tamb ≤25 °C, PCB de referencia",
+    "250 mW"
+   ],
+   [
+    "Tj máxima",
+    "150 °C"
+   ]
+  ],
+  "sourceChecked": "Nexperia BZX84-Q, rev. 1, 29-09-2021, tablas 2, 4, 5, 8 y 9. Revisión v0.32.",
+  "audit": "v0.32",
+  "zener": {
+   "nominal": 75,
+   "grade": "C",
+   "lo": 70,
+   "hi": 79,
+   "iz": 2
+  }
  }
 ];
  const safety={X1:['Entre conductores activos','Impulsos de servicio superiores a 2,5 kV y hasta 4 kV.'],X2:['Entre conductores activos','Impulsos de servicio hasta 2,5 kV.'],X3:['Entre conductores activos','Impulsos de servicio hasta 1,2 kV; comprobar edición normativa y serie.'],Y1:['Puente de aislamiento doble o reforzado','Ensayo de impulso de referencia: 8 kV.'],Y2:['Puente de aislamiento básico o suplementario','Ensayo de impulso de referencia: 5 kV.'],Y4:['Puente de aislamiento básico o suplementario','Clase histórica de baja tensión; ensayo de referencia 2,5 kV. Comprobar edición normativa.']};
- function search(q,pkg,maker,type){q=q.trim().toUpperCase();return data.filter(d=>{const pat=d.pattern;let match=!q||d.part.toUpperCase().includes(q)||(!d.referenceOnly&&(d.code===q||d.pattern===q))||(!d.referenceOnly&&pat&&q.length===pat.length&&(pat.startsWith('%')?q.slice(1)===d.code:q.slice(0,-1)===d.code))||(!d.referenceOnly&&d.part==='MMBT3904L'&&q.length===4&&q.startsWith('1AM'));return match&&(!pkg||d.pkg===pkg)&&(!maker||d.maker===maker)&&(!type||d.type===type)}).sort((a,b)=>{let rank=d=>d.part.toUpperCase()===q?0:!d.referenceOnly&&(d.code===q||d.pattern===q)?1:!d.referenceOnly&&d.pattern&&q.length===d.pattern.length?2:3;return rank(a)-rank(b)||a.part.localeCompare(b.part)})}
+ function auditStatus(d){return d.audit==='v0.32'?'current':d.sourceChecked&&!d.unverified?'prior':'pending'}
+ function matchRank(d,q){if(!q)return 0;if(d.part.toUpperCase()===q)return 0;if(!d.referenceOnly&&(d.code===q||d.pattern===q))return 1;const pat=d.pattern;if(!d.referenceOnly&&pat&&q.length===pat.length&&/^[A-Z0-9]+$/.test(q)&&(pat.startsWith('%')?q.slice(1)===d.code:q.slice(0,-1)===d.code))return 2;if(!d.referenceOnly&&d.part==='MMBT3904L'&&q.length===4&&/^1AM[A-Z0-9]$/.test(q))return 2;return d.part.toUpperCase().includes(q)?3:Infinity}
+ function search(q,pkg,maker,type,audit='',mode='all'){q=q.trim().toUpperCase();return data.filter(d=>matchRank(d,q)<(mode==='exact'?2:Infinity)&&(!pkg||d.pkg===pkg)&&(!maker||d.maker===maker)&&(!type||d.type===type)&&(!audit||auditStatus(d)===audit)).sort((a,b)=>matchRank(a,q)-matchRank(b,q)||a.part.localeCompare(b.part))}
+ 
  function decodeSafety(cls,cap,vx,vy){const classes=cls.split('/');if(classes.some(c=>!safety[c]))throw Error('Clase no reconocida');let c=E.decodeC(cap,'pf');if(!(c.v>0&&Number.isFinite(c.v)))throw Error('Capacidad no válida');const parse=(s)=>{if(!s.trim())return null;let n=Number(s.replace(',','.'));if(!(n>0&&Number.isFinite(n)))throw Error('Introduce una tensión nominal positiva');return n};let ratings=classes.map(c=>({class:c,use:safety[c][0],impulse:safety[c][1],voltage:parse(c[0]==='X'?vx:vy)}));return {c,ratings}}
- return {data,safety,search,decodeSafety}
+ return {data,safety,search,decodeSafety,auditStatus,matchRank}
 })(window.ComponentesEngine),window.ComponentesEngine);
 
 (function ledUI(X,E){
