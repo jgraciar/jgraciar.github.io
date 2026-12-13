@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.12.
+Última actualización: versión 0.13.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -60,6 +60,14 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.13
+- Calculador y simulador de LED RGB analógicos de cuatro terminales, ánodo y cátodo común, mezcla aditiva idealizada, hexadecimal, PWM de 8 bits por canal, inversión de señales para ánodo común y ocho colores predefinidos.
+- Resistencias independientes por canal, selección E12/E24/E96 con tolerancia, corriente de pico, media y estimación de potencia; distinción expresa entre Vf típica de catálogo y Vf mínima de diseño. Se advierte sobre límites individuales, conjuntos y térmicos.
+- Dos referencias RGB Kingbright con fichas contrastadas (WP154A4SUREQBFZGC y WP154A4SEJ3VBDZGC/CA), 104 registros en total, 100 con asignación de terminales, 20 ilustraciones de encapsulados.
+- Modalidad de examen LED RGB/PWM: GB identificación, polaridad y mezcla; GM resistencia limitadora; GS corriente media y tolerancia. Referencias curriculares como contenido complementario hasta contrastar los CE concretos.
+- 3.028 comprobaciones automatizadas (incluidas 2.000 preguntas en 160 exámenes y pruebas del calculador RGB), sintaxis JavaScript válida. Sin validación visual en navegador real.
+- Se conservan las 17 tareas abiertas. LED RGB forma parte de la ampliación de semiconductores; todavía no se considera exhaustiva la cobertura de LED ni de los demás componentes.
 
 ### v0.12
 - Base de semiconductores ampliada de 68 a 102 referencias (+22 Zener, +4 BJT, +5 diodos de conmutación, +3 LED). 98 registros con asignaciones de terminales; los LED se identifican por referencia comercial y los valores Vf mínimos y patillajes quedan pendientes de ficha exacta.
