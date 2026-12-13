@@ -73,6 +73,28 @@ async function check(url, viewport) {
       await page.locator('#pkgView').selectOption('real');
       await page.locator('#pkgfilter').selectOption('');
     });
+    await record('Atlas: comprobar píxeles de patillas y segmentos',async()=>{
+      const outcome=await page.evaluate(async()=>{
+        const A=window.ComponentesAtlas;
+        const samples={axial:[[23,79],[217,79]],led:[[101,139],[132,139]],rgb:[[80,139],[103,139],[127,139],[150,139]],to220:[[87,140],[116,140],[145,140]],disc:[[90,139],[140,139]],sipnet:[[47,139],[68,139],[89,139],[110,139],[131,139],[152,139],[173,139],[194,139]],disp10:[[116,49],[146,67],[146,100],[116,118],[86,100],[86,67],[116,83]]};
+        const results=[];
+        for(const [id,points] of Object.entries(samples)){
+          const svg=A.render(id,id);
+          const img=new Image();
+          img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+          await img.decode();
+          const canvas=document.createElement('canvas');canvas.width=240;canvas.height=165;
+          const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,240,165);
+          for(const [x,y] of points){
+            const pix=ctx.getImageData(x,y,1,1).data;
+            const ok=id==='disp10'?pix[0]>pix[1]+50&&pix[0]>pix[2]+50:Math.abs(pix[0]-237)+Math.abs(pix[1]-241)+Math.abs(pix[2]-245)>45;
+            results.push({id,x,y,ok,pixel:[...pix]});
+          }
+        }
+        return results;
+      });
+      for(const q of outcome)assert.ok(q.ok,JSON.stringify(q));
+    });
     await record('Atlas: revisión de todas las ilustraciones y familias',async()=>{
       await page.locator('#visSearch').fill('');
       const seen=new Set();

@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.39.
+Última actualización: versión 0.40.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -72,6 +72,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.40 — corrección visual de terminales
+- Revisadas las capturas de escritorio de las cinco familias del atlas v0.39 (77 ilustraciones). Detectado fallo de Chromium al pintar degradados de coordenadas relativas al objeto en trazos horizontales o verticales sin área: desaparecían terminales y los siete segmentos del display. Sustituidos por trazos sólidos superpuestos con reflejo; segmentos rojos explícitos. Retirada la inscripción genérica 1A del SOT-23 para evitar confusión con referencias no confirmadas.
+- Regresión 9128 comprobaciones superadas. Añadida prueba de renderizado por píxel de patillas y segmentos en Chromium, además de capturas por familia. Pendiente comprobar nueva ejecución local/pública y revisar capturas corregidas antes del cierre de fase 2.
+
 
 ### v0.39 — conexión del atlas y buscador
 - Vinculación de los 220 registros de semiconductores a sus ilustraciones de encapsulado, con desplegable por candidato y carga bajo demanda. Casos especiales para TVS bidireccional, LED bicolor de dos patillas y Zener axial. Se diferencia explícitamente la ilustración genérica de la ficha eléctrica individual; no se infiere patillaje ni dimensiones exactas de cada referencia.
