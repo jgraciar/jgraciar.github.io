@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.48.
+Última actualización: versión 0.49.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -74,6 +74,10 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.49 — inductancias de potencia Coilcraft XAL60xx
+- 16 referencias XAL6030 y XAL6060 (0,18–33 µH), tabla cotejada visualmente con el documento 887 de 25/02/2026, páginas 1 y 4: https://www.coilcraft.com/getmedia/ea51f14b-7f32-4dc6-8dfe-d4b70549040f/xal60xx.pdf. Diferencia entre inscripción física y referencia comercial, alturas máximas con terminación estándar (3,1/6,1 mm), tolerancia ±20 % con condiciones de ensayo, terminación/embalaje y variantes bajo pedido. Rechazo de combinaciones de modelo y valor ausentes de la ficha. Generación inversa y comparación de interpretaciones; no identifica inequívocamente una serie por sus tres cifras.
+- Regresión: 14582 comprobaciones superadas. Añadida prueba Chromium local y pública; pendiente de CI. v0.48: navegador local y publicación correctos, última verificación pública en ejecución 49172446432. Se conservan las tareas abiertas de fase 3; no se modifican fotografías, evaluación ni otros proyectos.
 
 ### v0.48 — continuidad de lectura y unidades
 - El cambio entre bandas, código y valor conserva las entradas, perfiles, colores y representaciones; resistencias y condensadores guardan estados independientes durante la sesión. No se usa almacenamiento persistente. El cambio de perfil de código sigue cargando un ejemplo, como antes.
