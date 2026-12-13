@@ -235,6 +235,38 @@ async function check(url, viewport) {
       assert.match(await page.locator('#result').innerText(),/valores estándar/);
       await page.locator('[data-mode="bands"]').click();
     });
+    await record('Marcados: conservación de estado y entrada de unidades',async()=>{
+      await page.locator('[data-kind="r"]').click();
+      await page.locator('[data-mode="bands"]').click();
+      await page.locator('#profile').selectOption('r5');
+      await page.locator('#bandval').fill('22 kΩ');
+      await page.locator('#encodeband').click();
+      assert.match(await page.locator('#result').innerText(),/22 kΩ/);
+      await page.locator('[data-mode="code"]').click();
+      await page.locator('#format').selectOption('num4');
+      await page.locator('#mark').fill('4702');
+      assert.match(await page.locator('#result').innerText(),/47 kΩ/);
+      await page.locator('[data-mode="value"]').click();
+      await page.locator('#val').fill(',47 kΩ');
+      assert.match(await page.locator('#result').innerText(),/470 Ω/);
+      await page.locator('#val').fill('2,2 µΩ');
+      assert.match(await page.locator('#result').innerText(),/2,2 µΩ/);
+      await page.locator('[data-kind="c"]').click();
+      await page.locator('#val').fill('.1 µF');
+      assert.match(await page.locator('#result').innerText(),/100 nF/);
+      await page.locator('[data-kind="r"]').click();
+      assert.equal(await page.locator('#val').inputValue(),'2,2 µΩ');
+      await page.locator('[data-mode="code"]').click();
+      assert.equal(await page.locator('#format').inputValue(),'num4');
+      assert.equal(await page.locator('#mark').inputValue(),'4702');
+      await page.locator('[data-kind="r"]').click();
+      assert.equal(await page.locator('#mark').inputValue(),'4702');
+      await page.locator('[data-mode="bands"]').click();
+      assert.equal(await page.locator('#profile').inputValue(),'r5');
+      assert.equal(await page.locator('#bandval').inputValue(),'22 kΩ');
+      assert.match(await page.locator('#result').innerText(),/22 kΩ/);
+      await page.locator('#profile').selectOption('r4');
+    });
     await record('LED: resultado cambia con la tensión', async () => {
       const before = await page.locator('#ledresult').innerText();
       await page.locator('#ledvs').fill('24');

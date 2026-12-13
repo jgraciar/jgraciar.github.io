@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.47.
+Última actualización: versión 0.48.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -74,6 +74,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.48 — continuidad de lectura y unidades
+- El cambio entre bandas, código y valor conserva las entradas, perfiles, colores y representaciones; resistencias y condensadores guardan estados independientes durante la sesión. No se usa almacenamiento persistente. El cambio de perfil de código sigue cargando un ejemplo, como antes.
+- Entrada de decimales sin cero inicial, notación científica y unidades TΩ, µΩ (también μΩ/uΩ), nΩ y pΩ; representación de resistencias con prefijo adecuado. Rechazo de unidades incompatibles, desbordamiento y subdesbordamiento a cero de un valor positivo. No se amplía por ello la disponibilidad comercial ni se añade un perfil de fabricante.
+- v0.47: publicación y verificación pública correctas ([ejecución 49171178640](https://github.com/jgraciar/jgraciar.github.io/actions/runs/49171178640), 104 pruebas de navegador públicas). v0.48: 14459 comprobaciones de regresión superadas; añadida prueba de navegador de conservación de estado y unidades, pendiente de CI. Solo se modifican archivos de Componentes, sin fotografías ni exámenes.
 
 ### v0.47 — referencias de resistencias de detección de corriente Panasonic
 - Cuatro perfiles: campo de resistencia y referencia comercial de ERJ de doble capa y ERJL de bajo TCR, 9 + 6 modelos de la ficha AOA0000C313 de 29/09/2023 (pp. 1–4, https://industrial.panasonic.com/cdbs/www-data/pdf/RDN0000/AOA0000C313.pdf). Interpretación de resistencia, tolerancia, tamaño EIA, potencia nominal a 70 °C, TCR y embalaje; comprobación de límites, tolerancias y valores estándar. Se distinguen rangos de catálogo de disponibilidad efectiva. ERJL admite 20M–99M y 10C para 100 mΩ; el código 10C puede ser EIA-96 de 12,4 kΩ. Codificación inversa de campos, no generación indiscriminada de referencias comerciales. Los modelos 0402 y ERJ*BW no llevan inscripción según p. 4. La ilustración de las referencias/campos comerciales no imprime el código completo sobre el cuerpo. No se modifican las fotografías.
