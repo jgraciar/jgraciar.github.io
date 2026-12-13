@@ -80,8 +80,15 @@ jobs:
           test -s previous-site/artifact.tar
           mkdir -p site-root
           tar -xf previous-site/artifact.tar -C site-root
+          snapshot() {
+            (cd site-root && find . -type f ! -path './karnaught/*' -print0 | sort -z | xargs -0 -r sha256sum)
+          }
+          snapshot > "$RUNNER_TEMP/portal-before.sha256"
           rm -rf site-root/karnaught
           cp -a karnaught site-root/karnaught
+          snapshot > "$RUNNER_TEMP/portal-after.sha256"
+          diff -u "$RUNNER_TEMP/portal-before.sha256" "$RUNNER_TEMP/portal-after.sha256"
+          echo "Archivos de otros proyectos conservados byte a byte; sin ejecutar sus pruebas."
           test -s site-root/karnaught/index.html
           test -s site-root/karnaught/trainer/board.html
           test -s site-root/karnaught/trainer/schematic.html
@@ -93,3 +100,17 @@ jobs:
       - name: Publicar el portal conservando los otros proyectos
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Confirmar exclusivamente los archivos públicos de Karnaught
+        run: |
+          set -euo pipefail
+          for file in index.html trainer/index.html trainer/board.html trainer/schematic.html trainer/digital-engine.mjs; do
+            ok=0
+            for i in $(seq 1 8); do
+              if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "https://jgraciar.github.io/karnaught/$file?v=${GITHUB_SHA}" -o "$RUNNER_TEMP/karnaught-public-file" && cmp -s "karnaught/$file" "$RUNNER_TEMP/karnaught-public-file"; then
+                ok=1; break
+              fi
+              sleep 5
+            done
+            test "$ok" = 1 || { echo "No coincide el archivo público de Karnaught: $file" >&2; exit 1; }
+            echo "OK: $file publicado e idéntico al archivo validado."
+          done

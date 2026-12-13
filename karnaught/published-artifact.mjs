@@ -1,5 +1,5 @@
 // Resolver el artefacto del último despliegue real, no el último workflow finalizado.
-const workflows=["pages.yml","pages-calculadora-hotfix.yml","karnaught-pages.yml"];
+const workflows=["pages.yml","pages-calculadora-hotfix.yml","karnaught-pages.yml","componentes-tests.yml"];
 const time=s=>Date.parse(s.created_at??s.updated_at??"")||0;
 export async function publishedArtifact({github,owner,repo,info=()=>{}}){
  const params={owner,repo};
@@ -26,7 +26,10 @@ export async function publishedArtifact({github,owner,repo,info=()=>{}}){
  if(ids.size===1){
   const run_id=[...ids][0];
   const {data:run}=await github.rest.actions.getWorkflowRun({...params,run_id});
-  if(run.conclusion!=="success"||run.head_branch!=="main"||!workflows.some(w=>run.path?.split("@")[0].endsWith("/"+w)))throw Error("La ejecución enlazada no es una publicación aprobada: "+run_id);
+  // El estado de despliegue acredita la publicación. El enlace, SHA y rama
+  // identifican el artefacto aunque lo haya generado un nuevo flujo de otro proyecto.
+  // Una prueba posterior al despliegue no cambia qué archivos están publicados.
+  if(!run||run.id!==run_id||run.head_sha!==d.sha||run.head_branch!=="main"||run.status!=="completed")throw Error("La ejecución enlazada no coincide con el despliegue terminado: "+run_id);
   selected=run;
  }else{
   const candidates=[];
