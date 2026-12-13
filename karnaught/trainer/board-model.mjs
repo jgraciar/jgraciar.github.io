@@ -11,7 +11,7 @@ export function terminal(id){
  if(m&&+m[2]<COLS)return m[1]+Number(m[2]);
  m=/^R([0-3])\.(0|[1-9]\d?)$/.exec(id);
  if(m&&+m[2]<60)return "R"+m[1];
- if(/^(VCC|GND|S(?:[1-9]|1[0-6])|LED(?:[1-9]|1[0-8])|P[1-4][AB]|CLK[12]|DISP(?:[23])?(?:[a-g]|COM))$/.test(id))return id;
+ if(/^(VCC|GND|S(?:[1-9]|1[0-6])|LED(?:[1-9]|1[0-8])|P[1-4][AB]|CLK[12]|DISP(?:[23])?(?:[a-gp]|COM))$/.test(id))return id;
  throw Error("Terminal no reconocido: "+id);
 }
 export function pinHole(c,p){
@@ -48,13 +48,15 @@ export function fromOriginal(m,title="Montaje Tourdigital"){
  const b=empty();b.title=title.slice(0,200);
  b.chips=m.chips.map(c=>{const name=originalModels[c.id];if(!name||c.y!==306||Math.abs(c.x+6-49-13*Math.round((c.x+6-49)/13))>2)throw Error("Integrado o posición original todavía sin modelo: "+c.id);return{name,col:Math.round((c.x+6-49)/13)}});
  b.wires=m.wires.map(w=>{const [a,z]=w.endpoints.map(originalHole);const color="#"+[w.color&255,(w.color>>8)&255,(w.color>>16)&255].map(n=>n.toString(16).padStart(2,"0")).join("");return{a,b:z,color}});
+ // Completar las referencias de los visualizadores integrados del entrenador original.
+ for(const d of [1,2,3]){const prefix="DISP"+(d===1?"":d);if(b.wires.some(w=>[w.a,w.b].some(k=>new RegExp("^"+prefix+"[a-gp]$").test(k))))b.wires.push({a:"VCC",b:prefix+"COM",color:palette[1]})}
  validate(b);return b;
 }
 // Display virtual: común y siete segmentos accesibles como terminales independientes.
 // Sin carga analógica; Z en una salida de colector abierto se interpreta como apagado.
 // Se mantiene DISP sin número para abrir todos los montajes anteriores.
 export function displayTerminal(digit,segment){
- if(![1,2,3].includes(digit)||!["a","b","c","d","e","f","g","COM"].includes(segment))throw Error("Terminal de visualizador no válido");
+ if(![1,2,3].includes(digit)||!["a","b","c","d","e","f","g","p","COM"].includes(segment))throw Error("Terminal de visualizador no válido");
  return "DISP"+(digit===1?"":digit)+segment;
 }
 export function displayState(common,segments){return segments.map(v=>common==="X"||v==="X"?"X":common==="Z"||v==="Z"?0:+(v!==common))}

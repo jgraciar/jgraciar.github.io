@@ -351,6 +351,11 @@ export function socket(n){
  if(n>=93&&n<=95)return"GND";
  if(n>=96&&n<=98)return"VCC";
  if(n>=0&&n<=17)return"LED"+(n+1);
+ // Guía 0.9.5, fig. 1, y coordenadas de los ejemplos: D1/D2/D3, a–g y p.
+ if(n>=18&&n<=41){const digit=Math.floor((n-18)/8)+1;return "DISP"+(digit===1?"":digit)+"abcdefgp"[(n-18)%8]}
+ // 42 y 43 son dos contactos del reloj de 1 Hz (x≈726, y≈490/502).
+ // Los restantes contactos no documentados conservan su identificador N.
+ if(n===42||n===43)return"CLK1";
  return"N"+n;
 }
 export function pinSocket(c,p,size=14){const col=Math.round((c.x+6-49)/13);if(c.y!==306||Math.abs(c.x+6-(49+13*col))>2||col<0||col+size/2-1>63||p<1||p>size)throw Error("Posición DIP no reconocida");return p<=size/2?"L"+(col+p-1):"U"+(col+size-p)}
@@ -364,6 +369,10 @@ export function compile(m){
  if(custom)for(const [a,b] of m.closedContacts??[]){used.add(a);used.add(b);join(a,b)}
  const resistors=custom?(m.resistors??[]).map(r=>{used.add(r.a);used.add(r.b);return {a:find(r.a),b:find(r.b),ohms:r.ohms}}):[];
  const clocks=[...used].filter(k=>/^CLK[12]$/.test(k));
+ // El montaje original tiene visualizadores incorporados; no existe borne COM.
+ // Ánodo común inferido del cableado directo con 7447. En el editor sí se cablea COM.
+ const originalDisplays=custom?[]:[1,2,3].filter(d=>[...used].some(k=>new RegExp("^DISP"+(d===1?"":d)+"[a-gp]$").test(k)));
+ for(const d of originalDisplays){const common="DISP"+(d===1?"":d)+"COM";used.add(common);join(common,"VCC");}
  const chips=m.chips.map((c,i)=>{const name=custom?c.name:originalModels[c.id];if(!name||!models[name])throw Error("Modelo aún no disponible: integrado "+(c.name??c.id));const spec=models[name];const pins=Array.from({length:(spec.size??spec.vcc)+1},(_,p)=>p?pinSocket(custom?{x:43+13*c.col,y:306}:c,p,spec.size??spec.vcc):null);pins.slice(1).forEach(find);return{name,index:i,pins,spec}});
  for(const k of ["VCC","GND"])find(k);
  const inputs=[...used].filter(k=>/^S\d+$/.test(k)).sort((a,b)=>+a.slice(1)-+b.slice(1));
@@ -372,7 +381,7 @@ export function compile(m){
  const gates=chips.flatMap(c=>c.spec.pins.map((g,i)=>({chip:c.index,key:c.index+":"+i,op:c.spec.op,groups:c.spec.groups?.[i],family:c.spec.family,inputs:g.slice(0,-1).map(p=>find(c.pins[p])),out:find(c.pins[g.at(-1)]),vcc:find(c.pins[c.spec.vcc]),gnd:find(c.pins[c.spec.gnd])})));
  const sequential=chips.flatMap(c=>(c.spec.units??[]).map((u,i)=>({key:c.index+":"+i,chip:c.index,spec:u,family:c.spec.family,inputs:Object.fromEntries(Object.entries(u.in).map(([k,p])=>[k,find(c.pins[p])])),outputs:Object.fromEntries(Object.entries(u.out).map(([k,p])=>[k,find(c.pins[p])])),vcc:find(c.pins[c.spec.vcc]),gnd:find(c.pins[c.spec.gnd])})));
  const nets=[...new Set([...parent.keys()].map(find))];
- return {chips,gates,nets,inputs,leds,unknown,find,used,resistors,clocks,sequential};
+ return {chips,gates,nets,inputs,leds,unknown,find,used,resistors,clocks,sequential,originalDisplays};
 }
 export function weakResolve(nets,strong,resistors){
  const adjacency=new Map(nets.map(k=>[k,new Set()]));

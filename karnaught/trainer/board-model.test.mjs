@@ -20,4 +20,4 @@ for(const item of items){const bytes=Buffer.from(item.data,"base64"),m=parse((it
  assert.deepEqual(c.inputs,d.inputs);assert.deepEqual(c.leds,d.leds);
  for(const val of [0,1]){const inputs=Object.fromEntries(c.inputs.map(k=>[k,val]));board.inputs=inputs;assert.deepEqual(boardRun(board).leds,simulate(c,{inputs}).leds);checks++}imported++;
 }
-assert.equal(imported,23);assert.equal(skipped,1);assert.throws(()=>terminal("U01.0"));assert.throws(()=>terminal("R1.01"));console.log("Protoboard: "+checks+" comprobaciones; "+imported+" ejemplos básicos editables; "+skipped+" con terminales o posiciones no compatibles.");
+assert.equal(imported,24);assert.equal(skipped,0);assert.throws(()=>terminal("U01.0"));assert.throws(()=>terminal("R1.01"));console.log("Protoboard: "+checks+" comprobaciones; "+imported+" ejemplos básicos editables; "+skipped+" con terminales o posiciones no compatibles.");

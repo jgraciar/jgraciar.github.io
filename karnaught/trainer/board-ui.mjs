@@ -21,7 +21,7 @@ for(let i=1;i<=16;i++)positions.set("S"+i,[X+(i-1)*76,365]);
 for(let i=1;i<=18;i++)positions.set("LED"+i,[X+(i-1)*69,36]);
 for(let i=1;i<=4;i++){positions.set("P"+i+"A",[90+(i-1)*150,425]);positions.set("P"+i+"B",[125+(i-1)*150,425])}
 positions.set("CLK1",[800,425]);positions.set("CLK2",[960,425]);
-for(let d=1;d<=3;d++)for(const [i,k] of [..."abcdefg","COM"].entries())positions.set(displayTerminal(d,k),[90+i*120,490+(d-1)*40]);
+for(let d=1;d<=3;d++)for(const [i,k] of [..."abcdefgp","COM"].entries())positions.set(displayTerminal(d,k),[90+i*120,490+(d-1)*40]);
 function state(id){const net=terminal(id);return result?.values[network?.find(net)]??"Z"}
 function stateColor(v){return v===1?"#22954a":v===0?"#334e7d":v==="X"?"#d18a1c":"#a1a8b0"}
 function choose(id){attempt(()=>{if(!first){first=id;draw();note("Origen: "+label(id)+". Selecciona el destino.");return}if(first===id){first=null;draw();note("Conexión cancelada.");return}const origin=first;if($("tool").value==="resistor")change(addResistor(b,origin,id,Number($("ohms").value)),"Resistencia conectada: "+label(origin)+" ↔ "+label(id));else change(addWire(b,origin,id,$("color").value),"Cable conectado: "+label(origin)+" ↔ "+label(id))})}
@@ -80,6 +80,7 @@ function paint(recalc=true){
   const digit=svg("svg",{viewBox:"0 0 90 140",width:90,height:140,role:"img","aria-label":"Display: "+levels.join(",")},panel);
   svg("rect",{x:5,y:5,width:80,height:130,rx:7,fill:"#242b32"},digit);
   strokes.forEach(([x1,y1,x2,y2],i)=>svg("line",{x1,y1,x2,y2,stroke:levels[i]===1?"#ff4141":levels[i]==="X"?"#d6a53c":"#50373b","stroke-width":9,"stroke-linecap":"round"},digit));
+  const dot=displayState(common,[state(displayTerminal(d,"p"))])[0];svg("circle",{cx:82,cy:124,r:3.5,fill:dot===1?"#ff4141":dot==="X"?"#d6a53c":"#50373b"},digit);
   const desc=document.createElement("span");desc.textContent="D"+d+" · "+(common===1?"Ánodo común":common===0?"Cátodo común":"Sin conectar");panel.append(desc);
  }
  const warnings=$("warnings");warnings.replaceChildren();if(result.warnings.length){const ul=document.createElement("ul");for(const w of result.warnings){const li=document.createElement("li");li.textContent=w;ul.append(li)}warnings.append(ul)}else warnings.textContent="Sin avisos de red detectados.";

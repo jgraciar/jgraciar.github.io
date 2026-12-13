@@ -1,23 +1,39 @@
 import {compile,simulate,models,gate,stepSequential} from "./digital-engine.mjs";
-let state=null,power=true,inputs={},previous={},container=null,ttl=false;
+import {displayState,displayTerminal} from "./board-model.mjs";
+let state=null,power=true,inputs={},clocks={},previous={},container=null,ttl=false;
 const div=(tag,text,cls)=>{let e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 function control(text,click){const b=div("button",text);b.type="button";b.onclick=click;return b}
 export function mountSimulation(model){
  if(!container){container=div("section");container.id="physical-sim";container.style.margin="16px 0";container.style.borderColor="#8ca7c4";document.getElementById("model").before(container)}
- state=null;power=true;ttl=false;inputs={};previous={};
+ state=null;power=true;ttl=false;inputs={};clocks={};previous={};
  if(!model){container.replaceChildren(div("h2","Simulación del montaje"));return}
  try{state=compile(model);render()}catch(e){container.replaceChildren(div("h2","Simulación del montaje"),div("p",e.message,"muted"),div("p","El visor y la descarga del montaje siguen disponibles.","muted"))}
 }
 function render(){
- const r=simulate(state,{power,inputs,previous,ttlFloatingHigh:ttl});previous=r.outputs;
+ const r=simulate(state,{power,inputs,clocks,previous,ttlFloatingHigh:ttl});previous=r.outputs;
  const h=div("h2","Simulación lógica del montaje original (experimental)"),note=div("p","Modelo lógico de 5 V, sin cálculo analógico. La correspondencia de terminales 0.9.5 se ha inferido de los ejemplos; no se ha recuperado el motor C++.","muted"),bar=div("div","","tools");
- const p=control(power?"Alimentación: ON":"Alimentación: OFF",()=>{power=!power;previous={};render()});p.setAttribute("aria-pressed",String(power));bar.append(p,control("Reiniciar",()=>{inputs={};previous={};render()}));
+ const p=control(power?"Alimentación: ON":"Alimentación: OFF",()=>{power=!power;previous={};render()});p.setAttribute("aria-pressed",String(power));bar.append(p,control("Reiniciar",()=>{inputs={};clocks={};previous={};render()}));
  const label=div("label"," TTL: entradas flotantes ≈ 1 (opcional)");label.style.margin="0";const chk=document.createElement("input");chk.type="checkbox";chk.checked=ttl;chk.onchange=()=>{ttl=chk.checked;previous={};render()};label.prepend(chk);bar.append(label);
  const switches=div("div","","tools");for(const k of state.inputs){const b=control(k+" = "+(inputs[k]||0),()=>{inputs[k]=1-(inputs[k]||0);render()});b.setAttribute("aria-pressed",String(!!inputs[k]));b.style.background=inputs[k]?"#b9ebc8":"#edf3fa";switches.append(b)}if(!state.inputs.length)switches.append(div("span","Sin interruptores reconocidos."));
+ for(const k of state.clocks??[]){const c=control(k+" = "+(clocks[k]||0),()=>{clocks[k]=1-(clocks[k]||0);render()});c.setAttribute("aria-label",k+" · cambiar nivel de reloj");switches.append(c)}
  const lamps=div("div","","tools");for(const [k,v] of Object.entries(r.leds)){const l=div("span",k+" = "+v);l.style.cssText="padding:8px 10px;border:1px solid #899;border-radius:20px;background:"+(v===1?"#c5edcd":v===0?"#e1e4e6":v==="Z"?"#fafafa":"#ffe1ad");lamps.append(l)}if(!state.leds.length)lamps.append(div("span","Sin LED reconocidos."));
+ const displays=div("div","","tools");
+ const value=k=>r.values[state.find(k)]??"Z";
+ for(const d of state.originalDisplays??[]){
+  const panel=div("div");panel.style.cssText="text-align:center;min-width:100px";
+  const common=value(displayTerminal(d,"COM")),levels=displayState(common,[..."abcdefgp"].map(k=>value(displayTerminal(d,k))));
+  const svg=(tag,attrs,parent)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.append(e);return e};
+  const image=svg("svg",{viewBox:"0 0 90 140",width:90,height:140,role:"img","aria-label":"Display D"+d+": "+levels.join(",")},panel);
+  svg("rect",{x:5,y:5,width:80,height:130,rx:7,fill:"#242b32"},image);
+  const strokes=[[24,19,66,19],[70,23,70,65],[70,75,70,117],[24,121,66,121],[20,75,20,117],[20,23,20,65],[24,70,66,70]];
+  const color=v=>v===1?"#ff4141":v==="X"?"#d6a53c":"#50373b";
+  strokes.forEach(([x1,y1,x2,y2],i)=>svg("line",{x1,y1,x2,y2,stroke:color(levels[i]),"stroke-width":9,"stroke-linecap":"round"},image));
+  svg("circle",{cx:82,cy:124,r:3.5,fill:color(levels[7])},image);panel.append(div("p","D"+d));displays.append(panel);
+ }
+ if(displays.children.length)displays.prepend(div("p","Visualizadores originales · ánodo común inferido del 7447.","muted"));
  const warnings=div("div");if(r.warnings.length){warnings.append(div("h3","Diagnóstico"));const ul=div("ul");for(const w of r.warnings)ul.append(div("li",w));warnings.append(ul)}
  const details=div("details");details.append(div("summary","Estados de los pines DIP"));for(let i=0;i<r.pins.length;i++){const c=r.pins[i],t=div("p","U"+(i+1)+" · "+c.name+" — "+c.values.map((v,j)=>(j+1)+": "+v).join(" | "));t.style.overflowWrap="anywhere";details.append(t)}
- container.replaceChildren(h,note,bar,div("h3","Entradas"),switches,div("h3","Salidas"),lamps,warnings,details);
+ container.replaceChildren(h,note,bar,div("h3","Entradas"),switches,div("h3","Salidas"),lamps,displays,warnings,details);
 }
 export function mountBench(){
  const parent=document.getElementById("model");const box=div("section");box.style.marginTop="14px";parent.append(box);let selected="74LS08",idx=0,bits=Array(13).fill(0),on=true,seqBits={},seqMemory={};
