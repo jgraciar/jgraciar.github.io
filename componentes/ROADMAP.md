@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.10.
+Última actualización: versión 0.11.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -60,6 +60,13 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.11
+- Buscador de semiconductores ampliado de 36 a 68 referencias: 3 MOSFET, 6 SCR y 23 TRIAC adicionales. Marcados y referencias comerciales diferenciados cuando corresponde; fuentes Nexperia, Infineon y STMicroelectronics.
+- Patillajes documentados para los 32 registros nuevos, vistas superiores/frontal, conexión o aislamiento de la aleta y características eléctricas con condiciones de referencia. Los límites no se presentan como simultáneamente admisibles.
+- Biblioteca gráfica ampliada de 16 a 19 encapsulados con TO-220AB, TO-220AB aislado y D²PAK.
+- 201 comprobaciones automatizadas de búsqueda, filtrado, patrones, datos y generación de diagramas, más comprobación de sintaxis JavaScript.
+- Las tareas generales de semiconductores, marcados y encapsulados siguen abiertas: faltan más familias, patillajes de registros anteriores, LED y ampliaciones por fabricante. La validación visual y despliegue no están comprobados.
 
 ### v0.10
 - Exportación local de exámenes y solucionarios a DOCX OOXML, con texto editable, referencias curriculares, opciones de respuesta e imágenes PNG generadas a partir de los SVG del examen.
