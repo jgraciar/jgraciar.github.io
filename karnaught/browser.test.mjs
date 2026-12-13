@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
+import {readFile} from "node:fs/promises";
 const base=process.env.KARNAUGHT_URL??"http://127.0.0.1:8767/karnaught/";
 const browser=await chromium.launch({headless:true});
 const errors=[];
@@ -55,8 +56,80 @@ try{
   for(let i=0;i<10;i++){await page.locator("#source-CLK1").click();await page.locator("#source-CLK1").click();}
   await page.waitForFunction(()=>[1,2,3].map(d=>document.querySelector('#sevenseg [data-digit="'+d+'"] svg').getAttribute("aria-label")).join("|")==="Display: 1,1,1,1,1,1,0|Display: 0,1,1,0,0,0,0|Display: 1,1,1,1,1,1,0");
   assert(await page.locator("#analyzer svg").count(),"Falta cronograma");
+  // Catálogo completo y filtro de limitaciones.
+  await open("trainer/");
+  await waitText(page,"#total","152 montajes");
+  await page.locator("#category").selectOption("");
+  await page.locator("#audit").click();
+  await waitText(page,"#audit-status","152 revisados · 150 editables · 0 simulables · 2 parciales · 0 solo visor");
+  await page.locator("#compatibility-filter").selectOption("partial");
+  assert.equal(await page.locator("#list button").count(),2);
+  await page.locator("#compatibility-filter").selectOption("");
+  // Importación y simulación 0.9.7 en el navegador.
+  await page.locator("#query").fill("mux2a1ConNAND");
+  await page.locator("#list button").first().click();
+  await waitText(page,"#meta","0.9.7");
+  await waitText(page,"#compatibility-detail","Editable");
+  await page.locator("#editboard").click();
+  await page.waitForURL("**/board.html");
+  await page.locator("#switches").getByRole("button",{name:"S1 = 0",exact:true}).click();
+  await waitText(page,"#leds","LED8 1");
+  // Guardar montaje, abrirlo de nuevo y conservar las entradas.
+  const download=page.waitForEvent("download");
+  await page.locator("#save").click();
+  const saved=await download;
+  const json=JSON.parse(await readFile(await saved.path(),"utf8"));
+  assert.equal(json.format,"karnaught-board-1");
+  assert.equal(json.inputs.S1,1);
+  await page.locator("#new").click();
+  await page.locator("#file").setInputFiles({name:"guardado.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(json))});
+  await waitText(page,"#status","Montaje abierto");
+  await waitText(page,"#leds","LED8 1");
+  // Descarga del analizador.
+  const csvDownload=page.waitForEvent("download");
+  await page.locator("#analyzer").getByRole("button",{name:"Exportar CSV"}).click();
+  const csv=await csvDownload;
+  assert.match(await readFile(await csv.path(),"utf8"),/^Paso;/);
+  // Pulsador momentáneo, polarización y retorno al reposo.
+  await page.locator("#demo").selectOption("PULL");
+  await waitText(page,"#leds","LED1 0");
+  const pulse=page.locator("#source-P1");
+  await pulse.focus();await page.keyboard.down("Space");
+  await waitText(page,"#leds","LED1 1");
+  await page.keyboard.up("Space");await waitText(page,"#leds","LED1 0");
+  // Depósito: escenario seleccionado automáticamente desde el original.
+  await open("trainer/");await waitText(page,"#total","152 montajes");
+  await page.locator("#category").selectOption("");
+  await page.locator("#query").fill("TanqueDeAgua_JK");
+  await page.locator("#list button").first().click();
+  await page.waitForFunction(()=>!document.querySelector("#editboard").disabled);
+  await page.locator("#editboard").click();await page.waitForURL("**/board.html");
+  assert.equal(await page.locator("#scene-select").inputValue(),"tank");
+  assert(await page.locator('#external select[aria-label="Entrada externa EXP11"]').isDisabled());
+  await page.locator("#scene").getByRole("button",{name:"Avanzar un ciclo"}).click();
+  await waitText(page,"#scene","Ciclos del escenario: 1");
+  await page.locator("#scene").getByRole("button",{name:"Cerrar válvula"}).click();
+  await page.locator("#scene").getByRole("button",{name:"Reiniciar escenario"}).click();
+  await waitText(page,"#scene","Ciclos del escenario: 0");
+  // Escenario de tráfico y advertencia de modelo provisional.
+  await open("trainer/");await waitText(page,"#total","152 montajes");
+  await page.locator("#category").selectOption("");
+  await page.locator("#query").fill("74804conEscenario");
+  await page.locator("#list button").first().click();
+  await waitText(page,"#compatibility-detail","provisional");
+  await page.locator("#editboard").click();await page.waitForURL("**/board.html");
+  assert.equal(await page.locator("#scene-select").inputValue(),"traffic");
+  await page.locator("#scene").getByRole("button",{name:"Añadir vehículo"}).click();
+  await waitText(page,"#scene","Vehículos en espera: 1");
+  await page.locator("#scene").getByRole("button",{name:"Avanzar un ciclo"}).click();
+  await waitText(page,"#scene","Ciclos del escenario: 1");
+  // Bancos de prueba combinacional, ALU y memoria.
+  await open("trainer/");await waitText(page,"#total","152 montajes");
+  const chip=page.locator("#chip-bench select").first();
+  await chip.selectOption("74LS181");await waitText(page,"#chip-bench","DIP-24");
+  await chip.selectOption("74LS170");assert.equal(await page.locator("#chip-bench table tr").count(),5);
   await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log("Karnaught: navegación, editor IEC/ANSI, importación, protoboard, contador/display y analizador verificados en escritorio y móvil.");
+ console.log("Karnaught: navegación, IEC/ANSI, catálogo, importación 0.9.7, JSON, CSV, pulsadores, escenarios, bancos de prueba y contador/display verificados en escritorio y móvil.");
 }finally{await browser.close()}

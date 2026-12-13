@@ -8,8 +8,8 @@ let b=empty(),history=[],selected=null,first=null,previous={},result=null,networ
 let scene=createScene(),sceneTimer=null;
 function stopScene(){if(sceneTimer!==null){clearInterval(sceneTimer);sceneTimer=null}}
 function resetScene(){stopScene();scene=createScene(b.scenario??"none")}
-function advanceScene(){if(scene.kind==="none")return;const clock=sceneClock(scene);if(timers[clock]){clearInterval(timers[clock]);delete timers[clock]};clocks[clock]=0;paint();clocks[clock]=1;paint();clocks[clock]=0;paint();scene=sceneTick(scene,state,b.power);paint()}
-function toggleScene(){if(sceneTimer!==null){stopScene();paint(false);return}stopClocks();sceneTimer=setInterval(advanceScene,scene.kind==="tank"?500:1000);paint(false)}
+function advanceScene(){if(scene.kind==="none"||!b.power)return;const clock=sceneClock(scene);if(timers[clock]){clearInterval(timers[clock]);delete timers[clock]};clocks[clock]=0;paint();clocks[clock]=1;paint();clocks[clock]=0;paint();scene=sceneTick(scene,state,b.power);paint()}
+function toggleScene(){if(!b.power){note("Activa la alimentación antes de ejecutar el escenario.",true);return}if(sceneTimer!==null){stopScene();paint(false);return}stopClocks();sceneTimer=setInterval(advanceScene,scene.kind==="tank"?500:1000);paint(false)}
 const analyzer=mountAnalyzer(document.getElementById("analyzer"));
 const pressed={},clocks={CLK1:0,CLK2:0},timers={},rates={CLK1:1,CLK2:1};
 function stopClocks(){for(const k of Object.keys(timers)){clearInterval(timers[k]);delete timers[k]}clocks.CLK1=clocks.CLK2=0;updateSourceControls()}
@@ -110,13 +110,13 @@ $("move").onclick=()=>attempt(()=>{if(selected===null)return;const next={...b,ch
 $("remove").onclick=()=>attempt(()=>{if(selected===null)return;const next={...b,chips:b.chips.filter((_,i)=>i!==selected)};selected=null;change(next,"Integrado retirado.")});
 $("tool").onchange=()=>{first=null;draw();note("Herramienta: "+($("tool").value==="resistor"?"resistencia":"cable"))};
 $("cancel").onclick=()=>{first=null;draw();note("Conexión cancelada.")};$("labels").onchange=draw;
-$("power").onclick=()=>attempt(()=>{b={...b,power:!b.power};if(!b.power){stopScene();stopClocks()}previous={};paint()});$("reset").onclick=()=>{stopScene();resetScene();stopClocks();for(const k of Object.keys(pressed))delete pressed[k];b={...b,inputs:{}};previous={};paint();note("Entradas a 0 y estados internos reiniciados.")};
+$("power").onclick=()=>attempt(()=>{b={...b,power:!b.power};if(!b.power){stopScene();stopClocks()}previous={};paint()});$("reset").onclick=()=>{stopScene();resetScene();stopClocks();for(const k of Object.keys(pressed))delete pressed[k];b={...b,inputs:{},external:{}};previous={};paint();note("Entradas a 0, expansor liberado y estados internos reiniciados.")};
 $("save").onclick=()=>attempt(()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=(b.title.replace(/[^a-z0-9áéíóúñ_-]+/gi,"_")||"montaje")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("open").onclick=()=>$("file").click();$("file").onchange=async()=>{try{const f=$("file").files[0];if(!f)return;if(f.size>1000000)throw Error("Archivo demasiado grande");const next=validate(JSON.parse(await f.text()));selected=null;change(next,"Montaje abierto.")}catch(e){note(e.message,true)}finally{$("file").value=""}};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){first=null;draw();note("Conexión cancelada.")}});
 function updateSourceControls(){
  for(let i=1;i<=4;i++){const k="P"+i,x=$("source-"+k);if(x){x.setAttribute("aria-pressed",String(!!pressed[k]));x.textContent=k+(pressed[k]?" cerrado":" abierto")}}
- for(const k of ["CLK1","CLK2"]){const x=$("source-"+k),y=$("run-"+k);if(x){x.textContent=k+" = "+clocks[k];x.disabled=!!timers[k];y.textContent=timers[k]?"Detener":"Arrancar";y.setAttribute("aria-pressed",String(!!timers[k]))}}
+ for(const k of ["CLK1","CLK2"]){const x=$("source-"+k),y=$("run-"+k);if(x){x.textContent=k+" = "+clocks[k];x.disabled=!!timers[k]||sceneTimer!==null||!b.power;y.disabled=!b.power;y.textContent=timers[k]?"Detener":"Arrancar";y.setAttribute("aria-pressed",String(!!timers[k]))}}
 }
 function release(k){if(pressed[k]){delete pressed[k];paint()}}
 function press(k){if(!pressed[k]){pressed[k]=true;paint()}}
@@ -124,7 +124,7 @@ for(let i=1;i<=4;i++){const k="P"+i,bt=button(k+" abierto",()=>{});bt.id="source
  bt.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();bt.setPointerCapture(e.pointerId);press(k)};bt.onpointerup=()=>release(k);bt.onpointercancel=()=>release(k);bt.onlostpointercapture=()=>release(k);
  bt.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();press(k)}};bt.onkeyup=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();release(k)}};bt.onblur=()=>release(k);$("buttons").append(bt)
 }
-function startClock(k){stopScene();timers[k]=setInterval(()=>{clocks[k]^=1;paint()},500/rates[k]);updateSourceControls()}
+function startClock(k){if(!b.power){note("Activa la alimentación para usar el reloj.",true);return}stopScene();timers[k]=setInterval(()=>{clocks[k]^=1;paint()},500/rates[k]);updateSourceControls()}
 for(const k of ["CLK1","CLK2"]){const group=document.createElement("div");group.className="tools";const step=button(k+" = 0",()=>{clocks[k]^=1;paint()});step.id="source-"+k;const run=button("Arrancar",()=>{if(timers[k]){clearInterval(timers[k]);delete timers[k];updateSourceControls()}else startClock(k)});run.id="run-"+k;
  const hz=document.createElement("select");hz.setAttribute("aria-label","Frecuencia "+k);for(const v of [.25,.5,1,2,5,10])hz.add(new Option(v+" Hz",v));hz.value="1";hz.onchange=()=>{rates[k]=Number(hz.value);if(timers[k]){clearInterval(timers[k]);startClock(k)}};group.append(step,hz,run);$("clocks").append(group)}
 window.addEventListener("blur",()=>{for(const k of Object.keys(pressed))release(k)});

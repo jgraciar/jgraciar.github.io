@@ -1,1 +1,21 @@
-Biblioteca preliminar de 152 montajes Tourdigital (149 de GRISEL 0.9.5, 2 de Oscar Botero 0.9.7, 1 multiplexor aportado). Visor geométrico experimental. La prueba lógica IEC es independiente del montaje. No se incluye el ejecutable ni se ha recuperado el motor C++. Los encapsulados y las referencias 74xx son aproximaciones basadas en los identificadores originales. Ejecutar node test.mjs para validar todos los datos.
+# Entrenador digital Karnaught
+
+Biblioteca de 152 montajes Tourdigital (149 de GRISEL 0.9.5, 2 de Oscar Botero 0.9.7 y 1 multiplexor aportado). Los archivos originales se conservan; el motor JavaScript es una reimplementación, no el código fuente C++ del simulador.
+
+## Funciones
+
+- Visor geométrico, búsqueda por tipología, importación y descarga del archivo original.
+- Conversión a protoboard de los montajes compatibles, edición, guardado JSON y simulación lógica.
+- Modelos TTL, HC, CMOS 4000 y ASIC de Tourdigital; pulsadores, relojes, resistencias de polarización, tres visualizadores, expansor de 18 terminales y analizador lógico con CSV.
+- Escenarios de depósito y cruce controlados por las señales del circuito.
+- Editor de esquemas IEC/ANSI y traducción verificada a integrados 74HC.
+
+## Alcance de las pruebas
+
+La clasificación «Editable» comprueba disponibilidad del modelo y conversión, no certifica el funcionamiento eléctrico ni la identidad temporal con Tourdigital. En el catálogo actual hay 150 editables y 2 parciales (74804 y 74804conEscenario). Se conserva la advertencia del comportamiento provisional del 74804; el 74803 se ha reconstruido a partir del montaje original. Los escenarios usan tiempos y caudales didácticos. El formato 0.9.7 admite los patrones de módulo y terminal observados en los tres archivos disponibles, no cualquier variante futura.
+
+Modelo digital ideal 0, 1, X, Z. No calcula voltaje, corriente, propagación, fan-out ni umbrales; las resistencias solo propagan niveles débiles. La salida BI/RBO de los 7447/74247 no implementa todavía la supresión de ceros en cascada. El 7455 no incluye sus terminales de expansión. Las pruebas de equivalencia de archivos no sustituyen una comparación con el ejecutable original.
+
+## Validación
+
+Desde la carpeta karnaught, ejecutar node test.js, node trainer/test.mjs y todos los trainer/*.test.mjs. El flujo independiente de GitHub ejecuta esas pruebas y browser.test.mjs en Chromium (escritorio y móvil) y publica únicamente la carpeta karnaught.
