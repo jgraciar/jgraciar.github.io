@@ -11,7 +11,7 @@ export function terminal(id){
  if(m&&+m[2]<COLS)return m[1]+Number(m[2]);
  m=/^R([0-3])\.(0|[1-9]\d?)$/.exec(id);
  if(m&&+m[2]<60)return "R"+m[1];
- if(/^(VCC|GND|S(?:[1-9]|1[0-6])|LED(?:[1-9]|1[0-8])|P[1-4][AB]|CLK[12]|DISP(?:[a-g]|COM))$/.test(id))return id;
+ if(/^(VCC|GND|S(?:[1-9]|1[0-6])|LED(?:[1-9]|1[0-8])|P[1-4][AB]|CLK[12]|DISP(?:[23])?(?:[a-g]|COM))$/.test(id))return id;
  throw Error("Terminal no reconocido: "+id);
 }
 export function pinHole(c,p){
@@ -52,8 +52,34 @@ export function fromOriginal(m,title="Montaje Tourdigital"){
 }
 // Display virtual: común y siete segmentos accesibles como terminales independientes.
 // Sin carga analógica; Z en una salida de colector abierto se interpreta como apagado.
+// Se mantiene DISP sin número para abrir todos los montajes anteriores.
+export function displayTerminal(digit,segment){
+ if(![1,2,3].includes(digit)||!["a","b","c","d","e","f","g","COM"].includes(segment))throw Error("Terminal de visualizador no válido");
+ return "DISP"+(digit===1?"":digit)+segment;
+}
 export function displayState(common,segments){return segments.map(v=>common==="X"||v==="X"?"X":common==="Z"||v==="Z"?0:+(v!==common))}
 export function demo(kind="AND"){
+ if(kind==="COUNTDISPLAY2"||kind==="COUNTDISPLAY3"){
+  const digits=kind==="COUNTDISPLAY2"?2:3;
+  let b=empty();b.title="Contador decimal de "+digits+" cifras con 74LS160 y 74LS47";
+  for(let i=0;i<digits;i++){b=addChip(b,"74LS160",i*10);b=addChip(b,"74LS47",30+i*10)}
+  const pin=(i,p)=>pinHole(b.chips[i],p);const wire=(a,z,c=palette[0])=>{b=addWire(b,a,z,c)};
+  b.chips.forEach((c,i)=>{wire("VCC",pin(i,16),palette[1]);wire("GND",pin(i,8),palette[5])});
+  const dec=models["74LS47"];
+  for(let i=0;i<digits;i++){
+   const counter=2*i,decoder=counter+1;
+   wire("S1",pin(counter,1));wire("CLK1",pin(counter,2));
+   for(const p of [3,4,5,6])wire("GND",pin(counter,p));
+   for(const p of [7,9])wire("VCC",pin(counter,p));
+   wire(i===0?"VCC":pin(counter-2,15),pin(counter,10),palette[3]);
+   dec.inputs.slice(0,4).forEach((p,j)=>wire(pin(counter,14-j),pin(decoder,p)));
+   for(const p of [3,4,5])wire("VCC",pin(decoder,p),palette[1]);
+   wire("VCC",displayTerminal(i+1,"COM"),palette[1]);
+   dec.outputs.forEach((p,j)=>wire(pin(decoder,p),displayTerminal(i+1,"abcdefg"[j]),palette[2]));
+  }
+  return b;
+ }
+
  if(kind==="DISPLAY47"||kind==="COUNTDISPLAY"){
   let b=addChip(empty(),"74LS47",26);b.title="74LS47 · visualizador de ánodo común";
   if(kind==="COUNTDISPLAY"){b=addChip(b,"74LS160",10);b.title="Contador decimal y visualizador";}

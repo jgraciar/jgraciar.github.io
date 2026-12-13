@@ -40,7 +40,12 @@ try{
   await page.locator("#demo").selectOption("COUNTDISPLAY");
   await page.locator("#switches").getByRole("button",{name:"S1 = 0",exact:true}).click();
   await page.locator("#source-CLK1").click();
-  await page.waitForFunction(()=>document.querySelector("#sevenseg svg")?.getAttribute("aria-label")==="Display: 0,1,1,0,0,0,0");
+  await page.waitForFunction(()=>document.querySelector("#sevenseg [data-digit='1'] svg")?.getAttribute("aria-label")==="Display: 0,1,1,0,0,0,0");
+  await page.locator("#demo").selectOption("COUNTDISPLAY3");
+  assert.equal(await page.locator("#sevenseg svg").count(),3);
+  await page.locator("#switches").getByRole("button",{name:"S1 = 0",exact:true}).click();
+  for(let i=0;i<10;i++){await page.locator("#source-CLK1").click();await page.locator("#source-CLK1").click();}
+  await page.waitForFunction(()=>[1,2,3].map(d=>document.querySelector('#sevenseg [data-digit="'+d+'"] svg').getAttribute("aria-label")).join("|")==="Display: 1,1,1,1,1,1,0|Display: 0,1,1,0,0,0,0|Display: 1,1,1,1,1,1,0");
   assert(await page.locator("#analyzer svg").count(),"Falta cronograma");
   await page.close();
  }
