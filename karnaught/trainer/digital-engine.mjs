@@ -66,11 +66,11 @@ models["74LS47"].outputs.forEach((p,i)=>models["74LS47"].labels[p]="/"+ "abcdefg
 // Biestables ideales. Pinout y función: TI SDLS119, SDLS011, SDLS093.
 // El reloj se evalúa tras estabilizar la lógica combinacional de cada ciclo delta.
 export const seqNames=[];
-function sequential(name,size,family,description,units){
- const labels={[size]:"VCC",[size/2]:"GND"},inputs=[],outputs=[];
+function sequential(name,size,family,description,units,powerPins=[size,size/2]){
+ const [vcc,gnd]=powerPins,labels={[vcc]:"VCC",[gnd]:"GND"},inputs=[],outputs=[];
  for(let i=0;i<units.length;i++){const u=units[i];for(const [k,p] of Object.entries(u.in)){labels[p]=(i+1)+k;inputs.push(p)}for(const [k,p] of Object.entries(u.out)){labels[p]=(i+1)+k;outputs.push(p)}}
- if(new Set([...inputs,...outputs,size,size/2]).size!==inputs.length+outputs.length+2)throw Error("Pinout secuencial inválido");
- models[name]={family,op:"SEQ",pins:[],units,inputs,outputs,labels,vcc:size,gnd:size/2,category:"Biestables",description};seqNames.push(name);
+ if(new Set([...inputs,...outputs,vcc,gnd]).size!==inputs.length+outputs.length+2)throw Error("Pinout secuencial inválido");
+ models[name]={family,op:"SEQ",pins:[],units,inputs,outputs,labels,size,vcc,gnd,category:"Biestables",description};seqNames.push(name);
 }
 const dUnits=[{kind:"D",edge:1,in:{"/CLR":1,D:2,CLK:3,"/PRE":4},out:{Q:5,"/Q":6}},{kind:"D",edge:1,in:{"/CLR":13,D:12,CLK:11,"/PRE":10},out:{Q:9,"/Q":8}}];
 sequential("74LS74",14,"LS","Doble D, flanco ascendente",dUnits);
@@ -109,6 +109,17 @@ for(const [name,size,clock,dp,qp] of [
  sequential(name,size,"LS","Registro PIPO de "+dp.length+" bits, borrado asíncrono",[{kind:"PIPO",edge:1,async:true,in:{"/CLR":1,CLK:clock,...Object.fromEntries(dp.map((p,i)=>["D"+(i+1),p]))},out:Object.fromEntries(qp.map((p,i)=>["Q"+(i+1),p]))}]);
 }
 for(const name of ["74LS165","74LS174","74LS273"])models[name].category="Registros";
+// TI SDLS940A y SDLS107: contadores ripple con alimentación no convencional.
+for(const suffix of [90,92,93]){
+ const name="74LS"+suffix;
+ sequential(name,14,"LS","Contador asíncrono módulo "+({90:10,92:12,93:16})[suffix]+"; dos secciones independientes",[
+ {kind:"RIPPLE",suffix,in:{CKA:14,CKB:1,R01:suffix===92?6:2,R02:suffix===92?7:3,...(suffix===90?{R91:6,R92:7}:{})},out:{QA:12,QB:suffix===92?11:9,QC:suffix===92?9:8,QD:suffix===92?8:11}}
+ ],[5,10]);models[name].category="Contadores";
+}
+sequential("74LS393",14,"LS","Doble contador asíncrono binario de 4 bits",[
+ {kind:"RIPPLE4",in:{CLK:1,CLR:2},out:{QA:3,QB:4,QC:5,QD:6}},
+ {kind:"RIPPLE4",in:{CLK:13,CLR:12},out:{QA:11,QB:10,QC:9,QD:8}}
+]);models["74LS393"].category="Contadores";
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
 const inverse=v=>known(v)?1-v:"X";
@@ -181,7 +192,35 @@ function stepPiso(u,a,old,powered){
  }
  return {word,clk:powered?clk:"X",powered,invalid:false,QH:powered?word[7]:"Z","/QH":powered?inverse(word[7]):"Z"};
 }
+function stepRipple(u,a,old,powered){
+ const keys=Object.keys(u.out),unknown=()=>keys.map(()=>"X");
+ let word=old.powered&&Array.isArray(old.word)?old.word.slice():unknown();
+ const ca=logicValue(u.kind==="RIPPLE4"?a.CLK:a.CKA),cb=logicValue(a.CKB);
+ const fell=(before,now)=>before===1&&now===0;
+ const uncertain=(before,now)=>before!==now&&(!known(before)||!known(now))&&(before===1||now===0);
+ const reset=u.kind==="RIPPLE4"?logicValue(a.CLR):gate("AND",[a.R01,a.R02]);
+ const nine=u.suffix===90?gate("AND",[a.R91,a.R92]):0;
+ if(!powered)word=unknown();
+ else if(nine===1)word=[1,0,0,1]; // preset 9 prevalece sobre reset 0
+ else if(nine!==0)word=unknown();
+ else if(reset===1)word=[0,0,0,0];
+ else if(reset!==0)word=unknown();
+ else if(old.powered){
+  if(u.kind==="RIPPLE4"){
+   if(fell(old.ca,ca))word=word.every(known)?bitList((bits(word)+1)%16,4):unknown();
+   else if(uncertain(old.ca,ca))word=unknown();
+  }else{
+   if(fell(old.ca,ca))word[0]=inverse(word[0]);
+   else if(uncertain(old.ca,ca))word[0]="X";
+   const seq=u.suffix===90?[0,1,2,3,4]:u.suffix===92?[0,1,2,4,5,6]:[0,1,2,3,4,5,6,7];
+   if(fell(old.cb,cb)){const w=word.slice(1),i=w.every(known)?seq.indexOf(bits(w)):-1;word.splice(1,3,...(i<0?["X","X","X"]:bitList(seq[(i+1)%seq.length],3)))}
+   else if(uncertain(old.cb,cb))word.splice(1,3,"X","X","X");
+  }
+ }
+ return {word,ca:powered?ca:"X",cb:powered?cb:"X",powered,invalid:false,...Object.fromEntries(keys.map((k,i)=>[k,powered?word[i]:"Z"]))};
+}
 export function stepSequential(u,a,old={},powered=true){
+ if(u.kind==="RIPPLE"||u.kind==="RIPPLE4")return stepRipple(u,a,old,powered);
  if(u.kind==="PISO")return stepPiso(u,a,old,powered);
  if(u.kind==="UPDOWN")return stepUpDown(u,a,old,powered);
  if(u.kind==="COUNT"||u.kind==="SHIFT"||u.kind==="UNIVERSAL"||u.kind==="PIPO")return stepWord(u,a,old,powered);
@@ -202,7 +241,7 @@ export function stepSequential(u,a,old={},powered=true){
  return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
 }
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273"};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393"};
 export function gate(op,inputs,groups){
  if(op==="MSI"){if(groups.pullHigh)inputs=inputs.map((v,i)=>v==="Z"&&groups.pullHigh.includes(i)?1:v);let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return groups.openCollector&&first===1?"Z":first;}
 
@@ -239,7 +278,7 @@ export function compile(m){
  if(custom)for(const [a,b] of m.closedContacts??[]){used.add(a);used.add(b);join(a,b)}
  const resistors=custom?(m.resistors??[]).map(r=>{used.add(r.a);used.add(r.b);return {a:find(r.a),b:find(r.b),ohms:r.ohms}}):[];
  const clocks=[...used].filter(k=>/^CLK[12]$/.test(k));
- const chips=m.chips.map((c,i)=>{const name=custom?c.name:originalModels[c.id];if(!name||!models[name])throw Error("Modelo aún no disponible: integrado "+(c.name??c.id));const spec=models[name];const pins=Array.from({length:spec.vcc+1},(_,p)=>p?pinSocket(custom?{x:43+13*c.col,y:306}:c,p,spec.vcc):null);pins.slice(1).forEach(find);return{name,index:i,pins,spec}});
+ const chips=m.chips.map((c,i)=>{const name=custom?c.name:originalModels[c.id];if(!name||!models[name])throw Error("Modelo aún no disponible: integrado "+(c.name??c.id));const spec=models[name];const pins=Array.from({length:(spec.size??spec.vcc)+1},(_,p)=>p?pinSocket(custom?{x:43+13*c.col,y:306}:c,p,spec.size??spec.vcc):null);pins.slice(1).forEach(find);return{name,index:i,pins,spec}});
  for(const k of ["VCC","GND"])find(k);
  const inputs=[...used].filter(k=>/^S\d+$/.test(k)).sort((a,b)=>+a.slice(1)-+b.slice(1));
  const leds=[...used].filter(k=>/^LED\d+$/.test(k)).sort((a,b)=>+a.slice(3)-+b.slice(3));

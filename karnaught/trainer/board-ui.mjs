@@ -45,14 +45,14 @@ function draw(){
  for(let i=1;i<=4;i++){const a=positions.get("P"+i+"A"),z=positions.get("P"+i+"B");svg("line",{x1:a[0],y1:a[1],x2:z[0],y2:z[1]-(pressed["P"+i]?0:12),stroke:"#576675","stroke-width":2.5},s);text(s,(a[0]+z[0])/2,447,"P"+i+" A/B",{"text-anchor":"middle","font-size":10})}
  for(const k of ["CLK1","CLK2"]){const [x,y]=positions.get(k);text(s,x,y+22,k,{"text-anchor":"middle","font-size":10});svg("path",{d:"M"+(x-22)+" 408 h8 v-8 h8 v8 h8",fill:"none",stroke:"#576675","stroke-width":1.5},s)}
  b.chips.forEach((c,i)=>{
-  const spec=models[c.name],left=X+c.col*DX-8,width=(spec.vcc/2-1)*DX+16;
+  const spec=models[c.name],left=X+c.col*DX-8,width=((spec.size??spec.vcc)/2-1)*DX+16;
   const g=svg("g",{},s);
-  for(let p=1;p<=spec.vcc;p++){const id=pinHole(c,p),[x,y]=positions.get(id);const upper=id.startsWith("U");svg("line",{x1:x,y1:y,x2:x,y2:upper?191:215,stroke:"#737c83","stroke-width":5},g)}
+  for(let p=1;p<=(spec.size??spec.vcc);p++){const id=pinHole(c,p),[x,y]=positions.get(id);const upper=id.startsWith("U");svg("line",{x1:x,y1:y,x2:x,y2:upper?191:215,stroke:"#737c83","stroke-width":5},g)}
   const body=svg("rect",{x:left,y:187,width,height:33,rx:3,fill:"#26323d",stroke:i===selected?"#f3a629":"#101b25","stroke-width":i===selected?3:1,class:"part"},g);
   access(body,()=>{selected=i;$("column").value=c.col+1;$("chip").value=c.name;paint(false);note("Seleccionado U"+(i+1)+" · "+c.name)},"Seleccionar U"+(i+1)+" "+c.name);
   svg("path",{d:"M"+left+" 198 q 10 5 0 11",fill:"none",stroke:"#ced6df","stroke-width":1.5,"pointer-events":"none"},g);
   text(g,left+width/2,207,c.name,{"text-anchor":"middle",fill:"#fff","font-weight":"bold","pointer-events":"none","font-size":12});
-  if($("labels").checked)for(let p=1;p<=spec.vcc;p++){const id=pinHole(c,p),[x,y]=positions.get(id);text(g,x,id.startsWith("U")?183:232,p,{"text-anchor":"middle","font-size":8,fill:stateColor(state(id)),"pointer-events":"none"})}
+  if($("labels").checked)for(let p=1;p<=(spec.size??spec.vcc);p++){const id=pinHole(c,p),[x,y]=positions.get(id);text(g,x,id.startsWith("U")?183:232,p,{"text-anchor":"middle","font-size":8,fill:stateColor(state(id)),"pointer-events":"none"})}
  });
  for(const [id,[x,y]] of positions){
   const peripheral=/^(S|LED|VCC|GND|P|CLK|DISP)/.test(id),v=state(id);

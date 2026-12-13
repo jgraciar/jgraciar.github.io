@@ -15,16 +15,16 @@ export function terminal(id){
  throw Error("Terminal no reconocido: "+id);
 }
 export function pinHole(c,p){
- const s=models[c.name];if(!s||!Number.isInteger(p)||p<1||p>s.vcc)throw Error("Pin no válido");
- const half=s.vcc/2;return p<=half?"L"+(c.col+p-1)+".0":"U"+(c.col+s.vcc-p)+".4";
+ const s=models[c.name];if(!s||!Number.isInteger(p)||p<1||p>(s.size??s.vcc))throw Error("Pin no válido");
+ const size=s.size??s.vcc,half=size/2;return p<=half?"L"+(c.col+p-1)+".0":"U"+(c.col+size-p)+".4";
 }
 export function validate(b){
  if(!b||b.format!==FORMAT||typeof b.title!=="string"||b.title.length>200||!Array.isArray(b.chips)||!Array.isArray(b.wires)||!b.inputs||Array.isArray(b.inputs)||typeof b.inputs!=="object"||typeof b.power!=="boolean")throw Error("Formato de montaje no válido");
  if(b.chips.length>9||b.wires.length>300)throw Error("Límite de integrados o cables superado");
  const occupied=new Set();
  for(const c of b.chips){
-  if(!c||!Object.hasOwn(models,c.name)||!Number.isInteger(c.col)||c.col<0||c.col+models[c.name].vcc/2>COLS)throw Error("Integrado o posición no válida");
-  for(let k=c.col;k<c.col+models[c.name].vcc/2;k++){if(occupied.has(k))throw Error("Dos integrados ocupan las mismas columnas");occupied.add(k)}
+  if(!c||!Object.hasOwn(models,c.name)||!Number.isInteger(c.col)||c.col<0||c.col+(models[c.name].size??models[c.name].vcc)/2>COLS)throw Error("Integrado o posición no válida");
+  for(let k=c.col;k<c.col+(models[c.name].size??models[c.name].vcc)/2;k++){if(occupied.has(k))throw Error("Dos integrados ocupan las mismas columnas");occupied.add(k)}
  }
  for(const w of b.wires){if(!w||!/^#[0-9a-f]{6}$/i.test(w.color))throw Error("Color de cable no válido");terminal(w.a);terminal(w.b);if(w.a===w.b)throw Error("Cable con extremos idénticos")}
  if(b.resistors!==undefined&&(!Array.isArray(b.resistors)||b.resistors.length>100))throw Error("Lista de resistencias no válida");
@@ -71,7 +71,7 @@ export function demo(kind="AND"){
   const s=models[name];let b=addChip(empty(),name,10);b.title=({T:"Biestable T con JK",DIV2:"Divisor por dos con D",SHIFT2:"Registro de desplazamiento de 2 bits",COUNT2:"Contador asíncrono de 2 bits"})[kind]??name+" · "+s.description;
   const p=n=>pinHole(b.chips[0],n);const wire=(a,z,c=palette[0])=>{b=addWire(b,a,z,c)};
   wire("VCC",p(s.vcc),palette[1]);wire("GND",p(s.gnd),palette[5]);
-  if(kind.startsWith("SEQ:")){let i=0,j=0;for(const u of s.units){for(const [k,n] of Object.entries(u.in)){if(k==="CLK"){wire("CLK"+(s.units.indexOf(u)+1),p(n));continue}const sw="S"+(++i);wire(sw,p(n));if(k.startsWith("/")||k==="ENP"||k==="ENT"||k==="UP"||k==="DOWN")b.inputs[sw]=1}for(const n of Object.values(u.out))wire(p(n),"LED"+(++j),palette[2])}}
+  if(kind.startsWith("SEQ:")){let i=0,j=0;for(const u of s.units){for(const [k,n] of Object.entries(u.in)){if(k==="CLK"||k==="CKA"){wire("CLK"+(s.units.indexOf(u)+1),p(n));continue}if(k==="CKB"&&u.kind==="RIPPLE"){wire(p(u.out.QA),p(n));continue}const sw="S"+(++i);wire(sw,p(n));if(k.startsWith("/")||k==="ENP"||k==="ENT"||k==="UP"||k==="DOWN"||k==="R01"||k==="R02"||k==="CLR")b.inputs[sw]=1}for(const n of Object.values(u.out))wire(p(n),"LED"+(++j),palette[2])}}
   else {const u=s.units[0],v=s.units[1];wire("S1",p(u.in["/CLR"]));wire("VCC",p(u.in["/PRE"]),palette[1]);wire("CLK1",p(u.in.CLK));wire(p(u.out.Q),"LED1",palette[2]);wire(p(u.out["/Q"]),"LED2",palette[2]);
    if(kind==="T"){wire("VCC",p(u.in.J));wire("VCC",p(u.in.K))}
    else if(kind==="SHIFT2"){wire("S2",p(u.in.D));wire(p(u.out.Q),p(v.in.D));wire("CLK1",p(v.in.CLK))}

@@ -8,7 +8,7 @@ let checks=0;
 function eq(a,b){assert.equal(a,b);checks++}
 for(const [name,truth] of Object.entries({AND:[0,0,0,1],NAND:[1,1,1,0],NOR:[1,0,0,0],OR:[0,1,1,1],NOT:[1,1,0,0],XOR:[0,1,1,0],CMOS:[0,1,1,1]}))for(let i=0;i<4;i++){const b=demo(name);b.inputs={S1:i>>1,S2:i&1};eq(boardRun(b).leds.LED1,truth[i])}
 for(let i=0;i<8;i++){const b=demo("MAJ");b.inputs={S1:i>>2,S2:(i>>1)&1,S3:i&1};eq(boardRun(b).leds.LED1,+([b.inputs.S1,b.inputs.S2,b.inputs.S3].filter(Boolean).length>=2))}
-for(const name of Object.keys(models)){const b=addChip(empty(),name,0);const s=models[name];eq(pinHole(b.chips[0],s.vcc),"U0.4");eq(pinHole(b.chips[0],s.gnd),"L"+(s.gnd-1)+".0");eq(boardCompile(b).chips[0].pins.length,s.vcc+1)}
+for(const name of Object.keys(models)){const b=addChip(empty(),name,0);const s=models[name];const size=s.size??s.vcc;for(const p of [s.vcc,s.gnd])eq(pinHole(b.chips[0],p),p<=size/2?"L"+(p-1)+".0":"U"+(size-p)+".4");eq(boardCompile(b).chips[0].pins.length,size+1)}
 let b=demo();b.power=false;eq(boardRun(b).leds.LED1,"Z");b.power=true;b.wires=b.wires.filter(w=>w.a!=="VCC");eq(boardRun(b).leds.LED1,"Z");
 eq(terminal("U12.0"),terminal("U12.4"));eq(terminal("R2.0"),terminal("R2.59"));assert.notEqual(terminal("U12.0"),terminal("L12.0"));
 assert.throws(()=>addChip(demo(),"74LS00",11));assert.throws(()=>addChip(empty(),"74LS133",60));assert.throws(()=>addWire(empty(),"U64.0","GND","#000000"));assert.throws(()=>validate({...empty(),format:"other"}));assert.throws(()=>addWire(empty(),"GND","GND","#000000"));checks+=5;

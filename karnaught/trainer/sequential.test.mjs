@@ -10,6 +10,6 @@ for(const kind of ["T","DIV2","COUNT2","SHIFT2"]){let b=demo(kind),prev={},r;con
  if(kind==="SHIFT2"){for(const v of [1,0,1,1,0]){const before=r.leds.LED1;b.inputs.S2=v;tick(0);tick(1);eq(r.leds.LED1,v);eq(r.leds.LED3,before);tick(0)}}else for(let i=1;i<=8;i++){tick(1);tick(0);eq(r.leds.LED1,i%2);if(kind==="COUNT2")eq(r.leds.LED3,(i>>1)&1)}
  b.power=false;tick(0);eq(r.leds.LED1,"Z");b.power=true;tick(0);eq(r.leds.LED1,"X");
 }
-for(const name of seqNames){const b=demo("SEQ:"+name);eq(boardRun(b).pins[0].values.length,models[name].vcc)}
+for(const name of seqNames){const b=demo("SEQ:"+name);eq(boardRun(b).pins[0].values.length,models[name].size??models[name].vcc)}
 for(const [j,k,expected] of [[0,0,"X"],[0,1,0],[1,0,1],[1,1,"X"]]){const r=stepSequential(jk,{"/PRE":1,"/CLR":1,J:j,K:k,CLK:0},{powered:true,q:"X",clk:1});eq(r.Q,expected)}
 console.log("Secuencial: "+checks+" comprobaciones de flancos, memoria, reset, cascada y registro.");
