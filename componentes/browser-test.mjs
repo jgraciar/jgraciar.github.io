@@ -192,6 +192,32 @@ async function check(url, viewport) {
       await page.locator('[data-kind="r"]').click();
       await page.locator('[data-mode="bands"]').click();
     });
+    await record('MELF: bandas completas, banda térmica y codificación inversa',async()=>{
+      await page.locator('[data-kind="r"]').click();
+      await page.locator('[data-mode="bands"]').click();
+      await page.locator('#profile').selectOption('melf4');
+      assert.match(await page.locator('#result').innerText(),/75 Ω/);
+      assert.equal(await page.locator('#art [data-melf-band]').count(),4);
+      await page.locator('#profile').selectOption('melf5');
+      assert.equal(await page.locator('#art [data-melf-band]').count(),5);
+      assert.equal(await page.locator('#art [data-thermal-mark]').count(),0);
+      await page.locator('#profile').selectOption('melf6');
+      assert.equal(await page.locator('#art [data-melf-band]').count(),5);
+      assert.equal(await page.locator('#art [data-thermal-mark]').count(),3);
+      assert.match(await page.locator('#result').innerText(),/475 kΩ/);
+      assert.match(await page.locator('#result').innerText(),/±25 ppm\/K/);
+      await page.locator('#selectors select').nth(4).selectOption('3');
+      assert.match(await page.locator('#result').innerText(),/±15 ppm\/K/);
+      await page.locator('#bandval').fill('22 kΩ');
+      await page.locator('#encodeband').click();
+      assert.match(await page.locator('#result').innerText(),/22 kΩ/);
+      assert.match(await page.locator('#result').innerText(),/±15 ppm\/K/);
+      await page.locator('#bandView').selectOption('flat');
+      assert.equal(await page.locator('#art [data-thermal-mark]').count(),3);
+      await page.locator('#bandView').selectOption('real');
+      assert.equal(await page.locator('#melfSource').isVisible(),true);
+      await page.locator('#profile').selectOption('r4');
+    });
     await record('LED: resultado cambia con la tensión', async () => {
       const before = await page.locator('#ledresult').innerText();
       await page.locator('#ledvs').fill('24');

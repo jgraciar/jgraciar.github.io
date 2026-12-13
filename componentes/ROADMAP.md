@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.45.
+Última actualización: versión 0.46.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -74,6 +74,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.46 — MELF con marca térmica discontinua
+- Tres perfiles de colores MELF para lectura de cuatro y cinco bandas completas y cinco bandas con marca térmica intercalada. Orden específico del documento Vishay 28963, revisión 02/06/2026, p. 13: tres cifras, multiplicador, marca interrumpida (naranja ±15 ppm/K, amarilla ±25 ppm/K), tolerancia final más ancha. Ilustración interactiva sin patillas, marca discontinua y enlace al plano; conservación de tolerancia/TCR en generación inversa. No se certifica disponibilidad de toda combinación de valores/auxiliares ni se deduce TCR de ausencia de banda. Fuente contrastada: https://www.vishay.com/docs/28963/mmu0102_mma0204_mmb0207.pdf#page=13. Corregido también el trazo de terminales de la vista de colores para evitar degradados relativos al objeto sobre caminos sin área.
+- v0.45 publicada y validada (49167704165). v0.46: 13929 comprobaciones de regresión superadas, pruebas Chromium pendientes. No se cambian fotos, exámenes ni otros proyectos.
+
 
 ### v0.45 — cerámicos monocapa y RF
 - Nuevo perfil térmico Vishay Draloric: 13 materiales de clase 1 y 6 de clase 2, por designación, letra y uno o dos puntos de color. Conserva el signo del coeficiente; no atribuye capacidad ni tensión. Ambigüedades explícitas (L, rojo, amarillo, azul). Tabla cotejada con imagen de página 70, documento 22019, rev. 09/11/2000: https://www.vishay.com/docs/22019/cergenin.pdf#page=15.
