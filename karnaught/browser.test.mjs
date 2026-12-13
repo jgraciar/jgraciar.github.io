@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import {chromium} from "playwright";
+import {chromium,firefox} from "playwright";
 import {readFile} from "node:fs/promises";
 const base=process.env.KARNAUGHT_URL??"http://127.0.0.1:8767/karnaught/";
-const browser=await chromium.launch({headless:true});
+const engine=process.env.KARNAUGHT_BROWSER??"chromium";
+assert(["chromium","firefox"].includes(engine));
+const browser=await ({chromium,firefox})[engine].launch({headless:true});
 const errors=[];
 async function waitText(page,selector,pattern){await page.waitForFunction(({selector,pattern})=>new RegExp(pattern).test(document.querySelector(selector)?.textContent??""),{selector,pattern},{timeout:15000});}
 try{
@@ -128,8 +130,21 @@ try{
   const chip=page.locator("#chip-bench select").first();
   await chip.selectOption("74LS181");await waitText(page,"#chip-bench","DIP-24");
   await chip.selectOption("74LS170");assert.equal(await page.locator("#chip-bench table tr").count(),5);
+  if(viewport.width===1280){
+   const names=await chip.locator("option").evaluateAll(opts=>opts.map(o=>o.value));
+   assert.equal(names.length,109);
+   for(const name of names){
+    await chip.selectOption(name);
+    assert.equal(await chip.inputValue(),name);
+    assert(await page.locator("#chip-bench button").count(),name+" sin controles");
+   }
+   await open("trainer/board.html");
+   const values=await page.locator("#demo option").evaluateAll(opts=>opts.map(o=>o.value).filter(Boolean));
+   for(const kind of values){await page.locator("#demo").selectOption(kind);await waitText(page,"#status","Ejemplo cargado");assert.equal(await page.locator("#demo").inputValue(),"",kind+" no cargado");}
+   console.log(engine+": "+names.length+" modelos de banco y "+values.length+" montajes de protoboard comprobados.");
+  }
   await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log("Karnaught: navegación, IEC/ANSI, catálogo, importación 0.9.7, JSON, CSV, pulsadores, escenarios, bancos de prueba y contador/display verificados en escritorio y móvil.");
+ console.log(engine+" · Karnaught: navegación, IEC/ANSI, catálogo, importación 0.9.7, JSON, CSV, pulsadores, escenarios, bancos de prueba y contador/display verificados en escritorio y móvil.");
 }finally{await browser.close()}

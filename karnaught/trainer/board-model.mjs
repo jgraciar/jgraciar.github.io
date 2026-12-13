@@ -139,6 +139,12 @@ export function displayTerminal(digit,segment){
 }
 export function displayState(common,segments){return segments.map(v=>common==="X"||v==="X"?"X":common==="Z"||v==="Z"?0:+(v!==common))}
 export function demo(kind="AND"){
+ if(kind.startsWith("GATE:")){
+  const name=kind.slice(5),s=models[name];if(!s||s.op==="MSI"||s.op==="SEQ")throw Error("Puerta no reconocida");
+  let b=addChip(empty(),name,10);b.title=name+" · "+s.op+" · todas las puertas";
+  const p=n=>pinHole(b.chips[0],n),wire=(a,z,c=palette[0])=>{b=addWire(b,a,z,c)};wire("VCC",p(s.vcc),palette[1]);wire("GND",p(s.gnd),palette[5]);
+  let j=0;for(const [i,g] of s.pins.entries()){for(const n of g.slice(0,-1))wire("S"+(++j),p(n));wire(p(g.at(-1)),"LED"+(i+1),palette[2])}return b;
+ }
  if(kind.startsWith("CMOS:")){
   const name=kind.slice(5);if(!cmosNames.includes(name))throw Error("Ejemplo CMOS desconocido");
   const s=models[name];let b=addChip(empty(),name,10);b.title=name+" · "+s.op;
