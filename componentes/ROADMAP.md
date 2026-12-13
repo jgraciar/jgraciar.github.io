@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.32.
+Última actualización: versión 0.33.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -62,6 +62,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.33
+- Auditoría de 24 referencias existentes y dos nuevas, contrastadas con fichas oficiales Nexperia. BAV99 y BAV99W: fichas de 01-07-2022, tablas 1–5, patillajes, marcados y límites diferenciados de corriente según número de diodos cargados. BAS16: documento BAS16_SER rev. 6 de 24-09-2014, tablas 1–5, ocho referencias revisadas y BAS16VV/BAS16VY añadidas, con seis terminales y tres diodos aislados. Diagramas internos de dos diodos en serie y tres independientes.
+- Revisadas las doce referencias BC847, BC856/857/858: documentos BC847X_SER rev. 13 y BC856_BC857_BC858 rev. 9 de 01-07-2022, tablas 2–6. Marcado, patillaje, hFE bajo las condiciones de ensayo indicadas, VCEO, IC y disipación. MOSFET 2N7002BK (17-10-2024) y BSS84AK (23-05-2011): tablas 1–4, patillaje, marcado y condiciones de RDS(on), sin confundir tensión de umbral con tensión de excitación.
+- Filtro acumulativo de auditoría v0.32–0.33, con 133 registros revisados desde v0.32, 38 con revisión anterior anotada y 49 pendientes. Base de 220 registros. Atlas de 62 ilustraciones, añadidos SOT-363 y SOT-666. 276 comprobaciones automatizadas y sintaxis válida; no se ha probado la interfaz en navegador real. Motores de examen, Word y entrenamiento fotográfico intactos. Se mantienen las 17 tareas anteriores; fotos y exámenes aplazados. Siguiente prioridad: tiristores, TRIAC, MOSFET de potencia y demás registros pendientes.
 
 ### v0.32
 - Revisión de las 40 entradas BZX84-Q existentes y ampliación a las 107 referencias A/B/C de la tabla de marcado de Nexperia BZX84-Q_SER, rev. 1, 29-09-2021 (33 A, 37 B, 37 C). Contrastados patillaje, códigos con posición del carácter variable, intervalos garantizados de VZ a 5 mA hasta 24 V y a 2 mA desde 27 V, a 25 °C, y límites comunes Ptot y Tj. Se sustituyen los antiguos datos de esta familia por los campos comprobados; la revisión de otros parámetros específicos sigue pendiente. Fuente oficial: tablas 2, 4, 5, 8 y 9.
