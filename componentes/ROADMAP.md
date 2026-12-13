@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.49.
+Última actualización: versión 0.50.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -74,6 +74,10 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.50 — inductancias de potencia Coilcraft XAL40xx
+- 13 referencias XAL4020/4030/4040, 0,22–15 µH, alturas máximas 2,1/3,1/4,1 mm, identificación por inscripción y referencia comercial, codificación inversa y ambigüedad. Tabla completa de DCR típica/máxima, frecuencia de autorresonancia, corriente de saturación e Irms para incrementos de temperatura de 20/40 °C. Datos y condiciones contrastados con documento 806 de 25/02/2026, pp. 1 y 4: https://www.coilcraft.com/getmedia/6adcb47d-8b55-416c-976e-1e22e0d2848c/xal4000.pdf. Los parámetros eléctricos solo son datos de catálogo, no límites simultáneos ni propiedades identificables de un marcado aislado.
+- Regresión: 14762 comprobaciones superadas. Añadida prueba Chromium local y pública; pendiente de CI. v0.49 y v0.48 verificadas mediante ejecuciones 49172851735 y 49172446432 respectivamente. Fase 3 sigue abierta; no se modifican fotografías, evaluación ni otros proyectos.
 
 ### v0.49 — inductancias de potencia Coilcraft XAL60xx
 - 16 referencias XAL6030 y XAL6060 (0,18–33 µH), tabla cotejada visualmente con el documento 887 de 25/02/2026, páginas 1 y 4: https://www.coilcraft.com/getmedia/ea51f14b-7f32-4dc6-8dfe-d4b70549040f/xal60xx.pdf. Diferencia entre inscripción física y referencia comercial, alturas máximas con terminación estándar (3,1/6,1 mm), tolerancia ±20 % con condiciones de ensayo, terminación/embalaje y variantes bajo pedido. Rechazo de combinaciones de modelo y valor ausentes de la ficha. Generación inversa y comparación de interpretaciones; no identifica inequívocamente una serie por sus tres cifras.

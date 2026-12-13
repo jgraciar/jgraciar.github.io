@@ -160,6 +160,25 @@ async function check(url, viewport) {
       assert.match(await page.locator('#lr').innerText(),/Coilcraft XAL50xx: 222/);
       await page.locator('#lm').selectOption('b');
     });
+    await record('Inductancias XAL40xx: catálogo eléctrico y marcados',async()=>{
+      await page.locator('#indSection').evaluate(el=>el.open=true);
+      await page.locator('#lm').selectOption('xal40');
+      assert.match(await page.locator('#lr').innerText(),/220 nH/);
+      assert.match(await page.locator('#lr').innerText(),/2,1 mm/);
+      assert.match(await page.locator('#lr').innerText(),/5,81 \/ 6,4 mΩ/);
+      await page.locator('#lmark').fill('472');
+      assert.match(await page.locator('#lr').innerText(),/4,7 µH/);
+      assert.match(await page.locator('#lconflict').innerText(),/Marcado ambiguo/);
+      await page.locator('#lmark').fill('XAL4040-153MEC');
+      assert.match(await page.locator('#lr').innerText(),/4,1 mm/);
+      assert.match(await page.locator('#lr').innerText(),/109 \/ 120 mΩ/);
+      await page.locator('#lmark').fill('XAL4020-153MEC');
+      assert.match(await page.locator('#lr').innerText(),/no incluida/);
+      await page.locator('#lm').selectOption('v');
+      await page.locator('#lvalue').fill('15 µH');
+      assert.match(await page.locator('#lr').innerText(),/Coilcraft XAL40xx: 153/);
+      await page.locator('#lm').selectOption('b');
+    });
     await record('Inductancias XAL60xx: catálogo, referencia, ambigüedad e inversión',async()=>{
       await page.locator('#indSection').evaluate(el=>el.open=true);
       await page.locator('#lm').selectOption('xal60');
