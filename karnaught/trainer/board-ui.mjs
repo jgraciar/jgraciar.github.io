@@ -15,7 +15,7 @@ for(let r=0;r<4;r++)for(let c=0;c<60;c++)positions.set("R"+r+"."+c,[X+38+DX*c,[7
 positions.set("VCC",[26,76]);positions.set("GND",[26,92]);
 for(let i=1;i<=16;i++)positions.set("S"+i,[X+(i-1)*76,365]);
 for(let i=1;i<=18;i++)positions.set("LED"+i,[X+(i-1)*69,36]);
-function state(id){const net=terminal(id);if(net==="VCC")return b.power?1:"Z";if(net==="GND")return b.power?0:"Z";return result?.values[network?.find(net)]??"Z"}
+function state(id){const net=terminal(id);return result?.values[network?.find(net)]??"Z"}
 function stateColor(v){return v===1?"#22954a":v===0?"#334e7d":v==="X"?"#d18a1c":"#a1a8b0"}
 function choose(id){attempt(()=>{if(!first){first=id;draw();note("Origen: "+label(id)+". Selecciona el destino.");return}if(first===id){first=null;draw();note("Conexión cancelada.");return}const origin=first;change(addWire(b,origin,id,$("color").value),"Cable conectado: "+label(origin)+" ↔ "+label(id))})}
 function label(id){const m=/^([UL])(\d+)\.(\d)$/.exec(id);if(m)return (m[1]==="U"?"ABCDE":"FGHIJ")[+m[3]]+(+m[2]+1);const r=/^R(\d)\.(\d+)$/.exec(id);return r?"Raíl "+(+r[1]+1)+" · "+(+r[2]+1):id}

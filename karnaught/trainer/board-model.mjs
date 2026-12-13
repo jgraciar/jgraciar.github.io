@@ -7,9 +7,9 @@ export const palette=["#1671b9","#d23a3a","#158348","#7843a3","#c27616","#293540
 export const empty=()=>({format:FORMAT,title:"Montaje nuevo",chips:[],wires:[],inputs:{},power:true});
 export function terminal(id){
  if(typeof id!=="string")throw Error("Terminal no válido");
- let m=/^([UL])(\d{1,2})\.([0-4])$/.exec(id);
+ let m=/^([UL])(0|[1-9]\d?)\.([0-4])$/.exec(id);
  if(m&&+m[2]<COLS)return m[1]+Number(m[2]);
- m=/^R([0-3])\.(\d{1,2})$/.exec(id);
+ m=/^R([0-3])\.(0|[1-9]\d?)$/.exec(id);
  if(m&&+m[2]<60)return "R"+m[1];
  if(/^(VCC|GND|S(?:[1-9]|1[0-6])|LED(?:[1-9]|1[0-8]))$/.test(id))return id;
  throw Error("Terminal no reconocido: "+id);
