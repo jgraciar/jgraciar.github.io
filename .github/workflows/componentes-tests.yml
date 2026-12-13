@@ -1,19 +1,17 @@
 name: Pruebas de Componentes
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ['Publicar Circuit JGR 1.0']
-    types: [completed]
-    branches: [main]
   push:
     paths:
-      - 'componentes/**'
+      - 'componentes/index.html'
+      - 'componentes/regression.cjs'
+      - 'componentes/browser-test.mjs'
+      - 'scripts/publish-componentes.mjs'
       - '.github/workflows/componentes-tests.yml'
 permissions:
   contents: read
 jobs:
   browser:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -25,18 +23,119 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - name: Instalar LibreOffice y utilidades PDF
-        if: github.event_name != 'workflow_run'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer poppler-utils
       - name: Validar aplicación local
         if: github.event_name != 'workflow_run'
         run: node componentes/browser-test.mjs --office
-      - name: Validar aplicación publicada
-        if: github.event_name == 'workflow_run'
-        run: node componentes/browser-test.mjs --deployed
       - name: Conservar documentos y capturas de prueba
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: componentes-validacion
+          path: componentes-test-output
+          if-no-files-found: ignore
+
+  publish:
+    name: Publicar exclusivamente Componentes
+    needs: browser
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}componentes/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Encontrar el último sitio efectivamente desplegado
+        id: base
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            const workflows=['pages.yml','pages-calculadora-hotfix.yml','componentes-tests.yml'];
+            const deployNames=new Set(['Publicar en GitHub Pages','Publicar portal','Publicar Componentes']);
+            const candidates=[];
+            for(const workflow_id of workflows){
+              const {data}=await github.rest.actions.listWorkflowRuns({owner,repo,workflow_id,branch:'main',status:'completed',per_page:30});
+              for(const run of data.workflow_runs){
+                const jobs=await github.paginate(github.rest.actions.listJobsForWorkflowRun,{owner,repo,run_id:run.id,filter:'latest',per_page:100});
+                const published=jobs.flatMap(j=>j.steps||[]).filter(s=>deployNames.has(s.name)&&s.conclusion==='success');
+                for(const step of published)candidates.push({id:run.id,time:step.completed_at,url:run.html_url});
+                if(published.length)break;
+              }
+            }
+            candidates.sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+            if(!candidates.length)throw Error('No hay un despliegue anterior confirmado. No se publicará un sitio parcial.');
+            const newest=candidates[0];
+            const {data}=await github.rest.actions.listWorkflowRunArtifacts({owner,repo,run_id:newest.id,name:'github-pages'});
+            if(!data.artifacts.some(a=>a.name==='github-pages'&&!a.expired))throw Error('El artefacto del último despliegue ya no está disponible. Se evita restaurar una versión antigua del portal.');
+            core.setOutput('run_id',String(newest.id));
+            core.info('Base publicada: '+newest.url);
+      - name: Descargar sitio existente sin recompilar
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: ${{ steps.base.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: verified-site
+      - name: Sustituir solo Componentes y añadir su enlace al portal
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s verified-site/artifact.tar
+          mkdir site-root
+          tar -xf verified-site/artifact.tar -C site-root
+          test -s site-root/index.html
+          # Conservar exactamente todos los archivos ajenos a la modificación.
+          snapshot() {
+            (cd site-root && find . -type f ! -path './index.html' ! -path './componentes/index.html' -print0 | sort -z | xargs -0 -r sha256sum)
+          }
+          snapshot > /tmp/portal-before.sha256
+          node scripts/publish-componentes.mjs site-root .
+          snapshot > /tmp/portal-after.sha256
+          diff -u /tmp/portal-before.sha256 /tmp/portal-after.sha256
+          cmp componentes/index.html site-root/componentes/index.html
+          grep -Fq 'href="./componentes/"' site-root/index.html
+          echo 'Todos los archivos de los demás proyectos conservados byte a byte.'
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-root
+      - name: Publicar Componentes
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Confirmar que el HTML público es exactamente el validado
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 12); do
+            if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "https://jgraciar.github.io/componentes/?v=${GITHUB_SHA}" -o /tmp/componentes-publicado.html && cmp -s componentes/index.html /tmp/componentes-publicado.html; then
+              echo 'HTML público idéntico al original.'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'La versión pública no coincide con la validada.' >&2
+          exit 1
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Validar exclusivamente Componentes publicado
+        run: node componentes/browser-test.mjs --deployed
+      - name: Conservar evidencias de la versión publicada
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: componentes-publicado-validacion
           path: componentes-test-output
           if-no-files-found: ignore
