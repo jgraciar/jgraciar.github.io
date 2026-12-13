@@ -10,6 +10,10 @@ on:
       - 'componentes/**'
       - 'scripts/publish-componentes.mjs'
       - '.github/workflows/componentes-tests.yml'
+      - 'karnaught/**'
+      - '.github/workflows/karnaught-pages.yml'
+      # Las modificaciones aisladas de este flujo se aplican mediante workflow_dispatch.
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -197,6 +201,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./site-root
+          retention-days: 30
 
   deploy:
     name: Desplegar Circuit JGR en la raíz
