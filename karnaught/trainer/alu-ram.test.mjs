@@ -15,6 +15,18 @@ for(let A=0;A<16;A++)for(let B=0;B<16;B++)for(let S=0;S<16;S++)for(const M of [0
  for(let j=0;j<4;j++)eq(gate("MSI",a,s.groups[j]),(f>>j)&1);
  eq(gate("MSI",a,s.groups[4]),f===15?"Z":0);
  eq(gate("MSI",a,s.groups[7]),+(arithmetic<16));
+ // Reconstrucción independiente del árbol de puertas SDLS136, p. 5.
+ // Cada etapa produce dos términos NOR internos (datos activos a nivel bajo).
+ const g=[],p=[];
+ for(let j=0;j<4;j++){
+  const a=(A>>j)&1,b=(B>>j)&1;
+  g.push(+( !(a||((S&1)&&b)||((S&2)&&!b)) ));
+  p.push(+( !((a&&!b&&(S&4))||(a&&b&&(S&8))) ));
+ }
+ const X=+( !p.every(Boolean) );
+ const Y=+( !(g[3]||(p[3]&&g[2])||(p[3]&&p[2]&&g[1])||(p[3]&&p[2]&&p[1]&&g[0])) );
+ const carry=+(!Y||(p.every(Boolean)&&cin));
+ eq(gate("MSI",a,s.groups[5]),X);eq(gate("MSI",a,s.groups[6]),Y);eq(gate("MSI",a,s.groups[7]),carry);
 }
 for(const name of ["74LS170","74LS670"]){
  const spec=models[name],u=spec.units[0],oc=name.endsWith("170");

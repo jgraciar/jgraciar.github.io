@@ -45,6 +45,6 @@ export function mountBench(){
  const controls=div("div","","tools");controls.append(control(on?"VCC = 5 V":"VCC desconectada",()=>{on=!on;paint()}));
  for(let j=0;j<p.length-1;j++)controls.append(control("Pin "+p[j]+" = "+bits[j],()=>{bits[j]^=1;paint()}));
  const q=on?gate(spec.op,bits.slice(0,p.length-1),spec.groups?.[idx]):"Z";
- box.replaceChildren(div("h2","Banco de prueba de integrados DIP"),div("p","TTL LS, CMOS HC y CD4071B: prueba funcional de cada puerta y su asignación real de pines. GND común; sin modelo de tensiones umbral ni corriente.","muted"),sel,which,controls,div("p","Pin "+p.at(-1)+" (salida) = "+q),div("p","VCC: pin "+spec.vcc+" · GND: pin "+spec.gnd,"muted"));
+ box.replaceChildren(div("h2","Banco de prueba de integrados DIP"),div("p",(spec.description?spec.description+" · ":"")+"Prueba funcional de puertas y pines. GND común; sin modelo de tensiones umbral ni corriente.","muted"),sel,which,controls,div("p","Pin "+p.at(-1)+" (salida) = "+q),div("p","VCC: pin "+spec.vcc+" · GND: pin "+spec.gnd,"muted"));
  }paint();
 }

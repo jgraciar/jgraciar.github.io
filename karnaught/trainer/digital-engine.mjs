@@ -15,8 +15,9 @@ for(const [suffix,op,pins] of [["10","NAND",triple],["11","AND",triple],["20","N
 models["74LS133"]={family:"LS",op:"NAND",pins:[[1,2,3,4,5,6,7,10,11,12,13,14,15,9]],vcc:16,gnd:8};
 models["74LS51"]={family:"LS",op:"AOI",pins:[[1,13,12,11,10,9,8],[2,3,4,5,6]],groups:[[3,3],[2,2]],vcc:14,gnd:7};
 models["74LS54"]={family:"LS",op:"AOI",pins:[[1,2,3,4,5,9,10,11,12,13,6]],groups:[[2,3,3,2]],vcc:14,gnd:7};
-// 7455: función lógica del dispositivo original, sin modelar terminales de expansión.
-models["7455"]={family:"TTL",op:"AOI",pins:[[1,2,3,4,10,11,12,13,8]],groups:[[4,4]],vcc:14,gnd:7};
+// TI, The TTL Data Book (1976), p. 5-19: 74LS55 no ampliable, a diferencia del 74H55.
+// Se conserva la clave 7455 para abrir los archivos anteriores de Tourdigital.
+models["7455"]={family:"LS",op:"AOI",pins:[[1,2,3,4,10,11,12,13,8]],groups:[[4,4]],vcc:14,gnd:7,description:"74LS55: dos AND de cuatro entradas seguidas de NOR; pines 5, 6 y 9 NC.",labels:{1:"A",2:"B",3:"C",4:"D",5:"NC",6:"NC",7:"GND",8:"Y",9:"NC",10:"E",11:"F",12:"G",13:"H",14:"VCC"}};
 // Modelos combinacionales MSI. Orden de bits: primero el menos significativo.
 // Referencias: TI SDLS054, SDLS055A, SDLS058, SDLS014, SDLS013, SDLS109,
 // SDLS053B, SDLS095A, SDLS123. Tablas propias, derivadas de la función lógica.
