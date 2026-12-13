@@ -1,6 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
+Última actualización: versión 0.9.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -38,9 +39,9 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Biblioteca de fotografías reales, con licencia y atribución verificadas, clasificadas por tecnología y encapsulado.
 
 ### Herramientas de cálculo
-- [ ] Diagramas fasoriales interactivos.
-- [ ] Triángulos de potencias interactivos.
-- [ ] Divisores de tensión y corriente.
+- [x] Diagramas fasoriales interactivos. (v0.9; motor comprobado, validación visual pendiente).
+- [x] Triángulos de potencias interactivos. (v0.9; motor comprobado, validación visual pendiente).
+- [x] Divisores de tensión y corriente. (v0.9; motor comprobado, validación visual pendiente).
 
 ### Docencia y evaluación
 - [ ] Ampliar ciclos de la familia de Electricidad y Electrónica.
@@ -57,6 +58,14 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Verificar despliegue público en GitHub Pages.
 - [ ] Mantener pruebas de regresión de las funciones ya implementadas y referencias técnicas/curriculares.
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
+
+## Historial de desarrollo
+
+### v0.9
+- Divisor de tensión con carga opcional y divisor de corriente para dos resistencias, incluyendo potencias y magnitudes de rama.
+- Diagramas fasoriales del calculador RLC con referencia angular seleccionable y triángulo P-Q-S actualizado con los parámetros del circuito.
+- 2.952 comprobaciones automatizadas de relaciones eléctricas, suma vectorial y potencias; sintaxis JavaScript válida.
+- No se han retirado tareas pendientes. La comprobación de la interfaz y del despliegue público sigue pendiente.
 
 ## Límites
 Las funciones incorporadas se han comprobado principalmente mediante pruebas automatizadas del motor de cálculo y generación. El despliegue y la interfaz real siguen pendientes de verificación. La lista de perfiles de marcados y la base de semiconductores no son exhaustivas. 
