@@ -254,6 +254,18 @@ sequential("74LS114",14,"LS","Doble JK, flanco descendente, PRE independiente y 
  {kind:"JK",edge:0,in:{CLK:13,"/CLR":1,K:2,J:3,"/PRE":4},out:{Q:5,"/Q":6}},
  {kind:"JK",edge:0,in:{CLK:13,"/CLR":1,K:12,J:11,"/PRE":10},out:{Q:9,"/Q":8}}
 ]);
+// TI SDLS097, pp. 1, 3: equivalentes funcionales de 90/93, patillaje normalizado.
+for(const suffix of [290,293]){
+ const name="74LS"+suffix;
+ sequential(name,14,"LS","Contador asíncrono "+(suffix===290?"decimal":"binario")+" con secciones independientes",[
+ {kind:"RIPPLE",suffix:suffix-200,in:{CKA:10,CKB:11,R01:12,R02:13,...(suffix===290?{R91:1,R92:3}:{})},out:{QA:9,QB:5,QC:4,QD:8}}
+ ]);models[name].category="Contadores";
+}
+// TI SDLS125A, pp. 1–2: dos décadas completas; CLR y SET9 simultáneos no especificados.
+sequential("74LS490",16,"LS","Doble contador decimal completo con borrado y puesta a nueve",[
+ {kind:"DECADE490",in:{CLK:1,CLR:2,SET9:4},out:{QA:3,QB:5,QC:6,QD:7}},
+ {kind:"DECADE490",in:{CLK:15,CLR:14,SET9:12},out:{QA:13,QB:11,QC:10,QD:9}}
+]);models["74LS490"].category="Contadores";
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
 const inverse=v=>known(v)?1-v:"X";
@@ -491,7 +503,22 @@ function stepSyncDirection(u,a,old,powered){
  const terminal=a.UP===1?terminalUp:a.UP===0?terminalDown:terminalUp===terminalDown?terminalUp:"X";
  return {word,clk:powered?clk:"X",powered,invalid:false,...Object.fromEntries(["QA","QB","QC","QD"].map((k,i)=>[k,powered?word[i]:"Z"])),"/TC":powered?gate("NAND",[inverse(a["/CET"]),terminal]):"Z"};
 }
+function stepDecade490(u,a,old,powered){
+ const unknown=()=>Array(4).fill("X"),clk=logicValue(a.CLK);
+ let word=powered&&old.powered&&Array.isArray(old.word)?old.word.slice():unknown();
+ if(powered){
+  if(a.CLR===1&&a.SET9===0)word=bitList(0,4);
+  else if(a.CLR===0&&a.SET9===1)word=bitList(9,4);
+  else if(a.CLR!==0||a.SET9!==0)word=unknown();
+  else if(old.powered){
+   if(old.clk===1&&clk===0)word=word.every(known)&&bits(word)<10?bitList((bits(word)+1)%10,4):unknown();
+   else if(old.clk!==clk&&(!known(old.clk)||!known(clk))&&(old.clk===1||clk===0))word=unknown();
+  }
+ }
+ return {word,clk:powered?clk:"X",powered,invalid:false,...Object.fromEntries(Object.keys(u.out).map((k,i)=>[k,powered?word[i]:"Z"]))};
+}
 export function stepSequential(u,a,old={},powered=true){
+ if(u.kind==="DECADE490")return stepDecade490(u,a,old,powered);
  if(u.kind==="DECODERLATCH")return stepDecoderLatch(u,a,old,powered);
  if(u.kind==="DUALADDRESS")return stepDualAddress(u,a,old,powered);
  if(u.kind==="SYNCDIRECTION")return stepSyncDirection(u,a,old,powered);
@@ -522,7 +549,7 @@ export function stepSequential(u,a,old={},powered=true){
  return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
 }
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670",7377:"74LS377",7378:"74LS378",7379:"74LS379",7075:"74LS75",7077:"7477",7298:"74LS298",7259:"74LS259",7352:"74LS352",7247:"74LS247",7137:"74LS137",7256:"74LS256",7168:"74LS168",7169:"74LS169",7109:"74LS109",7113:"74LS113",7114:"74LS114"};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670",7377:"74LS377",7378:"74LS378",7379:"74LS379",7075:"74LS75",7077:"7477",7298:"74LS298",7259:"74LS259",7352:"74LS352",7247:"74LS247",7137:"74LS137",7256:"74LS256",7168:"74LS168",7169:"74LS169",7109:"74LS109",7113:"74LS113",7114:"74LS114",7290:"74LS290",7293:"74LS293",7490:"74LS490"};
 export function gate(op,inputs,groups){
  if(op==="MSI"){if(groups.pullHigh)inputs=inputs.map((v,i)=>v==="Z"&&groups.pullHigh.includes(i)?1:v);let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return groups.openCollector&&first===1?"Z":first;}
 
