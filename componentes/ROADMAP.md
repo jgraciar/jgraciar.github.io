@@ -28,6 +28,8 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 
 ## Pendientes acumulativos
 
+**Prioridad acordada (13/12/2026):** aplazar las ampliaciones de exámenes, bancos de preguntas, adaptación curricular y exportación de fotografías en exámenes hasta la fase final. Mantener intactas las funciones de evaluación existentes. Priorizar: 1) biblioteca fotográfica y disponibilidad de archivos locales; 2) ilustraciones realistas y encapsulados; 3) cobertura y revisión de marcados de resistencias, condensadores e inductancias, fichas técnicas y buscador SMD; 4) fiabilidad de calculadores, navegación y validación visual y funcional en escritorio y móvil; 5) evaluación y exámenes. Las pruebas de regresión de lo existente se mantienen.
+
 ### Marcados y componentes
 - [ ] Ampliar y verificar todas las variantes de resistencias, incluidas las especiales, históricas y militares.
 - [ ] Ampliar y verificar todas las variantes de condensadores (colores, puntos, códigos numéricos y alfanuméricos, tecnologías y fabricantes).
@@ -43,7 +45,7 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [x] Triángulos de potencias interactivos. (v0.9; motor comprobado, validación visual pendiente).
 - [x] Divisores de tensión y corriente. (v0.9; motor comprobado, validación visual pendiente).
 
-### Docencia y evaluación
+### Docencia y evaluación (fase final)
 - [ ] Ampliar ciclos de la familia de Electricidad y Electrónica.
 - [ ] Completar y contrastar la adaptación curricular valenciana; verificar individualmente RA y CE con normativa vigente y distinguir evidencias parciales de contenidos complementarios.
 - [ ] Ampliar banco de preguntas GB/GM/GS, especialmente los filtros de CE con insuficiente variedad.
