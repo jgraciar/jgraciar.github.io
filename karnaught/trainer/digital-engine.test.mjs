@@ -13,7 +13,7 @@ for(const [name,op] of Object.entries(direct)){const c=compile(get(entries.find(
 const majority=compile(get(entries.find(e=>e.name==="Test7408_7432_Mayoria3bits.txt")));for(let i=0;i<8;i++){const inputs=Object.fromEntries(majority.inputs.map((k,j)=>[k,(i>>j)&1]));assert.equal(simulate(majority,{inputs}).leds.LED18,i.toString(2).replace(/0/g,"").length>=2?1:0);checks++}
 const noPower=compile(get(entries.find(e=>e.name==="Test7408_And_de4entradas.txt")));assert(simulate(noPower).warnings.some(x=>x.includes("alimentación")));
 assert.equal(resolve([0,1]),"X");assert.equal(resolve(["Z"]),"Z");assert.equal(gate("AND",[0,"X"]),0);assert.equal(gate("OR",[1,"Z"]),1);
-assert.equal(Object.keys(models).length,87);
+assert.equal(Object.keys(models).length,91);
 console.log("Motor digital: "+count+" montajes interpretados; "+checks+" comprobaciones sobre LED de circuitos originales.");
 
 const newDirect={

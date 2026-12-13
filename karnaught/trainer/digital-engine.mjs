@@ -226,6 +226,21 @@ sequential("74LS298",16,"LS","Multiplexor de dos palabras de 4 bits con registro
 sequential("74LS259",16,"LS","Ocho latches direccionables y demultiplexor 1:8",[
  {kind:"ADDRESSLATCH",in:{S0:1,S1:2,S2:3,D:13,"/G":14,"/CLR":15},out:{Q0:4,Q1:5,Q2:6,Q3:7,Q4:9,Q5:10,Q6:11,Q7:12}}
 ]);models["74LS259"].category="Registros";
+// TI SDLS132, pág. 1: latch de dirección transparente a nivel bajo; habilitación independiente.
+sequential("74LS137",16,"LS","Decodificador 3:8 con memoria de dirección",[
+ {kind:"DECODERLATCH",in:{A:1,B:2,C:3,"/GL":4,"/G2":5,G1:6},out:{"/Y0":15,"/Y1":14,"/Y2":13,"/Y3":12,"/Y4":11,"/Y5":10,"/Y6":9,"/Y7":7}}
+]);models["74LS137"].category="Registros";
+// 74256: doble latch direccionable, controles comunes, dos entradas de datos independientes.
+sequential("74LS256",16,"LS","Doble latch direccionable de cuatro bits",[
+ {kind:"DUALADDRESS",in:{S0:1,S1:2,D1:3,D2:13,"/G":14,"/CLR":15},out:{"1Q0":4,"1Q1":5,"1Q2":6,"1Q3":7,"2Q0":9,"2Q1":10,"2Q2":11,"2Q3":12}}
+]);models["74LS256"].category="Registros";
+// Motorola FAST AND LS TTL DATA, LS168/169, págs. 5-1 y 5-4.
+for(const suffix of [168,169]){
+ const name="74LS"+suffix;
+ sequential(name,16,"LS","Contador reversible síncrono "+(suffix===168?"BCD":"binario")+", carga síncrona y acarreo activo bajo",[
+ {kind:"SYNCDIRECTION",mod:suffix===168?10:16,in:{UP:1,CLK:2,A:3,B:4,C:5,D:6,"/CEP":7,"/LOAD":9,"/CET":10},out:{QA:14,QB:13,QC:12,QD:11,"/TC":15}}
+ ]);models[name].category="Contadores";
+}
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
 const inverse=v=>known(v)?1-v:"X";
@@ -419,7 +434,54 @@ function stepAddressLatch(u,a,old,powered){
  }
  return {word,powered,invalid:false,...Object.fromEntries(word.map((v,i)=>["Q"+i,powered?v:"Z"]))};
 }
+function stepDecoderLatch(u,a,old,powered){
+ let word=powered&&old.powered&&Array.isArray(old.word)?old.word.slice():Array(3).fill("X");
+ const data=[a.A,a.B,a.C].map(logicValue),merge=(a,b)=>a===b?a:"X";
+ if(powered)word=word.map((v,i)=>a["/GL"]===0?data[i]:a["/GL"]===1?v:merge(v,data[i]));
+ const enabled=gate("AND",[a.G1,inverse(a["/G2"])]);
+ const outputs={};for(let i=0;i<8;i++){const selected=gate("AND",word.map((v,j)=>((i>>j)&1)?v:inverse(v)));outputs["/Y"+i]=powered?gate("NAND",[enabled,selected]):"Z";}
+ return {word,powered,invalid:false,...outputs};
+}
+function stepDualAddress(u,a,old,powered){
+ let word=powered&&old.powered&&Array.isArray(old.word)?old.word.slice():Array(8).fill("X");
+ const choices=v=>known(v)?[v]:[0,1],merge=(a,b)=>a===b?a:"X";
+ if(powered){
+  const candidates=[];
+  for(const clr of choices(a["/CLR"]))for(const g of choices(a["/G"]))for(const s0 of choices(a.S0))for(const s1 of choices(a.S1)){
+   const address=s0+2*s1,next=clr?word.slice():Array(8).fill(0);
+   if(!g){next[address]=logicValue(a.D1);next[4+address]=logicValue(a.D2)}
+   candidates.push(next);
+  }
+  word=word.map((_,i)=>candidates.map(w=>w[i]).reduce(merge));
+ }
+ return {word,powered,invalid:false,...Object.fromEntries(word.map((v,i)=>[(i<4?"1Q":"2Q")+(i%4),powered?v:"Z"]))};
+}
+function stepSyncDirection(u,a,old,powered){
+ const unknown=()=>Array(4).fill("X"),clk=logicValue(a.CLK);
+ let word=powered&&old.powered&&Array.isArray(old.word)?old.word.slice():unknown();
+ const capture=()=>{
+  if(a["/LOAD"]===0)return ["A","B","C","D"].map(k=>logicValue(a[k]));
+  if(a["/LOAD"]!==1)return unknown();
+  const en=gate("NOR",[a["/CEP"],a["/CET"]]);
+  if(en===0)return word.slice();
+  if(en!==1||!known(a.UP)||!word.every(known))return unknown();
+  const n=bits(word);
+  // Secuencia BCD normal; la recuperación desde estados 10–15 no se presupone.
+  return n>=u.mod?unknown():bitList((n+(a.UP?1:u.mod-1))%u.mod,4);
+ };
+ if(powered&&old.powered){
+  if(old.clk===0&&clk===1)word=capture();
+  else if(old.clk!==clk&&(!known(old.clk)||!known(clk))&&(old.clk===0||clk===1)){const next=capture();word=word.map((v,i)=>v===next[i]?v:"X")}
+ }
+ const terminalUp=u.mod===10?gate("AND",[word[0],word[3]]):gate("AND",word);
+ const terminalDown=gate("NOR",word);
+ const terminal=a.UP===1?terminalUp:a.UP===0?terminalDown:terminalUp===terminalDown?terminalUp:"X";
+ return {word,clk:powered?clk:"X",powered,invalid:false,...Object.fromEntries(["QA","QB","QC","QD"].map((k,i)=>[k,powered?word[i]:"Z"])),"/TC":powered?gate("NAND",[inverse(a["/CET"]),terminal]):"Z"};
+}
 export function stepSequential(u,a,old={},powered=true){
+ if(u.kind==="DECODERLATCH")return stepDecoderLatch(u,a,old,powered);
+ if(u.kind==="DUALADDRESS")return stepDualAddress(u,a,old,powered);
+ if(u.kind==="SYNCDIRECTION")return stepSyncDirection(u,a,old,powered);
  if(u.kind==="MUXWORD")return stepMuxWord(u,a,old,powered);
  if(u.kind==="ADDRESSLATCH")return stepAddressLatch(u,a,old,powered);
  if(u.kind==="ENABLEWORD"||u.kind==="LATCHWORD")return stepStorage(u,a,old,powered);
@@ -447,7 +509,7 @@ export function stepSequential(u,a,old={},powered=true){
  return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
 }
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670",7377:"74LS377",7378:"74LS378",7379:"74LS379",7075:"74LS75",7077:"7477",7298:"74LS298",7259:"74LS259",7352:"74LS352",7247:"74LS247"};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670",7377:"74LS377",7378:"74LS378",7379:"74LS379",7075:"74LS75",7077:"7477",7298:"74LS298",7259:"74LS259",7352:"74LS352",7247:"74LS247",7137:"74LS137",7256:"74LS256",7168:"74LS168",7169:"74LS169"};
 export function gate(op,inputs,groups){
  if(op==="MSI"){if(groups.pullHigh)inputs=inputs.map((v,i)=>v==="Z"&&groups.pullHigh.includes(i)?1:v);let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return groups.openCollector&&first===1?"Z":first;}
 
