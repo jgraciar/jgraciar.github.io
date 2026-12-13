@@ -1,0 +1,62 @@
+// Modelo editable de protoboard. Los identificadores de orificio conservan la fila física;
+// cinco orificios verticales de cada columna y cada lado comparten la misma red.
+import {models,originalModels,socket,compile,simulate} from "./digital-engine.mjs";
+export const FORMAT="karnaught-board-1";
+export const COLS=64;
+export const palette=["#1671b9","#d23a3a","#158348","#7843a3","#c27616","#293540","#087d87"];
+export const empty=()=>({format:FORMAT,title:"Montaje nuevo",chips:[],wires:[],inputs:{},power:true});
+export function terminal(id){
+ if(typeof id!=="string")throw Error("Terminal no válido");
+ let m=/^([UL])(\d{1,2})\.([0-4])$/.exec(id);
+ if(m&&+m[2]<COLS)return m[1]+Number(m[2]);
+ m=/^R([0-3])\.(\d{1,2})$/.exec(id);
+ if(m&&+m[2]<60)return "R"+m[1];
+ if(/^(VCC|GND|S(?:[1-9]|1[0-6])|LED(?:[1-9]|1[0-8]))$/.test(id))return id;
+ throw Error("Terminal no reconocido: "+id);
+}
+export function pinHole(c,p){
+ const s=models[c.name];if(!s||!Number.isInteger(p)||p<1||p>s.vcc)throw Error("Pin no válido");
+ const half=s.vcc/2;return p<=half?"L"+(c.col+p-1)+".0":"U"+(c.col+s.vcc-p)+".4";
+}
+export function validate(b){
+ if(!b||b.format!==FORMAT||typeof b.title!=="string"||b.title.length>200||!Array.isArray(b.chips)||!Array.isArray(b.wires)||!b.inputs||Array.isArray(b.inputs)||typeof b.inputs!=="object"||typeof b.power!=="boolean")throw Error("Formato de montaje no válido");
+ if(b.chips.length>9||b.wires.length>300)throw Error("Límite de integrados o cables superado");
+ const occupied=new Set();
+ for(const c of b.chips){
+  if(!c||!Object.hasOwn(models,c.name)||!Number.isInteger(c.col)||c.col<0||c.col+models[c.name].vcc/2>COLS)throw Error("Integrado o posición no válida");
+  for(let k=c.col;k<c.col+models[c.name].vcc/2;k++){if(occupied.has(k))throw Error("Dos integrados ocupan las mismas columnas");occupied.add(k)}
+ }
+ for(const w of b.wires){if(!w||!/^#[0-9a-f]{6}$/i.test(w.color))throw Error("Color de cable no válido");terminal(w.a);terminal(w.b);if(w.a===w.b)throw Error("Cable con extremos idénticos")}
+ for(const [k,v] of Object.entries(b.inputs))if(!/^S(?:[1-9]|1[0-6])$/.test(k)||![0,1].includes(v))throw Error("Estado de entrada no válido");
+ return b;
+}
+export function boardCompile(b){validate(b);return compile({version:"karnaught-board",chips:b.chips.map(c=>({name:c.name,col:c.col})),wires:b.wires.map(w=>({endpoints:[terminal(w.a),terminal(w.b)]}))})}
+export function boardRun(b,previous={}){return simulate(boardCompile(b),{power:b.power,inputs:b.inputs,previous})}
+export function addChip(b,name,col){return validate({...b,chips:[...b.chips,{name,col}]})}
+export function addWire(b,a,z,color){if(a===z)throw Error("Selecciona dos orificios distintos");if(b.wires.some(w=>w.a===a&&w.b===z||w.a===z&&w.b===a))throw Error("Ya existe ese cable");return validate({...b,wires:[...b.wires,{a,b:z,color}]})}
+export function originalHole(n){
+ if(n>=343&&n<=662)return "U"+Math.floor((n-343)/5)+"."+((n-343)%5);
+ if(n>=664&&n<=983)return "L"+Math.floor((n-664)/5)+"."+((n-664)%5);
+ if(n>=99&&n<=338)return "R"+Math.floor((n-99)/60)+"."+((n-99)%60);
+ const k=socket(n);terminal(k);return k;
+}
+export function fromOriginal(m,title="Montaje Tourdigital"){
+ if(m.version!=="0.9.5")throw Error("Edición de originales 0.9.7 aún no disponible");
+ const b=empty();b.title=title.slice(0,200);
+ b.chips=m.chips.map(c=>{const name=originalModels[c.id];if(!name||c.y!==306||Math.abs(c.x+6-49-13*Math.round((c.x+6-49)/13))>2)throw Error("Integrado o posición original todavía sin modelo: "+c.id);return{name,col:Math.round((c.x+6-49)/13)}});
+ b.wires=m.wires.map(w=>{const [a,z]=w.endpoints.map(originalHole);const color="#"+[w.color&255,(w.color>>8)&255,(w.color>>16)&255].map(n=>n.toString(16).padStart(2,"0")).join("");return{a,b:z,color}});
+ validate(b);return b;
+}
+export function demo(kind="AND"){
+ let b=empty();const names={AND:"74LS08",NAND:"74LS00",OR:"74LS32",XOR:"74LS86",NOT:"74LS04",CMOS:"CD4071B",NOR:"74LS02",MAJ:"74LS08"};
+ if(!Object.hasOwn(names,kind))throw Error("Ejemplo desconocido");
+ b.title=kind==="MAJ"?"Mayoría de tres entradas":kind+" · "+names[kind];b=addChip(b,names[kind],10);
+ if(kind==="MAJ")b=addChip(b,"74LS32",22);
+ const wire=(a,z,c=palette[0])=>{b=addWire(b,a,z,c)};
+ const pin=(i,p)=>pinHole(b.chips[i],p);
+ b.chips.forEach((c,i)=>{wire("VCC",pin(i,models[c.name].vcc),palette[1]);wire("GND",pin(i,models[c.name].gnd),palette[5])});
+ if(kind==="MAJ"){
+  wire("S1",pin(0,1));wire("S2",pin(0,2));wire("S1",pin(0,4));wire("S3",pin(0,5));wire("S2",pin(0,9));wire("S3",pin(0,10));wire(pin(0,3),pin(1,1),palette[2]);wire(pin(0,6),pin(1,2),palette[2]);wire(pin(1,3),pin(1,4),palette[3]);wire(pin(0,8),pin(1,5),palette[2]);wire(pin(1,6),"LED1",palette[2]);
+ }else{const p=models[b.chips[0].name].pins[0];wire("S1",pin(0,p[0]));if(p.length>2)wire("S2",pin(0,p[1]));wire(pin(0,p.at(-1)),"LED1",palette[2])}
+ return b;
+}

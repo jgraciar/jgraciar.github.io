@@ -60,4 +60,6 @@ cpSync(trainerSource,trainerDest,{recursive:true});
 assert(existsSync(join(trainerDest,"trainer.mjs"))&&existsSync(join(trainerDest,"examples","PuertasBasicas.json")),"Publicación del entrenador incompleta");
 await import(new URL("file://"+join(trainerDest,"test.mjs")));
 await import(new URL("file://"+join(trainerDest,"digital-engine.test.mjs")));
-console.log("OK: /karnaught/trainer/ incorporado a GitHub Pages");
+assert(existsSync(join(trainerDest,"board.html")),"Falta protoboard editable");
+await import(new URL("file://"+join(trainerDest,"board-model.test.mjs")));
+console.log("OK: /karnaught/trainer/ y protoboard incorporados a GitHub Pages");
