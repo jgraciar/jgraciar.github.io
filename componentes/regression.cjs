@@ -32,6 +32,7 @@ function regression(html){
  for(const mark of ['TAJV228K002RNJ','TAJA228M002RNJ','TAJA226K016RNJ','TAJD475M002RNJ','TAJC106F035RNJ'])reject(()=>E.decodeC(mark,'tajOrder'),'TAJ referencia inválida '+mark);
  near(E.decodeC('G108','tant').v,1e9,'Tántalo exponente 8');
  for(const v of [100e3,4.7e6,220e6,1e9,2.2e9]){const opts=E.encodeNumeric(v,'c').filter(x=>x.mode==='tajMark');ck(opts.length>0,'TAJ inversa '+v);for(const q of opts)near(E.decodeC(q.code,q.mode).v,v,'TAJ ida y vuelta '+q.code);}
+ near(E.decodeC('TAJA104K050RNJ','tajOrder').v,100e3,'TAJ 0,1 µF 50 V A');near(E.decodeC('TAJB334K050RNJ','tajOrder').v,330e3,'TAJ 0,33 µF 50 V B');reject(()=>E.decodeC('TAJT335M006RNJ','tajOrder'),'TAJ 3,3 µF 6,3 V T no catalogado');
  groups.marcados=tests-begin;begin=tests;
  for(let r of [1,10,100,1000])for(let l of [null,.001,.1])for(let c of [null,1e-6,1e-3])for(let f of [50,1000,100000])for(let mode of ["series","parallel"]){let q=C.ac({mode,u:230,f,r,l,c});near(q.i*q.z,230,"Ley de Ohm AC");near(q.p*q.p+q.q*q.q,q.s*q.s,"Triángulo");near(q.p,q.s*q.pf,"Potencia activa");for(let ref of ["natural","voltage","current"]){let v=V.phasors(q,mode,ref).vectors,t=v.at(-1),p=v.slice(0,-1);near(p.reduce((a,b)=>a+b.x,0),t.x,"Fasor x");near(p.reduce((a,b)=>a+b.y,0),t.y,"Fasor y")}}
  for(let k of ["r","c","l"])for(let mode of ["series","parallel"]){let q=C.equivalent(k,mode,[{v:100,t:5},{v:100,t:10}]);near(q.nominal,(mode==="series")===(k!=="c")?200:50,"Equivalencia");ck(q.min<=q.nominal&&q.nominal<=q.max,"Tolerancias")}

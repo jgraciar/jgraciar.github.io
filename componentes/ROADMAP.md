@@ -76,8 +76,8 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 ## Historial de desarrollo
 
 ### v0.44 — condensadores de tántalo TAJ
-- Perfiles separados de inscripción física y referencia comercial KYOCERA AVX TAJ. Tabla capacidad/tensión/encapsulado de TDS-PTNO-0024 rev. 3, pp. 5–6 (https://datasheets.kyocera-avx.com/TAJ.pdf), con diferenciación de combinaciones solo M y codificación inversa. La banda identifica el ánodo; tensión nominal CC hasta 85 °C. Se evita deducir tolerancia de la inscripción física. Corregido exponente 8/9 en perfil genérico de tántalo: código de pF de tres cifras con exponente positivo (108 = 1000 µF). No confundir con códigos cerámicos para valores inferiores a 10 pF.
-- v0.43 publicación y validación correctas tras reintento 49159517780. v0.44: 13029 comprobaciones de regresión superadas; navegador y despliegue pendientes. Sin modificaciones de fotos, exámenes ni otros proyectos.
+- Perfiles separados de inscripción física y referencia comercial KYOCERA AVX TAJ. Tabla capacidad/tensión/encapsulado de TDS-PTNO-0024 rev. 3, pp. 5–6 (https://datasheets.kyocera-avx.com/TAJ.pdf), con diferenciación de combinaciones solo M y codificación inversa. Segunda revisión de la tabla y contraste de tres celdas mediante las referencias de las pp. 9–15; corregidas antes del cierre de la versión. La banda identifica el ánodo; tensión nominal CC hasta 85 °C. Se evita deducir tolerancia de la inscripción física. Corregido exponente 8/9 en perfil genérico de tántalo: código de pF de tres cifras con exponente positivo (108 = 1000 µF). No confundir con códigos cerámicos para valores inferiores a 10 pF.
+- v0.43 publicación y validación correctas tras reintento 49159517780. v0.44: 13032 comprobaciones de regresión superadas; navegador y despliegue pendientes. Sin modificaciones de fotos, exámenes ni otros proyectos.
 
 
 ### v0.43 — marcados de inductancias
