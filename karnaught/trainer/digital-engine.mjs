@@ -3,8 +3,17 @@ const quad=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]],nor=[[2,3,1],[5,6,4],[8,9,10],[
 export const models={};
 for(const [suffix,op,pins] of [["00","NAND",quad],["02","NOR",nor],["04","NOT",inv],["08","AND",quad],["32","OR",quad],["86","XOR",quad]])for(const family of ["LS","HC"])models["74"+family+suffix]={family,op,pins,vcc:14,gnd:7};
 models.CD4071B={family:"CMOS",op:"OR",pins:cdor,vcc:14,gnd:7};
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86"};
-export function gate(op,inputs){
+
+const triple=[[1,2,13,12],[3,4,5,6],[9,10,11,8]],dual4=[[1,2,4,5,6],[9,10,12,13,8]];
+for(const [suffix,op,pins] of [["10","NAND",triple],["11","AND",triple],["20","NAND",dual4],["21","AND",dual4],["27","NOR",triple],["30","NAND",[[1,2,3,4,5,6,11,12,8]]]])models["74LS"+suffix]={family:"LS",op,pins,vcc:14,gnd:7};
+models["74LS133"]={family:"LS",op:"NAND",pins:[[1,2,3,4,5,6,7,10,11,12,13,14,15,9]],vcc:16,gnd:8};
+models["74LS51"]={family:"LS",op:"AOI",pins:[[1,13,12,11,10,9,8],[2,3,4,5,6]],groups:[[3,3],[2,2]],vcc:14,gnd:7};
+models["74LS54"]={family:"LS",op:"AOI",pins:[[1,2,3,4,5,9,10,11,12,13,6]],groups:[[2,3,3,2]],vcc:14,gnd:7};
+// 7455: función lógica del dispositivo original, sin modelar terminales de expansión.
+models["7455"]={family:"TTL",op:"AOI",pins:[[1,2,3,4,10,11,12,13,8]],groups:[[4,4]],vcc:14,gnd:7};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455"};
+export function gate(op,inputs,groups){
+ if(op==="AOI"){if(!groups||groups.reduce((a,b)=>a+b,0)!==inputs.length)throw Error("Grupos AOI incorrectos");let i=0;return gate("NOR",groups.map(n=>{const q=gate("AND",inputs.slice(i,i+n));i+=n;return q}));}
  const a=inputs.map(x=>x==="Z"?"X":x);let q;
  switch(op){
  case"NOT":return a[0]==="X"?"X":1-a[0];
@@ -26,19 +35,19 @@ export function socket(n){
  if(n>=0&&n<=17)return"LED"+(n+1);
  return"N"+n;
 }
-export function pinSocket(c,p){const col=Math.round((c.x+6-49)/13);if(c.y!==306||Math.abs(c.x+6-(49+13*col))>2||col<0||col+6>63)throw Error("Posición DIP no reconocida");return p<=7?"L"+(col+p-1):"U"+(col+14-p)}
+export function pinSocket(c,p,size=14){const col=Math.round((c.x+6-49)/13);if(c.y!==306||Math.abs(c.x+6-(49+13*col))>2||col<0||col+size/2-1>63||p<1||p>size)throw Error("Posición DIP no reconocida");return p<=size/2?"L"+(col+p-1):"U"+(col+size-p)}
 export function compile(m){
  if(m.version!=="0.9.5")throw Error("La simulación de montajes 0.9.7 todavía no está disponible.");
  const parent=new Map(),used=new Set();
  function find(k){if(!parent.has(k))parent.set(k,k);let a=k;while(parent.get(a)!==a)a=parent.get(a);while(parent.get(k)!==k){let v=parent.get(k);parent.set(k,a);k=v}return a}
  function join(a,b){parent.set(find(a),find(b))}
  for(const w of m.wires){const [a,b]=w.endpoints.map(socket);used.add(a);used.add(b);join(a,b)}
- const chips=m.chips.map((c,i)=>{const name=originalModels[c.id];if(!name)throw Error("Modelo aún no disponible: integrado "+c.id);const spec=models[name];const pins=Array.from({length:15},(_,p)=>p?pinSocket(c,p):null);pins.slice(1).forEach(find);return{name,index:i,pins,spec}});
+ const chips=m.chips.map((c,i)=>{const name=originalModels[c.id];if(!name)throw Error("Modelo aún no disponible: integrado "+c.id);const spec=models[name];const pins=Array.from({length:spec.vcc+1},(_,p)=>p?pinSocket(c,p,spec.vcc):null);pins.slice(1).forEach(find);return{name,index:i,pins,spec}});
  for(const k of ["VCC","GND"])find(k);
  const inputs=[...used].filter(k=>/^S\d+$/.test(k)).sort((a,b)=>+a.slice(1)-+b.slice(1));
  const leds=[...used].filter(k=>/^LED\d+$/.test(k)).sort((a,b)=>+a.slice(3)-+b.slice(3));
  const unknown=[...used].filter(k=>/^N/.test(k));
- const gates=chips.flatMap(c=>c.spec.pins.map((g,i)=>({chip:c.index,key:c.index+":"+i,op:c.spec.op,inputs:g.slice(0,-1).map(p=>find(c.pins[p])),out:find(c.pins[g.at(-1)]),vcc:find(c.pins[c.spec.vcc]),gnd:find(c.pins[c.spec.gnd])})));
+ const gates=chips.flatMap(c=>c.spec.pins.map((g,i)=>({chip:c.index,key:c.index+":"+i,op:c.spec.op,groups:c.spec.groups?.[i],family:c.spec.family,inputs:g.slice(0,-1).map(p=>find(c.pins[p])),out:find(c.pins[g.at(-1)]),vcc:find(c.pins[c.spec.vcc]),gnd:find(c.pins[c.spec.gnd])})));
  const nets=[...new Set([...parent.keys()].map(find))];
  return {chips,gates,nets,inputs,leds,unknown,find,used};
 }
@@ -51,7 +60,7 @@ export function simulate(c,{power=true,inputs={},previous={},ttlFloatingHigh=fal
  const seen=new Set();let stable=false;
  for(let step=0;step<128;step++){
   const {values}=read(out);const next={};
-  for(const g of c.gates){const powered=power&&values[g.vcc]===1&&values[g.gnd]===0;next[g.key]=powered?gate(g.op,g.inputs.map(n=>ttlFloatingHigh&&values[n]==="Z"?1:values[n])):"Z"}
+  for(const g of c.gates){const powered=power&&values[g.vcc]===1&&values[g.gnd]===0;next[g.key]=powered?gate(g.op,g.inputs.map(n=>ttlFloatingHigh&&["LS","TTL"].includes(g.family)&&values[n]==="Z"?1:values[n]),g.groups):"Z"}
   const key=JSON.stringify(next);if(key===JSON.stringify(out)){stable=true;break}if(seen.has(key))break;seen.add(key);out=next;
  }
  if(!stable)for(const g of c.gates)out[g.key]=power?"X":"Z";

@@ -20,12 +20,12 @@ function render(){
  container.replaceChildren(h,note,bar,div("h3","Entradas"),switches,div("h3","Salidas"),lamps,warnings,details);
 }
 export function mountBench(){
- const parent=document.getElementById("model");const box=div("section");box.style.marginTop="14px";parent.append(box);let selected="74LS08",idx=0,bits=[0,0],on=true;
- function paint(){const spec=models[selected];const p=spec.pins[idx];const sel=document.createElement("select");for(const n of Object.keys(models))sel.add(new Option(n,n));sel.value=selected;sel.onchange=()=>{selected=sel.value;idx=0;bits=[0,0];paint()};
+ const parent=document.getElementById("model");const box=div("section");box.style.marginTop="14px";parent.append(box);let selected="74LS08",idx=0,bits=Array(13).fill(0),on=true;
+ function paint(){const spec=models[selected];const p=spec.pins[idx];const sel=document.createElement("select");for(const n of Object.keys(models))sel.add(new Option(n,n));sel.value=selected;sel.onchange=()=>{selected=sel.value;idx=0;bits=Array(13).fill(0);paint()};
  const which=document.createElement("select");for(let i=0;i<spec.pins.length;i++)which.add(new Option("Puerta "+(i+1),String(i)));which.value=idx;which.onchange=()=>{idx=Number(which.value);paint()};
  const controls=div("div","","tools");controls.append(control(on?"VCC = 5 V":"VCC desconectada",()=>{on=!on;paint()}));
  for(let j=0;j<p.length-1;j++)controls.append(control("Pin "+p[j]+" = "+bits[j],()=>{bits[j]^=1;paint()}));
- const q=on?gate(spec.op,bits.slice(0,p.length-1)):"Z";
- box.replaceChildren(div("h2","Banco de prueba de integrados DIP"),div("p","TTL LS, CMOS HC y CD4071B: prueba funcional de cada puerta y su asignación real de pines. GND común; sin modelo de tensiones umbral ni corriente.","muted"),sel,which,controls,div("p","Pin "+p.at(-1)+" (salida) = "+q),div("p","VCC: pin "+spec.vcc+" · GND: pin "+spec.gnd,"muted"));
+ const q=on?gate(spec.op,bits.slice(0,p.length-1),spec.groups?.[idx]):"Z";
+ box.replaceChildren(div("h2","Banco de prueba de integrados DIP-14 y DIP-16"),div("p","TTL LS, CMOS HC y CD4071B: prueba funcional de cada puerta y su asignación real de pines. GND común; sin modelo de tensiones umbral ni corriente.","muted"),sel,which,controls,div("p","Pin "+p.at(-1)+" (salida) = "+q),div("p","VCC: pin "+spec.vcc+" · GND: pin "+spec.gnd,"muted"));
  }paint();
 }
