@@ -145,6 +145,21 @@ async function check(url, viewport) {
       assert.match(await page.locator('#result').innerText(),/semana 14/);
       await page.locator('[data-mode="bands"]').click();
     });
+    await record('Inductancias: TDK, XAL y ambigüedad de unidades',async()=>{
+      await page.locator('#indSection').evaluate(el=>el.open=true);
+      await page.locator('#lm').selectOption('xal50');
+      await page.locator('#lmark').fill('222');
+      assert.match(await page.locator('#lr').innerText(),/2,2 µH/);
+      assert.match(await page.locator('#lconflict').innerText(),/Marcado ambiguo/);
+      await page.locator('#lmark').fill('XAL5030-562MEC');
+      assert.match(await page.locator('#lr').innerText(),/no incluida/);
+      await page.locator('#lm').selectOption('tdk');
+      assert.match(await page.locator('#lr').innerText(),/470 nH/);
+      await page.locator('#lm').selectOption('v');
+      await page.locator('#lvalue').fill('2,2 µH');
+      assert.match(await page.locator('#lr').innerText(),/Coilcraft XAL50xx: 222/);
+      await page.locator('#lm').selectOption('b');
+    });
     await record('LED: resultado cambia con la tensión', async () => {
       const before = await page.locator('#ledresult').innerText();
       await page.locator('#ledvs').fill('24');

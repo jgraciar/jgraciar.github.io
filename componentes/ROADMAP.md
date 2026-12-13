@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.42.
+Última actualización: versión 0.43.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -74,6 +74,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.43 — marcados de inductancias
+- Perfiles TDK (µH) y Coilcraft XAL50xx (nH): 15 códigos distintos y 16 combinaciones código/encapsulado, según documento 908, revisión 26/02/2026, pp. 1 y 4. Referencias completas comprobadas contra XAL5030/5050; interpretación de tolerancia del catálogo, sin atribuir polaridad eléctrica a la línea del devanado. Referencias https://product.tdk.com/en/contact/faq/inductors-0032.html y https://www.coilcraft.com/getmedia/49bc46c8-4b2c-45b9-9b6c-2eaa235ea698/xal50xx.pdf. Comparación de unidades entre perfiles y codificación inversa por fabricante. No se generaliza a series no documentadas.
+- v0.42 publicada y validada (49157725251), correcciones de artefactos y selección del último despliegue. Regresión v0.43: 12822 comprobaciones superadas, pendiente navegador y publicación. Fase 3 abierta.
+
 
 ### v0.42 — shunts y ambigüedades
 - Cuatro perfiles Vishay Dale: WFM (formato histórico de cinco caracteres, R en Ω y L en mΩ; 5–500 mΩ según documentación histórica, ficha vigente 10–500 mΩ), WSR, WSC y WSHM/WSHP (valor explícito, tolerancia, fecha/lote separados). Lectura y codificación inversa WFM y ejemplos WSL/WSK; las tolerancias no impresas no se deducen. Fuentes: https://www.vishay.com/docs/30327/pms-pmpmarking.pdf (22/05/2023, pp. 1–3) y https://www.vishay.com/en/product/30387/.

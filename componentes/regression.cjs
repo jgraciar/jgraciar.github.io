@@ -21,6 +21,11 @@ function regression(html){
  near(E.decodeR('WSC01/2 4.99 Ω','wscprinted').v,4.99,'WSC01/2');
  for(const [mode,code] of [['wsrprinted','WSR-5 0.5 Ω 1% I1351AA'],['wsrprinted','WSR-2 0.0332 Ω .5% I1454AK'],['wscprinted','WSC2515 800 Ω 1% I1843'],['wshprinted','WSHM2818 0.033Ω1% M1632']])reject(()=>E.decodeR(code,mode),code);
  near(E.decodeR('015','auto').v,100000,'015 ordinario');near(E.decodeR('015','wsllegacy').v,.015,'015 histórico');ck(E.encodeNumeric(.015,'r').some(x=>x.code==='015'&&x.mode==='wsllegacy'),'WSL inverso');
+ for(const [mark,v] of [['161',.16],['331',.33],['601',.6],['801',.8],['102',1],['122',1.2],['222',2.2],['332',3.3],['472',4.7],['562',5.6],['682',6.8],['822',8.2],['103',10],['153',15],['223',22]]){let q=L.code('C '+mark,'xal50');near(q.v,v,'XAL '+mark);ck(q.tol.join()==='20,%','XAL tolerancia');ck(L.encode(v,10).manufacturer.some(x=>x.mode==='xal50'&&x.mark===mark),'XAL inverso '+mark);}
+ for(const [mark,v] of [['R47',.47],['4R7',4.7],['100',10],['101',100]]){const q=L.code(mark,'tdk');near(q.v,v,'TDK '+mark);ck(q.tol===undefined,'TDK sin tolerancia');}
+ for(const code of ['000','999','XAL5030-562MEC','XAL5050-161MEC'])reject(()=>L.code(code,'xal50'),'XAL inválido '+code);
+ near(L.code('XAL5030-222MEC','xal50').v,2.2,'Referencia completa');
+ const ambiguity=L.interpretations('222');ck(ambiguity.some(x=>x.mode==='iec'&&x.v===2200)&&ambiguity.some(x=>x.mode==='xal50'&&x.v===2.2),'Ambigüedad de unidades');
  groups.marcados=tests-begin;begin=tests;
  for(let r of [1,10,100,1000])for(let l of [null,.001,.1])for(let c of [null,1e-6,1e-3])for(let f of [50,1000,100000])for(let mode of ["series","parallel"]){let q=C.ac({mode,u:230,f,r,l,c});near(q.i*q.z,230,"Ley de Ohm AC");near(q.p*q.p+q.q*q.q,q.s*q.s,"Triángulo");near(q.p,q.s*q.pf,"Potencia activa");for(let ref of ["natural","voltage","current"]){let v=V.phasors(q,mode,ref).vectors,t=v.at(-1),p=v.slice(0,-1);near(p.reduce((a,b)=>a+b.x,0),t.x,"Fasor x");near(p.reduce((a,b)=>a+b.y,0),t.y,"Fasor y")}}
  for(let k of ["r","c","l"])for(let mode of ["series","parallel"]){let q=C.equivalent(k,mode,[{v:100,t:5},{v:100,t:10}]);near(q.nominal,(mode==="series")===(k!=="c")?200:50,"Equivalencia");ck(q.min<=q.nominal&&q.nominal<=q.max,"Tolerancias")}
