@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.41.
+Última actualización: versión 0.42.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -74,6 +74,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.42 — shunts y ambigüedades
+- Cuatro perfiles Vishay Dale: WFM (formato histórico de cinco caracteres, R en Ω y L en mΩ; 5–500 mΩ según documentación histórica, ficha vigente 10–500 mΩ), WSR, WSC y WSHM/WSHP (valor explícito, tolerancia, fecha/lote separados). Lectura y codificación inversa WFM y ejemplos WSL/WSK; las tolerancias no impresas no se deducen. Fuentes: https://www.vishay.com/docs/30327/pms-pmpmarking.pdf (22/05/2023, pp. 1–3) y https://www.vishay.com/en/product/30387/.
+- Advertencia visible cuando distintos perfiles interpretan una inscripción como valores distintos (015 ordinario frente a histórico WSL). No se afirma identificación inequívoca. Regresión 12763 comprobaciones superadas. v0.41 publicada y validada (49147762062); v0.42 pendiente navegador/publicación. Fase 3 abierta.
+
 
 ### v0.41 — inicio de fase 3, perfiles Vitramon
 - Corregida la interpretación de la cifra 9 del marcado compacto (÷10, no ×10⁹) y exclusión de combinaciones no incluidas en la tabla de Vitramon. Cuatro perfiles específicos M (capacidad), B (fecha sin década), S (dieléctrico/clase/terminación sin capacidad ni tensión), Q (capacidad y tolerancia HiFreq). Codificación inversa M y tabla compacta, comparación de interpretaciones incluso sin valor numérico; enlace a https://www.vishay.com/docs/45028/markingmlcc.pdf, revisión 09/11/2020, pp. 1–2. No se generaliza a otros fabricantes.

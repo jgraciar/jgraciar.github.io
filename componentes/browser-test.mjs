@@ -130,6 +130,21 @@ async function check(url, viewport) {
       await page.locator('[data-kind="r"]').click();
       await page.locator('[data-mode="bands"]').click();
     });
+    await record('Marcados Vishay: ambigüedad, WFM, valor y lote',async()=>{
+      await page.locator('[data-kind="r"]').click();
+      await page.locator('[data-mode="code"]').click();
+      await page.locator('#mark').fill('015');
+      assert.match(await page.locator('#markConflict').innerText(),/Inscripción ambigua/);
+      await page.locator('#format').selectOption('wsllegacy');
+      assert.match(await page.locator('#result').innerText(),/15 mΩ/);
+      await page.locator('#format').selectOption('wfm');
+      await page.locator('#mark').fill('6L800');
+      assert.match(await page.locator('#result').innerText(),/6,8 mΩ/);
+      await page.locator('#format').selectOption('wsrprinted');
+      assert.match(await page.locator('#result').innerText(),/33,2 mΩ/);
+      assert.match(await page.locator('#result').innerText(),/semana 14/);
+      await page.locator('[data-mode="bands"]').click();
+    });
     await record('LED: resultado cambia con la tensión', async () => {
       const before = await page.locator('#ledresult').innerText();
       await page.locator('#ledvs').fill('24');
