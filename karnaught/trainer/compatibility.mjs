@@ -1,9 +1,10 @@
 import {compile,simulate,originalModels} from "./digital-engine.mjs";
-import {fromOriginal} from "./board-model.mjs";
+import {fromOriginal,boardCompile} from "./board-model.mjs";
 export const labels={editable:"Editable",partial:"Simulación parcial",simulation:"Simulable",viewer:"Solo visor"};
 export function inspectOriginal(m,name="Montaje"){
  const missing=[...new Set(m.chips.filter(c=>!Object.hasOwn(originalModels,c.id)).map(c=>c.id))];
  const result={status:"viewer",missing,unknown:[],reason:"",chips:m.chips.length};
+ if(m.version==="0.9.7"){try{const board=fromOriginal(m,name);simulate(boardCompile(board));result.status="editable";result.reason="Conversión geométrica 0.9.7; patrones de terminales recuperados."}catch(e){result.reason=e.message}return result;}
  if(m.version!=="0.9.5"){result.reason="Formato "+m.version+": solo visor";return result;}
  if(missing.length){result.reason="Integrados sin modelo: "+missing.join(", ");return result;}
  let c;

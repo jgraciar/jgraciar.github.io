@@ -1,5 +1,5 @@
 import {compile,simulate,models,gate,stepSequential} from "./digital-engine.mjs";
-import {displayState,displayTerminal} from "./board-model.mjs";
+import {displayState,displayTerminal,fromOriginal,boardCompile} from "./board-model.mjs";
 let state=null,power=true,inputs={},clocks={},previous={},container=null,ttl=false;
 const div=(tag,text,cls)=>{let e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 function control(text,click){const b=div("button",text);b.type="button";b.onclick=click;return b}
@@ -7,11 +7,11 @@ export function mountSimulation(model){
  if(!container){container=div("section");container.id="physical-sim";container.style.margin="16px 0";container.style.borderColor="#8ca7c4";document.getElementById("model").before(container)}
  state=null;power=true;ttl=false;inputs={};clocks={};previous={};
  if(!model){container.replaceChildren(div("h2","Simulación del montaje"));return}
- try{state=compile(model);render()}catch(e){container.replaceChildren(div("h2","Simulación del montaje"),div("p",e.message,"muted"),div("p","El visor y la descarga del montaje siguen disponibles.","muted"))}
+ try{state=model.version==="0.9.7"?boardCompile(fromOriginal(model)):compile(model);if(model.version==="0.9.7")state.originalDisplays=[1,2,3].filter(d=>state.used.has(displayTerminal(d,"COM")));render()}catch(e){container.replaceChildren(div("h2","Simulación del montaje"),div("p",e.message,"muted"),div("p","El visor y la descarga del montaje siguen disponibles.","muted"))}
 }
 function render(){
  const r=simulate(state,{power,inputs,clocks,previous,ttlFloatingHigh:ttl});previous=r.outputs;
- const h=div("h2","Simulación lógica del montaje original (experimental)"),note=div("p","Modelo lógico de 5 V, sin cálculo analógico. La correspondencia de terminales 0.9.5 se ha inferido de los ejemplos; no se ha recuperado el motor C++.","muted"),bar=div("div","","tools");
+ const h=div("h2","Simulación lógica del montaje original (experimental)"),note=div("p","Modelo lógico de 5 V, sin cálculo analógico. La correspondencia de terminales 0.9.5 y 0.9.7 se ha inferido de los ejemplos; no se ha recuperado el motor C++.","muted"),bar=div("div","","tools");
  const p=control(power?"Alimentación: ON":"Alimentación: OFF",()=>{power=!power;previous={};render()});p.setAttribute("aria-pressed",String(power));bar.append(p,control("Reiniciar",()=>{inputs={};clocks={};previous={};render()}));
  const label=div("label"," TTL: entradas flotantes ≈ 1 (opcional)");label.style.margin="0";const chk=document.createElement("input");chk.type="checkbox";chk.checked=ttl;chk.onchange=()=>{ttl=chk.checked;previous={};render()};label.prepend(chk);bar.append(label);
  const switches=div("div","","tools");for(const k of state.inputs){const b=control(k+" = "+(inputs[k]||0),()=>{inputs[k]=1-(inputs[k]||0);render()});b.setAttribute("aria-pressed",String(!!inputs[k]));b.style.background=inputs[k]?"#b9ebc8":"#edf3fa";switches.append(b)}if(!state.inputs.length)switches.append(div("span","Sin interruptores reconocidos."));

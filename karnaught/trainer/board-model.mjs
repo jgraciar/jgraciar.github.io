@@ -43,7 +43,79 @@ export function originalHole(n){
  if(n>=99&&n<=338)return "R"+Math.floor((n-99)/60)+"."+((n-99)%60);
  const k=socket(n);terminal(k);return k;
 }
+// Reconstrucción geométrica del formato 0.9.7 a partir de los tres originales archivados.
+// Se admiten únicamente los patrones de terminales observados.
+export function fromOriginal097(m,title="Montaje Tourdigital"){
+ const b=empty();b.title=title.slice(0,200);
+ const boards=m.modules.filter(x=>x.type===0);
+ if(boards.length!==1||boards[0].w!==877||boards[0].h!==276)throw Error("0.9.7: protoboard no reconocida");
+ const board=boards[0],mods=new Map(m.modules.map(x=>[x.id,x]));
+ if(mods.size!==m.modules.length)throw Error("0.9.7: identificadores de módulo duplicados");
+ const switches=m.modules.filter(x=>x.type===1),leds=m.modules.filter(x=>x.type===3),displays=m.modules.filter(x=>x.type===6);
+ if(switches.length>2||leds.length>2||displays.length>1)throw Error("0.9.7: número de periféricos no compatible");
+ const common=new Map(),usedCommon=new Set();
+ const requireCommon=(mod,kind,level)=>{const k="@"+mod.id+":"+kind;common.set(k,level);return k};
+ const grid=(value,offset,step,count)=>{const i=Math.round((value-offset)/step);return i>=0&&i<count&&Math.abs(value-offset-i*step)<=1?i:-1};
+ const near=(a,b)=>Math.abs(a-b)<=1;
+ function port(id,x,y){
+  const mod=mods.get(id);if(!mod)throw Error("0.9.7: módulo de conexión inexistente "+id);
+  x-=mod.x;y-=mod.y;
+  if(mod.type===0){
+   const col=grid(x,53,13,64);
+   for(const [side,start] of [["U",66],["L",170]]){const row=grid(y,start,13,5);if(col>=0&&row>=0)return side+col+"."+row}
+   const rcol=grid(x,53,13,60),rail=[14,27,248,261].findIndex(v=>near(y,v));
+   if(rcol>=0&&rail>=0)return "R"+rail+"."+rcol;
+  }
+  if(mod.type===4&&near(x,61)){
+   if(grid(y,14,13,4)>=0)return "VCC";
+   if(grid(y,74,13,4)>=0)return "GND";
+  }
+  if(mod.type===1&&mod.w===206&&mod.h===81){
+   if(near(x,15)&&near(y,11))return requireCommon(mod,"vcc","VCC");
+   if(near(x,15)&&near(y,69))return requireCommon(mod,"gnd","GND");
+   const i=grid(x,56,19,8);
+   if(i>=0&&(near(y,11)||near(y,24))){requireCommon(mod,"vcc","VCC");requireCommon(mod,"gnd","GND");return "S"+(1+i+8*switches.indexOf(mod))}
+  }
+  if(mod.type===3&&mod.w===203&&mod.h===58){
+   if(near(x,11)&&near(y,37))return requireCommon(mod,"common","GND");
+   const i=grid(x,46,20,8);
+   if(i>=0&&near(y,44)){requireCommon(mod,"common","GND");return "LED"+(1+i+8*leds.indexOf(mod))}
+  }
+  if(mod.type===6&&mod.w===449&&mod.h===130){
+   if(near(x,16)&&near(y,27))return requireCommon(mod,"common","VCC");
+   for(const [digit,start] of [[1,349],[2,245]]){
+    const i=grid(x,start,13,8);
+    if(i>=0&&near(y,123)){requireCommon(mod,"common","VCC");usedCommon.add(digit);return displayTerminal(digit,"abcdefgp"[i])}
+   }
+  }
+  throw Error("0.9.7: terminal no identificado en módulo "+id+" (tipo "+mod.type+", "+x+", "+y+")");
+ }
+ b.chips=m.chips.map(c=>{
+  const name=originalModels[c.id],spec=models[name],col=grid(c.x+6-board.x,53,13,64);
+  if(!spec||c.module!==board.id||c.pins!==(spec.size??spec.vcc)||col<0||!near(c.y-board.y,118))throw Error("0.9.7: integrado o posición no reconocidos "+c.id);
+  return {name,col};
+ });
+ const wires=m.wires.map(w=>{
+  if(w.endpoints.length!==4||w.points.length!==12||w.endpoints[0]!==0||w.endpoints[2]!==0)throw Error("0.9.7: formato de extremo no reconocido");
+  return {a:port(w.endpoints[1],w.points[0],w.points[1]),b:port(w.endpoints[3],w.points[10],w.points[11]),color:"#"+[w.color&255,(w.color>>8)&255,(w.color>>16)&255].map(n=>n.toString(16).padStart(2,"0")).join("")};
+ });
+ const parents=new Map();
+ function find(k){if(!parents.has(k))parents.set(k,k);let a=k;while(parents.get(a)!==a)a=parents.get(a);return a}
+ const net=k=>k.startsWith("@")?k:terminal(k);
+ for(const w of wires)parents.set(find(net(w.a)),find(net(w.b)));
+ if(find("VCC")===find("GND"))throw Error("0.9.7: conflicto de alimentación");
+ for(const [k,level] of common)if(find(k)!==find(level))throw Error("0.9.7: común sin alimentación compatible: "+k);
+ const seen=new Set();
+ for(const w of wires){
+  const a=common.get(w.a)??w.a,z=common.get(w.b)??w.b,key=[a,z].sort().join("|");
+  if(a!==z&&!seen.has(key)){seen.add(key);b.wires.push({a,b:z,color:w.color})}
+ }
+ for(const digit of usedCommon)b.wires.push({a:"VCC",b:displayTerminal(digit,"COM"),color:palette[1]});
+ return validate(b);
+}
+
 export function fromOriginal(m,title="Montaje Tourdigital"){
+ if(m.version==="0.9.7")return fromOriginal097(m,title);
  if(m.version!=="0.9.5")throw Error("Edición de originales 0.9.7 aún no disponible");
  const b=empty();b.title=title.slice(0,200);
  b.chips=m.chips.map(c=>{const name=originalModels[c.id];if(!name||c.y!==306||Math.abs(c.x+6-49-13*Math.round((c.x+6-49)/13))>2)throw Error("Integrado o posición original todavía sin modelo: "+c.id);return{name,col:Math.round((c.x+6-49)/13)}});
