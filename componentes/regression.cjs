@@ -28,7 +28,7 @@ function regression(html){
  for(let x of [0,.25,.5,.75,1]){let q=R.pot({r:10000,x,law:"lin",mid:.1,u:10,load:null,i:.001});near(q.out,10*x,"Potenciómetro ideal")}
  groups.redesSensores=tests-begin;begin=tests;
  for(let q of X.data)ck(X.search(q.part,q.pkg,q.maker,q.type,"","exact").some(d=>d.part===q.part),"Referencia "+q.part);
- for(let q of Atlas.entries)ck(!/undefined|NaN/.test(Atlas.render(q[0],q[1])),"Atlas "+q[0]);
+ for(let q of Atlas.entries){let real=Atlas.render(q[0],q[1]),flat=Atlas.render(q[0],q[1],false);ck(!/undefined|NaN/.test(real),"Atlas "+q[0]);ck(!/undefined|NaN/.test(flat)&&flat.includes("dibujo esquemático"),"Atlas plano "+q[0]);ck(real.includes("role=\"img\"")&&flat.includes("role=\"img\""),"Atlas accesibilidad "+q[0]);}ck(new Set(Atlas.entries.map(q=>q[0])).size===Atlas.entries.length,"Identificadores de atlas únicos");
  reject(()=>C.ac({mode:"series",u:230,f:0,r:10,l:null,c:null}),"Rechazar f=0");reject(()=>D.solve({mode:"voltage",source:12,r1:0,r2:10}),"Rechazar R=0");reject(()=>LED.calculate(2,2,2,20,"E12",5),"Rechazar fuente insuficiente");reject(()=>M.rlc(0,1,1,0,0,1,0),"Rechazar R=0 RLC");
  groups.integridad=tests-begin;return {tests,groups};
 }

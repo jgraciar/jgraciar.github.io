@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.35.
+Última actualización: versión 0.36.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -64,7 +64,7 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 ## Fases de desarrollo
 
 1. **Validación y corrección de errores — cerrada (13/12/2026).** Regresión numérica, Chromium de escritorio y móvil, exportación, impresión y publicación verificadas. No se certifica Microsoft Word ni todos los navegadores o dispositivos físicos; la accesibilidad exhaustiva y la validación final de futuras versiones se conservan como tareas posteriores.
-2. **Ilustraciones y encapsulados — siguiente fase.** Completar cobertura de componentes, dimensiones, patillajes, polaridad y representaciones realistas.
+2. **Ilustraciones y encapsulados — en desarrollo.** Completar cobertura de componentes, dimensiones, patillajes, polaridad y representaciones realistas.
 3. Marcados e identificación — pendiente.
 4. Ampliación del catálogo de componentes — pendiente.
 5. Biblioteca de fotografías reales — aplazada.
@@ -72,6 +72,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.36 — atlas y encapsulados
+- Atlas ampliado de 62 a 72 ilustraciones originales; biblioteca de encapsulados ampliada, SOD-123F y SOD-323 separados, nuevas variantes SOT, SOD, SMA, DFN y LED bicolor de dos patillas. La biblioteca utiliza el mismo motor gráfico del atlas, con vistas realista y esquemática; no se introducen fotografías. Fuentes dimensionales y planos: páginas de encapsulados Nexperia SOT416, SOD123F y SOD323; otras variantes se presentan como ilustraciones no a escala sin dimensiones inventadas. No se asigna patillaje por la forma.
+- Regresión ampliada a 8719 comprobaciones superadas (incluye las dos vistas y unicidad de identificadores del atlas); pendiente ejecución de navegador y publicación. Fase 2 abierta. Se conservan las tareas de cobertura, dimensiones y accesibilidad.
+
 
 ### v0.35 — fase 1 cerrada
 - Cierre confirmado en [ejecución independiente 49141374018](https://github.com/jgraciar/jgraciar.github.io/actions/runs/49141374018): 8.564 comprobaciones de regresión, 82 pruebas locales y 82 pruebas públicas en Chromium sin fallos. HTML público idéntico al código validado. Todos los archivos de los demás proyectos conservados byte a byte; únicamente se sustituyó Componentes y se comprobó su enlace en portada. Las modificaciones de Componentes ya no activan la compilación ni las pruebas de Circuit JGR. Las fotografías externas se excluyen deliberadamente de esta validación por estar aplazadas. Las tareas restantes no se eliminan.
