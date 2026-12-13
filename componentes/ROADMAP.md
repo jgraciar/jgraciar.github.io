@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.13.
+Última actualización: versión 0.14.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -60,6 +60,15 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.14
+- Simulador WS2812B-V5/W: 1–64 píxeles individuales, selección de color, secuencias, trama GRB de 24 bits MSB primero y duración nominal con reset de diseño de 300 µs. Estimación de corriente y potencia configurable (no especificación universal del dispositivo).
+- LED bicolor: dos terminales en antiparalelo, tres terminales con ánodo/cátodo común, selección de color y cálculo de resistencias E24 ±5 % para peor caso.
+- Displays de siete segmentos: SC56-11EWA y SA56-11EWA, caracteres 0–9 y hexadecimales convencionales, activación manual, punto decimal, niveles lógicos y cálculo de resistencia por segmento.
+- Cuatro referencias adicionales (108 en total); patillajes contrastados con las fichas de Worldsemi y Kingbright. Los perfiles bicolor de dos patillas y ánodo común se presentan como genéricos.
+- Generación inversa EIA-96: sufijos alternativos R/S/H explícitamente dependientes del fabricante, con comprobación de ida y vuelta.
+- Nueva modalidad de examen optoelectrónica, diferenciada GB/GM/GS. 2.605 comprobaciones automatizadas, incluidas 2.250 preguntas en 180 exámenes. Sin comprobación visual en navegador real.
+- Quedan abiertas las 17 tareas previas. Continúan pendientes la ampliación de marcados pasivos, fabricantes, fotografías y validación del despliegue. Los siguientes perfiles de LED direccionables y controladores BCD se consideran ampliaciones de las tareas existentes.
 
 ### v0.13
 - Calculador y simulador de LED RGB analógicos de cuatro terminales, ánodo y cátodo común, mezcla aditiva idealizada, hexadecimal, PWM de 8 bits por canal, inversión de señales para ánodo común y ocho colores predefinidos.
