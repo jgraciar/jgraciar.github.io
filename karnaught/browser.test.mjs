@@ -11,7 +11,15 @@ try{
  for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
   const page=await browser.newPage({viewport});
   page.on("pageerror",err=>errors.push(err.message));
-  const open=async path=>{const response=await page.goto(new URL(path,base).href);assert(response?.ok(),path+" HTTP "+response?.status());};
+  const open=async path=>{
+   const url=new URL(path,base).href,response=await page.goto(url);
+   // Firefox can expose a genuine 304 for a successfully revalidated cached document.
+   // Accept it only with a loaded document at the intended URL and its expected controls.
+   assert(response&&(response.ok()||response.status()===304),path+" HTTP "+response?.status());
+   assert.equal(page.url(),url);
+   const expected=path.endsWith("board.html")?"#demo":path.endsWith("schematic.html")?"#send-board":path==="trainer/"?"#audit":"#solve";
+   await page.locator(expected).waitFor({state:"visible",timeout:15000});
+  };
   await open("");
   await page.locator("#example").evaluate(b=>b.click());
   await page.locator("#solve").click();
