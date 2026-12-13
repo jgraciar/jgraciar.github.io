@@ -15,7 +15,9 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  # El portal comparte varios proyectos: no cancelar una compilación validándose
+  # por una modificación posterior en otro proyecto. La siguiente queda en cola.
+  cancel-in-progress: false
 
 jobs:
   build:
