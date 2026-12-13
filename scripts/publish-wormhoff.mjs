@@ -35,3 +35,19 @@ assert(existsSync(destination)&&readFileSync(destination,"utf8").includes("Wormh
   "No se ha publicado o enlazado Wormhoff");
 assert(!existsSync(join(site,"kirchhoff")),"La ruta antigua no debe publicarse");
 console.log("OK: /wormhoff/ incorporado a GitHub Pages y a la portada principal");
+
+// Publicar también Karnaught, aplicación HTML autónoma en una ruta independiente.
+const karnaughtSource=join(repo,"karnaught");
+const karnaughtDestination=join(site,"karnaught");
+const karnaughtFiles=["index.html","solver.js","ui.js","index.template","build.js","README.md","LICENSE.txt","test.js"];
+for(const file of karnaughtFiles){
+  assert(existsSync(join(karnaughtSource,file)),"Falta karnaught/"+file);
+}
+mkdirSync(karnaughtDestination,{recursive:true});
+for(const file of karnaughtFiles){
+  cpSync(join(karnaughtSource,file),join(karnaughtDestination,file));
+}
+assert(readFileSync(join(karnaughtDestination,"index.html")).equals(
+  readFileSync(join(karnaughtSource,"index.html"))),
+  "No se ha publicado correctamente Karnaught");
+console.log("OK: /karnaught/ incorporado a GitHub Pages");
