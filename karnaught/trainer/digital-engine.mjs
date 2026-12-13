@@ -89,7 +89,7 @@ export function stepSequential(u,a,old={},powered=true){
  else if(clr!==1||pre!==1)q="X";
  else if(u.kind!=="SR"){
   const before=old.clk;
-  const capture=()=>{if(u.kind==="D")return logicValue(a.D);const j=logicValue(a.J),k=logicValue(a.K);return gate("OR",[gate("AND",[j,inverse(q)]),gate("AND",[inverse(k),q])])};
+  const capture=()=>{if(u.kind==="D")return logicValue(a.D);const j=logicValue(a.J),k=logicValue(a.K);const choices=v=>known(v)?[v]:[0,1];const possible=new Set();for(const jj of choices(j))for(const kk of choices(k))for(const qq of choices(q))possible.add(jj?(kk?1-qq:1):(kk?0:qq));return possible.size===1?[...possible][0]:"X"};
   if(old.powered&&before===1-u.edge&&clk===u.edge)q=capture();
   else if(old.powered&&before!==clk&&(!known(before)||!known(clk))&&(before===1-u.edge||clk===u.edge)){const candidate=capture();if(candidate!==q)q="X"}
  }
