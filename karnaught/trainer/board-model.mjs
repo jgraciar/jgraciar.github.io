@@ -30,6 +30,7 @@ export function validate(b){
  if(b.resistors!==undefined&&(!Array.isArray(b.resistors)||b.resistors.length>100))throw Error("Lista de resistencias no válida");
  for(const r of b.resistors??[]){if(!r||!Number.isInteger(r.ohms)||r.ohms<100||r.ohms>1000000||terminal(r.a)===terminal(r.b))throw Error("Resistencia no válida o extremos en la misma red interna");}
  if(b.external!==undefined&&(!b.external||typeof b.external!=="object"||Array.isArray(b.external)||Object.entries(b.external).some(([k,v])=>!/^EXP(?:[1-9]|1[0-8])$/.test(k)||![0,1,"Z"].includes(v))))throw Error("Estado de expansor no válido");
+ if(b.scenario!==undefined&&!["none","tank","traffic"].includes(b.scenario))throw Error("Escenario no válido");
  if(b.ttlFloatingHigh!==undefined&&typeof b.ttlFloatingHigh!=="boolean")throw Error("Opción TTL no válida");
  for(const [k,v] of Object.entries(b.inputs))if(!/^S(?:[1-9]|1[0-6])$/.test(k)||![0,1].includes(v))throw Error("Estado de entrada no válido");
  return b;
@@ -122,6 +123,9 @@ export function fromOriginal(m,title="Montaje Tourdigital"){
  const b=empty();b.title=title.slice(0,200);
  b.chips=m.chips.map(c=>{const name=originalModels[c.id];if(!name||c.y!==306||Math.abs(c.x+6-49-13*Math.round((c.x+6-49)/13))>2)throw Error("Integrado o posición original todavía sin modelo: "+c.id);return{name,col:Math.round((c.x+6-49)/13)}});
  b.wires=m.wires.map(w=>{const [a,z]=w.endpoints.map(originalHole);const color="#"+[w.color&255,(w.color>>8)&255,(w.color>>16)&255].map(n=>n.toString(16).padStart(2,"0")).join("");return{a,b:z,color}});
+ const ports=new Set(b.wires.flatMap(w=>[w.a,w.b]));
+ if(m.chips.some(c=>c.id===7076)&&m.chips.some(c=>c.id===7004)&&["EXP11","EXP13","EXP15"].every(k=>ports.has(k))){b.scenario="tank";b.ttlFloatingHigh=true;}
+ else if(m.chips.some(c=>c.id===7804)&&["EXP6","EXP7","EXP8","EXP9","EXP12","EXP13","EXP14"].every(k=>ports.has(k)))b.scenario="traffic";
  // Completar las referencias de los visualizadores integrados del entrenador original.
  for(const d of [1,2,3]){const prefix="DISP"+(d===1?"":d);if(b.wires.some(w=>[w.a,w.b].some(k=>new RegExp("^"+prefix+"[a-gp]$").test(k))))b.wires.push({a:"VCC",b:prefix+"COM",color:palette[1]})}
  validate(b);return b;

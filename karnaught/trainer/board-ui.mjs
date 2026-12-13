@@ -1,13 +1,20 @@
 import {models,msiNames,seqNames,cmosNames} from "./digital-engine.mjs";
 import {mountAnalyzer} from "./analyzer-ui.mjs";
+import {createScene,sceneInputs,sceneTick,sceneClock,sceneChange,sceneNames} from "./scenario-model.mjs";
+import {renderScene} from "./scenario-ui.mjs";
 import {empty,validate,boardCompile,boardRun,addChip,addWire,addResistor,demo,pinHole,terminal,displayState,displayTerminal} from "./board-model.mjs";
 const $=id=>document.getElementById(id);
 let b=empty(),history=[],selected=null,first=null,previous={},result=null,network=null;
+let scene=createScene(),sceneTimer=null;
+function stopScene(){if(sceneTimer!==null){clearInterval(sceneTimer);sceneTimer=null}}
+function resetScene(){stopScene();scene=createScene(b.scenario??"none")}
+function advanceScene(){if(scene.kind==="none")return;const clock=sceneClock(scene);if(timers[clock]){clearInterval(timers[clock]);delete timers[clock]};clocks[clock]=0;paint();clocks[clock]=1;paint();clocks[clock]=0;paint();scene=sceneTick(scene,state,b.power);paint()}
+function toggleScene(){if(sceneTimer!==null){stopScene();paint(false);return}stopClocks();sceneTimer=setInterval(advanceScene,scene.kind==="tank"?500:1000);paint(false)}
 const analyzer=mountAnalyzer(document.getElementById("analyzer"));
 const pressed={},clocks={CLK1:0,CLK2:0},timers={},rates={CLK1:1,CLK2:1};
 function stopClocks(){for(const k of Object.keys(timers)){clearInterval(timers[k]);delete timers[k]}clocks.CLK1=clocks.CLK2=0;updateSourceControls()}
 function note(t,bad=false){$("status").textContent=t;$("status").classList.toggle("error",bad)}
-function change(next,msg){validate(next);stopClocks();for(const k of Object.keys(pressed))delete pressed[k];history.push(b);if(history.length>60)history.shift();b=next;previous={};first=null;analyzer.clear();paint();note(msg)}
+function change(next,msg){validate(next);stopScene();stopClocks();for(const k of Object.keys(pressed))delete pressed[k];history.push(b);if(history.length>60)history.shift();b=next;resetScene();previous={};first=null;analyzer.clear();paint();note(msg)}
 function attempt(fn){try{fn()}catch(e){note(e.message,true)}}
 function button(text,fn){const x=document.createElement("button");x.type="button";x.textContent=text;x.onclick=()=>attempt(fn);return x}
 function svg(tag,attrs={},parent){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.append(e);return e}
@@ -66,10 +73,10 @@ function draw(){
  }
 }
 function paint(recalc=true){
- if(recalc){network=boardCompile(b,pressed);result=boardRun(b,previous,{pressed,clocks});previous=result.outputs;const signals={};for(const k of [...network.inputs,...network.clocks,...network.leds,...network.externalPorts,...[...network.used].filter(k=>k.startsWith("DISP"))])signals[k]=result.values[network.find(k)]??"Z";result.pins.forEach((c,i)=>c.values.forEach((v,j)=>{signals["U"+(i+1)+"."+ (j+1)]=v}));analyzer.capture(signals)}updateSourceControls();
+ if(recalc){network=boardCompile(b,pressed);result=boardRun(b,previous,{pressed,clocks,external:sceneInputs(scene)});previous=result.outputs;const signals={};for(const k of [...network.inputs,...network.clocks,...network.leds,...network.externalPorts,...[...network.used].filter(k=>k.startsWith("DISP"))])signals[k]=result.values[network.find(k)]??"Z";result.pins.forEach((c,i)=>c.values.forEach((v,j)=>{signals["U"+(i+1)+"."+ (j+1)]=v}));analyzer.capture(signals)}updateSourceControls();
  $("title").value=b.title;$("power").textContent="Alimentación: "+(b.power?"ON":"OFF");$("power").setAttribute("aria-pressed",String(b.power));$("undo").disabled=!history.length;$("move").disabled=selected===null;$("remove").disabled=selected===null;
  draw();const sw=$("switches");sw.replaceChildren();for(let i=1;i<=16;i++){const k="S"+i;const bt=button(k+" = "+(b.inputs[k]||0),()=>{b={...b,inputs:{...b.inputs,[k]:1-(b.inputs[k]||0)}};paint()});bt.setAttribute("aria-pressed",String(!!b.inputs[k]));sw.append(bt)}
- const ports=$("external");ports.replaceChildren();for(const k of network.externalPorts){const sel=document.createElement("select");sel.setAttribute("aria-label","Entrada externa "+k);for(const q of ["Z","0","1"])sel.add(new Option(k+" · "+q,q));sel.value=String(b.external?.[k]??"Z");sel.onchange=()=>{b={...b,external:{...b.external,[k]:sel.value==="Z"?"Z":Number(sel.value)}};paint()};ports.append(sel)}if(!network.externalPorts.length)ports.textContent="Sin conexiones al expansor.";$("ttl-floating").checked=!!b.ttlFloatingHigh;
+ const ports=$("external");ports.replaceChildren();for(const k of network.externalPorts){const sel=document.createElement("select");sel.setAttribute("aria-label","Entrada externa "+k);for(const q of ["Z","0","1"])sel.add(new Option(k+" · "+q,q));sel.value=String(sceneInputs(scene)[k]??b.external?.[k]??"Z");sel.disabled=Object.hasOwn(sceneInputs(scene),k);sel.title=k+" · Red: "+state(k);sel.onchange=()=>{b={...b,external:{...b.external,[k]:sel.value==="Z"?"Z":Number(sel.value)}};paint()};ports.append(sel)}if(!network.externalPorts.length)ports.textContent="Sin conexiones al expansor.";$("ttl-floating").checked=!!b.ttlFloatingHigh;$("scene-select").value=scene.kind;renderScene($("scene"),scene,state,{power:b.power,playing:sceneTimer!==null,change:(action,value)=>{scene=sceneChange(scene,action,value);paint()},tick:advanceScene,reset:()=>{resetScene();previous={};paint()},toggle:toggleScene});
  const leds=$("leds");leds.replaceChildren();for(let i=1;i<=18;i++){const k="LED"+i,v=result.leds[k]??"Z";const span=document.createElement("span");span.style.cssText="padding:5px 8px;border:1px solid #b1bac6;border-radius:14px";const dot=document.createElement("span");dot.className="swatch";dot.style.background=stateColor(v);span.append(dot,k+" "+v);leds.append(span)}
  const wires=$("wires");wires.replaceChildren();b.wires.forEach((w,i)=>{const row=document.createElement("div");row.className="list-row";const title=document.createElement("span"),swatch=document.createElement("span");swatch.className="swatch";swatch.style.background=w.color;title.append(swatch,label(w.a)+" ↔ "+label(w.b));row.append(title,button("Eliminar",()=>change({...b,wires:b.wires.filter((_,j)=>j!==i)},"Cable eliminado")));wires.append(row)});if(!b.wires.length)wires.textContent="Sin cables.";
  const resistors=$("resistors");resistors.replaceChildren();(b.resistors??[]).forEach((r,i)=>{const row=document.createElement("div");row.className="list-row";const title=document.createElement("span");title.textContent="R"+(i+1)+" · "+r.ohms+" Ω · "+label(r.a)+" ↔ "+label(r.b);row.append(title,button("Eliminar",()=>change({...b,resistors:b.resistors.filter((_,j)=>j!==i)},"Resistencia eliminada")));resistors.append(row)});if(!resistors.children.length)resistors.textContent="Sin resistencias.";
@@ -92,17 +99,18 @@ function paint(recalc=true){
 for(const n of Object.keys(models))$("chip").add(new Option(n,n));
 const cmosGroup=document.createElement("optgroup");cmosGroup.label="Puertas CMOS serie 4000";for(const n of cmosNames)cmosGroup.append(new Option(n+" · "+models[n].op,"CMOS:"+n));$("demo").append(cmosGroup);
 for(const category of [...new Set(msiNames.map(n=>models[n].category))]){const group=document.createElement("optgroup");group.label=category;for(const n of msiNames.filter(n=>models[n].category===category))group.append(new Option(n+" · "+models[n].description,"MSI:"+n));$("demo").append(group)}const seqGroup=document.createElement("optgroup");seqGroup.label="Biestables y montajes secuenciales";for(const n of seqNames.filter(n=>models[n].category==="Biestables"))seqGroup.append(new Option(n+" · "+models[n].description,"SEQ:"+n));for(const cat of ["Contadores","Registros","Memorias","ASIC Tourdigital"]){const group=document.createElement("optgroup");group.label=cat;for(const n of seqNames.filter(n=>models[n].category===cat))group.append(new Option(n+" · "+models[n].description,"SEQ:"+n));$("demo").append(group)}for(const [k,l] of [["T","Biestable T (JK)"],["DIV2","Divisor por 2 (D)"],["SHIFT2","Registro de 2 bits"],["COUNT2","Contador asíncrono de 2 bits"]])seqGroup.append(new Option(l,k));$("demo").append(seqGroup);$("chip").value="74LS08";
+$("scene-select").onchange=()=>attempt(()=>change({...b,scenario:$("scene-select").value},"Escenario cambiado"));
 $("ttl-floating").onchange=()=>{b={...b,ttlFloatingHigh:$("ttl-floating").checked};previous={};paint()};
 $("title").onchange=()=>attempt(()=>change({...b,title:$("title").value},"Nombre actualizado"));
 $("demo").onchange=()=>attempt(()=>{if(!$("demo").value)return;selected=null;change(demo($("demo").value),"Ejemplo cargado; modifica las entradas para comprobarlo.");$("demo").value=""});
 $("new").onclick=()=>attempt(()=>{selected=null;change(empty(),"Montaje nuevo")});
-$("undo").onclick=()=>attempt(()=>{if(!history.length)return;stopClocks();for(const k of Object.keys(pressed))delete pressed[k];b=history.pop();previous={};selected=null;first=null;analyzer.clear();paint();note("Operación deshecha.")});
+$("undo").onclick=()=>attempt(()=>{if(!history.length)return;stopClocks();for(const k of Object.keys(pressed))delete pressed[k];b=history.pop();resetScene();previous={};selected=null;first=null;analyzer.clear();paint();note("Operación deshecha.")});
 $("addchip").onclick=()=>attempt(()=>{const next=addChip(b,$("chip").value,Number($("column").value)-1);selected=next.chips.length-1;change(next,"Integrado colocado.")});
 $("move").onclick=()=>attempt(()=>{if(selected===null)return;const next={...b,chips:b.chips.map((c,i)=>i===selected?{...c,col:Number($("column").value)-1}:c)};change(next,"Integrado movido. Los cables permanecen en sus orificios.")});
 $("remove").onclick=()=>attempt(()=>{if(selected===null)return;const next={...b,chips:b.chips.filter((_,i)=>i!==selected)};selected=null;change(next,"Integrado retirado.")});
 $("tool").onchange=()=>{first=null;draw();note("Herramienta: "+($("tool").value==="resistor"?"resistencia":"cable"))};
 $("cancel").onclick=()=>{first=null;draw();note("Conexión cancelada.")};$("labels").onchange=draw;
-$("power").onclick=()=>attempt(()=>{b={...b,power:!b.power};if(!b.power)stopClocks();previous={};paint()});$("reset").onclick=()=>{stopClocks();for(const k of Object.keys(pressed))delete pressed[k];b={...b,inputs:{}};previous={};paint();note("Entradas a 0 y estados internos reiniciados.")};
+$("power").onclick=()=>attempt(()=>{b={...b,power:!b.power};if(!b.power){stopScene();stopClocks()}previous={};paint()});$("reset").onclick=()=>{stopScene();resetScene();stopClocks();for(const k of Object.keys(pressed))delete pressed[k];b={...b,inputs:{}};previous={};paint();note("Entradas a 0 y estados internos reiniciados.")};
 $("save").onclick=()=>attempt(()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=(b.title.replace(/[^a-z0-9áéíóúñ_-]+/gi,"_")||"montaje")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("open").onclick=()=>$("file").click();$("file").onchange=async()=>{try{const f=$("file").files[0];if(!f)return;if(f.size>1000000)throw Error("Archivo demasiado grande");const next=validate(JSON.parse(await f.text()));selected=null;change(next,"Montaje abierto.")}catch(e){note(e.message,true)}finally{$("file").value=""}};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){first=null;draw();note("Conexión cancelada.")}});
@@ -116,7 +124,7 @@ for(let i=1;i<=4;i++){const k="P"+i,bt=button(k+" abierto",()=>{});bt.id="source
  bt.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();bt.setPointerCapture(e.pointerId);press(k)};bt.onpointerup=()=>release(k);bt.onpointercancel=()=>release(k);bt.onlostpointercapture=()=>release(k);
  bt.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();press(k)}};bt.onkeyup=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();release(k)}};bt.onblur=()=>release(k);$("buttons").append(bt)
 }
-function startClock(k){timers[k]=setInterval(()=>{clocks[k]^=1;paint()},500/rates[k]);updateSourceControls()}
+function startClock(k){stopScene();timers[k]=setInterval(()=>{clocks[k]^=1;paint()},500/rates[k]);updateSourceControls()}
 for(const k of ["CLK1","CLK2"]){const group=document.createElement("div");group.className="tools";const step=button(k+" = 0",()=>{clocks[k]^=1;paint()});step.id="source-"+k;const run=button("Arrancar",()=>{if(timers[k]){clearInterval(timers[k]);delete timers[k];updateSourceControls()}else startClock(k)});run.id="run-"+k;
  const hz=document.createElement("select");hz.setAttribute("aria-label","Frecuencia "+k);for(const v of [.25,.5,1,2,5,10])hz.add(new Option(v+" Hz",v));hz.value="1";hz.onchange=()=>{rates[k]=Number(hz.value);if(timers[k]){clearInterval(timers[k]);startClock(k)}};group.append(step,hz,run);$("clocks").append(group)}
 window.addEventListener("blur",()=>{for(const k of Object.keys(pressed))release(k)});
