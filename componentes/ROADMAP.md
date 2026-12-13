@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.33.
+Última actualización: versión 0.34.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -62,6 +62,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.34
+- Se han tratado los 49 registros de semiconductores que estaban pendientes: 48 contrastados al menos en referencia, patillaje o polaridad y los parámetros publicados que se han podido comprobar, y uno restringido por falta de confirmación (MMBT3904 / 1A, no se confunde con MMBT3904L / 1AM). Base de 220 registros: 181 revisados en v0.32–0.34, 38 con revisión previa anotada, 1 restringido. No se declaran verificados los campos omitidos, ni se afirma revisión exhaustiva de todas las fichas de pasivos. Se conservan las tareas de cobertura y revisión de fuentes.
+- Fuentes: ST DocID7475 rev. 11 y DS2114 rev. 11; onsemi 2N3904/D y MMBT3904LT1/D; Vishay 81857 y 88503; Infineon IRLZ44NPbF; fichas Kingbright individuales, Worldsemi WS2812B-V5/W y TI SDLS111/SCHS072B. Se señalan las discrepancias internas de IGT del sufijo C de ST. Corregido marcado Vishay V4148 y condiciones de RDS(on) del IRLZ44N; retirados valores no revalidados en las fichas ópticas. 627 comprobaciones de integridad y búsqueda, motores de evaluación intactos.
+- Inicio de la fase siguiente: fichero reproducible componentes/regression.cjs (Node.js, sin dependencias), ejecutado sobre el código del repositorio en un motor JS con 8.564 comprobaciones superadas: 631 marcados, 1.964 alterna y fasores, 270 divisores/LED, 282 transitorios y magnéticos, 5.131 redes/sensores y 286 integridad/catálogo/atlas. Las pruebas son numéricas y estructurales, no verifican fichas de catálogo ni simulan el DOM o un navegador. Se mantiene la comprobación en escritorio/móvil y despliegue; acceso público no disponible desde el entorno de revisión. Próxima prioridad: funcionalidad, errores de interfaz, navegación y validación visual, manteniendo las tareas de fuentes técnicas y marcados abiertas. Fotografías y exámenes aplazados.
 
 ### v0.33
 - Auditoría de 24 referencias existentes y dos nuevas, contrastadas con fichas oficiales Nexperia. BAV99 y BAV99W: fichas de 01-07-2022, tablas 1–5, patillajes, marcados y límites diferenciados de corriente según número de diodos cargados. BAS16: documento BAS16_SER rev. 6 de 24-09-2014, tablas 1–5, ocho referencias revisadas y BAS16VV/BAS16VY añadidas, con seis terminales y tres diodos aislados. Diagramas internos de dos diodos en serie y tres independientes.
