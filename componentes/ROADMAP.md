@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.11.
+Última actualización: versión 0.12.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -60,6 +60,13 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.12
+- Base de semiconductores ampliada de 68 a 102 referencias (+22 Zener, +4 BJT, +5 diodos de conmutación, +3 LED). 98 registros con asignaciones de terminales; los LED se identifican por referencia comercial y los valores Vf mínimos y patillajes quedan pendientes de ficha exacta.
+- Revisión de patillajes y marcados BAS16/BAV99, BC847/BC856/BC857/BC858, BZX84-Q y 2N3904. Diferenciación entre códigos parciales y caracteres de planta. Marcado histórico MMBT3904 1A mantenido como referencia no confirmada, no como identificación automática.
+- Generación inversa de marcados: códigos compactos de condensadores y alternativas de baja resistencia; solo se devuelven códigos que reproducen el valor al decodificarlos con su perfil. Corrección de validación de cifras en la generación de bandas.
+- 880 comprobaciones automatizadas, incluidas 711 verificaciones de ida y vuelta de marcados; sintaxis JavaScript válida.
+- Se mantienen todas las tareas pendientes, en particular ampliaciones por fabricante, cobertura histórica y validación visual y despliegue. Los registros nuevos de LED no acreditan todavía la cobertura completa de esta familia.
 
 ### v0.11
 - Buscador de semiconductores ampliado de 36 a 68 referencias: 3 MOSFET, 6 SCR y 23 TRIAC adicionales. Marcados y referencias comerciales diferenciados cuando corresponde; fuentes Nexperia, Infineon y STMicroelectronics.
