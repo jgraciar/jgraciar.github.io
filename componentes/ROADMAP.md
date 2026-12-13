@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.24.
+Última actualización: versión 0.25.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -62,6 +62,13 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.25
+- Nuevos perfiles explícitos para resistencias numéricas de tres y cuatro cifras, RKM y ejemplos históricos Vishay WSL/WSK y WSLS2512, documento 30327, revisión 22-05-2023. Se distingue el significado de 015 en ambos sistemas y el código de estabilidad G/H de la tolerancia inicial. No se presupone que los componentes actuales lleven esos marcados.
+- Perfil de marcado láser de condensadores RF Kyocera AVX ATC 600S, con tabla de valores estándar y distinción de mayúsculas/minúsculas. Se distingue A9=0,1 pF de la interpretación del perfil compacto genérico.
+- Comparador de interpretaciones de códigos, con selección de perfil y enlaces a fuentes de los nuevos perfiles específicos. Lectura directa de condensadores con distinción explícita CA/CC si la inscripción la incluye. Se evita deducir el tipo de tensión si no está indicado.
+- Acceso contextual desde el atlas al modo de código y forma del encapsulado correspondiente; acceso al perfil de mica en modo bandas.
+- 102 comprobaciones automatizadas de marcados y conservación de motores de evaluación; sintaxis válida, no se ha comprobado la interfaz en navegador. Fotografías y exámenes siguen aplazados; todas las tareas pendientes se conservan.
 
 ### v0.24
 - Atlas local de 46 ilustraciones vectoriales generadas de componentes, con formas específicas, terminales, materiales, sombreado, perspectiva y reflejos. Sin recursos fotográficos externos en el atlas; se declara que las imágenes son ilustraciones, no fotografías ni dibujos a escala. Filtros de familia y búsqueda, acceso directo al calculador correspondiente y vistas contextuales en 19 secciones.
