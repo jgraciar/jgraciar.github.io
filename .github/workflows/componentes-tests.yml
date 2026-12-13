@@ -24,9 +24,19 @@ jobs:
       - run: node componentes/regression.cjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1
       - run: npx playwright install --with-deps chromium
+      - name: Instalar LibreOffice y utilidades PDF
+        if: github.event_name != 'workflow_run'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer poppler-utils
       - name: Validar aplicación local
         if: github.event_name != 'workflow_run'
-        run: node componentes/browser-test.mjs
+        run: node componentes/browser-test.mjs --office
       - name: Validar aplicación publicada
         if: github.event_name == 'workflow_run'
         run: node componentes/browser-test.mjs --deployed
+      - name: Conservar documentos y capturas de prueba
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: componentes-validacion
+          path: componentes-test-output
+          if-no-files-found: ignore
