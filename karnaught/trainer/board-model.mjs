@@ -40,7 +40,7 @@ export function addResistor(b,a,z,ohms){return validate({...b,resistors:[...(b.r
 export function addChip(b,name,col){return validate({...b,chips:[...b.chips,{name,col}]})}
 export function addWire(b,a,z,color){if(a===z)throw Error("Selecciona dos orificios distintos");if(b.wires.some(w=>w.a===a&&w.b===z||w.a===z&&w.b===a))throw Error("Ya existe ese cable");return validate({...b,wires:[...b.wires,{a,b:z,color}]})}
 export function originalHole(n){
- if(n>=343&&n<=662)return "U"+Math.floor((n-343)/5)+"."+((n-343)%5);
+ if(n>=344&&n<=663)return "U"+Math.floor((n-344)/5)+"."+((n-344)%5);
  if(n>=664&&n<=978)return "L"+Math.floor((n-664)/5)+"."+((n-664)%5);
  if(n>=99&&n<=338)return "R"+Math.floor((n-99)/60)+"."+((n-99)%60);
  const k=socket(n);terminal(k);return k;

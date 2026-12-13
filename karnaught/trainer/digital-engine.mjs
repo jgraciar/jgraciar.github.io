@@ -704,7 +704,8 @@ export function gate(op,inputs,groups){
 export function resolve(drivers){const a=drivers.filter(x=>x!=="Z");if(!a.length)return"Z";if(a.includes("X")||a.some(x=>x!==a[0]))return"X";return a[0]}
 export function socket(n){
  if(!Number.isInteger(n))throw Error("Terminal inválido");
- if(n>=343&&n<=662)return"U"+Math.floor((n-343)/5);
+ // Comprobado contra las coordenadas de los 149 originales 0.9.5.
+ if(n>=344&&n<=663)return"U"+Math.floor((n-344)/5);
  // Los archivos que usan 10 Hz conectan 979 a x≈790, y≈490.
  // Los contactos 982–999 corresponden al expansor de 18 pines (fig. 6).
  if(n>=979&&n<=981)return"CLK2";
