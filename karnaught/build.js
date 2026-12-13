@@ -1,0 +1,1 @@
+const fs=require('node:fs');const path=require('node:path');process.chdir(__dirname);fs.writeFileSync('index.html',fs.readFileSync('index.template','utf8').replace('/*__SOLVER__*/',()=>fs.readFileSync('solver.js','utf8')).replace('/*__UI__*/',()=>fs.readFileSync('ui.js','utf8')));
