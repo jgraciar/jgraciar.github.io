@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.17.
+Última actualización: versión 0.18.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -60,6 +60,14 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.18
+- Condensadores variables y ajustables: nueve perfiles Vishay BFC2 808, documento 28527, con código comercial, color de base, dieléctrico y límites de cobertura garantizada de ajuste. Modelo lineal genérico y cálculo de resonancia LC; no se confunde el modelo con una curva real de ajuste.
+- Supercondensadores KEMET FYD: ocho referencias de 5,5 V CC, capacidades de carga y descarga diferenciadas, ESR a 1 kHz y corriente máxima a los 30 min según tabla de catálogo. Cálculo de asociación ideal de unidades idénticas y energía, sin validar reparto de tensión real ni extrapolar ESR a continua.
+- Condensadores permanentes de motor TDK B32332: diez referencias de 450 V CA, tolerancia ±5 %, clase S2, cálculo de reactancia, intensidad y potencia reactiva. No dimensiona el condensador para un motor concreto ni modela arranque intermitente.
+- Simulador RC de primer orden con escalón de tensión, condiciones iniciales, curvas Uc e intensidad, constante de tiempo, carga, energía, potencia en R y tiempo hasta tensión objetivo. Ejercicios de carga y descarga alternados.
+- Nueva modalidad de examen GB/GM/GS de condensadores especiales y RC, como contenido complementario pendiente de contrastar CE individual. 3.781 comprobaciones iniciales con 260 exámenes y 3.250 preguntas; 20 exámenes y 250 preguntas adicionales tras corregir alternancia de carga/descarga. Sintaxis válida; pruebas en navegador real pendientes.
+- 27 perfiles adicionales en catálogos específicos, sin modificar los 113 registros del buscador de semiconductores. Se conservan las 17 tareas anteriores; no se considera completa la cobertura de marcados, fabricantes o condensadores de arranque. Continúan pendientes las fotografías, validación visual y despliegue.
 
 ### v0.17
 - Potenciómetros, trimmers y reóstatos: perfiles Bourns 3296 (19 códigos estándar) y PTV09 (10 códigos estándar), perfil genérico RKM, ley lineal y aproximaciones logarítmica e inversa con fracción configurable a mitad de recorrido, divisor cargado, tensiones y disipación. Los modelos ideales no representan curvas exactas ni límites de cursor.
