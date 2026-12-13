@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.16.
+Última actualización: versión 0.17.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -60,6 +60,13 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.17
+- Potenciómetros, trimmers y reóstatos: perfiles Bourns 3296 (19 códigos estándar) y PTV09 (10 códigos estándar), perfil genérico RKM, ley lineal y aproximaciones logarítmica e inversa con fracción configurable a mitad de recorrido, divisor cargado, tensiones y disipación. Los modelos ideales no representan curvas exactas ni límites de cursor.
+- Resistencias fusibles Vishay NFR25/NFR25H: tolerancia del 5 %, potencia P70 y tensión de trabajo, cálculo de corriente y disipación nominales, sin predecir fusión ni identificar tecnología solo por colores.
+- PPTC Littelfuse RXEF de 72 V: siete referencias, tablas de I_H en función de temperatura, I_T y tiempo de disparo bajo condiciones de ensayo, resistencia inicial y posterior al disparo. Interpolación de I_H identificada; no se extrapola tiempo de disparo ni se garantiza protección de la instalación.
+- Exámenes de potenciómetros y protecciones para GB, GM y GS como actividad complementaria pendiente de contrastar CE individual. 3.592 comprobaciones automatizadas, incluidas 3.000 preguntas en 240 exámenes. Sintaxis válida; no se ha probado la interfaz en navegador real.
+- Se conservan las 17 tareas previas. Continúan pendientes la ampliación de marcados pasivos e históricos, documentación de fabricantes, fotografías, currículo, pruebas visuales y despliegue. Los perfiles de estas nuevas familias no se consideran exhaustivos.
 
 ### v0.16
 - Nueva sección de resistencias dependientes de temperatura, iluminancia y tensión. NTC Vishay NTCLE100E3: siete valores R25, código comercial, B25/85 y tolerancias; curva aproximada por modelo beta de 0–85 °C y divisor resistivo.
