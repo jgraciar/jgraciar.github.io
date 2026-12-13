@@ -66,12 +66,26 @@ async function check(url, viewport) {
       assert.equal(await card.locator('[data-contact]').count(),3);
       await page.locator('#visSearch').fill('');
       await page.locator('#visFamily').selectOption('');
-      assert.equal(await page.locator('#visGrid .vis-card').count(),72);
+      assert.equal(await page.locator('#visGrid .vis-card').count(),77);
       await page.locator('#pkgfilter').selectOption('s');
       await page.locator('#pkgView').selectOption('flat');
       assert.ok(await page.locator('#pkgs svg[aria-label*="dibujo esquemático"]').count()>20);
       await page.locator('#pkgView').selectOption('real');
       await page.locator('#pkgfilter').selectOption('');
+    });
+    await record('Atlas: revisión de todas las ilustraciones y familias',async()=>{
+      await page.locator('#visSearch').fill('');
+      const seen=new Set();
+      for(const family of ['r','c','l','s','p']){
+        await page.locator('#visFamily').selectOption(family);
+        const cards=page.locator('#visGrid .vis-card');
+        assert.ok(await cards.count()>0);
+        const checks=await cards.evaluateAll(nodes=>nodes.map(n=>{const svg=n.querySelector('svg'),v=svg?.viewBox?.baseVal;return {name:n.querySelector('h3')?.textContent,ok:!!v&&v.width>0&&v.height>0&&svg.getBoundingClientRect().width>0&&!!svg.querySelector('g')&&!!svg.getAttribute('aria-label')&&!/undefined|NaN/.test(svg.outerHTML)}}));
+        for(const c of checks){assert.ok(c.ok,c.name);assert.ok(!seen.has(c.name),c.name);seen.add(c.name);}
+        await page.locator('#visGrid').screenshot({path:join(output,'atlas-'+family+'.png'),timeout:30000});
+      }
+      assert.equal(seen.size,77);
+      await page.locator('#visFamily').selectOption('');
     });
     await record('LED: resultado cambia con la tensión', async () => {
       const before = await page.locator('#ledresult').innerText();

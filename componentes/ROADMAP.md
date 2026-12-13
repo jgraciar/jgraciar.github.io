@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.37.
+Última actualización: versión 0.38.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -72,6 +72,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.38 — potencia, encapsulados y revisión visual
+- Atlas ampliado de 72 a 77 ilustraciones: DPAK, TO-247, SMB, SMC y SO16. Ocho perfiles dimensionales adicionales (20 en total), conforme a las fichas Nexperia SOT78, SOT404, SOD1001-1, SOT428, SOT429, SOD1002-1, SOD1003-1 y SOT109-1. Dimensiones de esos perfiles concretos, no universales. Fuentes: https://www.nexperia.com/packages/ (enlaces individuales en cada ficha).
+- v0.37 validada y publicada en ejecución 49143642648. Regresión v0.38: 8820 comprobaciones superadas. Nueva prueba Chromium de las 77 ilustraciones por familia, con capturas en ambos tamaños de pantalla; pendiente ejecutar y examinar resultados. Fase 2 abierta. No se modifican fotografías ni evaluación.
+
 
 ### v0.37 — dimensiones y vistas inferiores
 - Doce perfiles de encapsulados con dimensiones de cuerpo y número de contactos contrastados en páginas de Nexperia. Las vistas inferiores DFN1006-2 (SOD882) y DFN1006-3 (SOT883) reproducen la disposición relativa de dos y tres contactos a partir de sus planos de 20/05/2022, p. 2; no asignan funciones eléctricas ni sustituyen la huella de montaje. Dimensiones no a escala en el dibujo. Fuentes: https://assets.nexperia.com/documents/package-information/SOD882.pdf y https://assets.nexperia.com/documents/package-information/SOT883.pdf y enlaces individuales a las páginas de encapsulados.
