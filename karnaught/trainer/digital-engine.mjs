@@ -89,21 +89,22 @@ msi("352","Multiplexores","Doble 4:1 con salidas inversoras",
  [...numbered([6,5,4,3],"1D"),...numbered([10,11,12,13],"2D"),[14,"S0"],[2,"S1"],[1,"/1G"],[15,"/2G"]],[[7,"/1Y"],[9,"/2Y"]],
  a=>{const k=bits(a.slice(8,10));return [a[10]?1:1-a[k],a[11]?1:1-a[4+k]]});
 
-// SDLS111: 74LS47. BI/RBO como entrada BI; cascada RBO pendiente.
+// SDLS111, tabla T1, p. 3: BI/RBO bidireccional con colector abierto.
 const glyphs=["abcdef","bc","abdeg","abcdg","bcfg","acdfg","cdefg","abc","abcdefg","abcfg","deg","cdg","bfg","adfg","defg",""];
-msi("47","Decodificadores","BCD a siete segmentos, colector abierto; BI/RBO solo entrada",
+msi("47","Decodificadores","BCD a siete segmentos, colector abierto y supresión de ceros en cascada",
  [[7,"A"],[1,"B"],[2,"C"],[6,"D"],[3,"/LT"],[4,"/BI"],[5,"/RBI"]],numbered([13,12,11,10,9,15,14],"/seg"),
  a=>{const n=bits(a.slice(0,4)),lit=!a[5]?"":!a[4]?"abcdefg":!a[6]&&n===0?"":glyphs[n];return [..."abcdefg"].map(k=>+!lit.includes(k))});
 models["74LS47"].groups.forEach(g=>{g.openCollector=true;g.pullHigh=[4,5,6]});
 models["74LS47"].outputs.forEach((p,i)=>models["74LS47"].labels[p]="/"+ "abcdefg"[i]);
 // TI SDLS083, tabla T1. La fuente de 247 incluye los trazos superior del 6 e inferior del 9.
-// BI/RBO se conserva como entrada de inhibición; salida de cascada pendiente.
+// BI/RBO: el pin 4 recibe BI y conduce a nivel bajo cuando se activa RBO.
 const glyphs247=["abcdef","bc","abdeg","abcdg","bcfg","acdfg","acdefg","abc","abcdefg","abcdfg","deg","cdg","bfg","adfg","defg",""];
 msi("247","Decodificadores","BCD a siete segmentos; 6 y 9 completos; colector abierto",
  [[7,"A"],[1,"B"],[2,"C"],[6,"D"],[3,"/LT"],[4,"/BI"],[5,"/RBI"]],numbered([13,12,11,10,9,15,14],"/seg"),
  a=>{const n=bits(a.slice(0,4)),lit=!a[5]?"":!a[4]?"abcdefg":!a[6]&&n===0?"":glyphs247[n];return [..."abcdefg"].map(k=>+!lit.includes(k))});
 models["74LS247"].groups.forEach(g=>{g.openCollector=true;g.pullHigh=[4,5,6]});
 models["74LS247"].outputs.forEach((p,i)=>models["74LS247"].labels[p]="/"+ "abcdefg"[i]);
+for(const name of ["74LS47","74LS247"]){models[name].rbo=true;models[name].labels[4]="/BI/RBO";}
 
 // Biestables ideales. Pinout y función: TI SDLS119, SDLS011, SDLS093.
 // El reloj se evalúa tras estabilizar la lógica combinacional de cada ciclo delta.
@@ -689,6 +690,8 @@ export function stepSequential(u,a,old={},powered=true){
 
 export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670",7377:"74LS377",7378:"74LS378",7379:"74LS379",7075:"74LS75",7077:"7477",7298:"74LS298",7259:"74LS259",7352:"74LS352",7247:"74LS247",7137:"74LS137",7256:"74LS256",7168:"74LS168",7169:"74LS169",7109:"74LS109",7113:"74LS113",7114:"74LS114",7290:"74LS290",7293:"74LS293",7490:"74LS490",7196:"74LS196",7197:"74LS197",7669:"74LS669",7195:"74LS195",7095:"74LS95",7375:"74LS375",7398:"74LS398",7399:"74LS399",7801:"74801",7802:"74802",7803:"74803",7804:"74804"};
 export function gate(op,inputs,groups){
+ // RBO no depende de la lectura de su propio pin BI. Así se evita una realimentación ficticia.
+ if(op==="RBO"){const a=inputs.map((v,i)=>i>=4&&v==="Z"?1:v),active=gate("AND",[a[4],gate("NOR",[...a.slice(0,4),a[5]])]);return active===1?0:active===0?"Z":"X"}
  if(op==="MSI"){if(groups.pullHigh)inputs=inputs.map((v,i)=>v==="Z"&&groups.pullHigh.includes(i)?1:v);let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return groups.openCollector&&first===1?"Z":first;}
 
  if(op==="AOI"){if(!groups||groups.reduce((a,b)=>a+b,0)!==inputs.length)throw Error("Grupos AOI incorrectos");let i=0;return gate("NOR",groups.map(n=>{const q=gate("AND",inputs.slice(i,i+n));i+=n;return q}));}
@@ -745,6 +748,7 @@ export function compile(m){
  const leds=[...used].filter(k=>/^LED\d+$/.test(k)).sort((a,b)=>+a.slice(3)-+b.slice(3));
  const unknown=[...used].filter(k=>/^N/.test(k));
  const gates=chips.flatMap(c=>c.spec.pins.map((g,i)=>({chip:c.index,key:c.index+":"+i,op:c.spec.op,groups:c.spec.groups?.[i],family:c.spec.family,inputs:g.slice(0,-1).map(p=>find(c.pins[p])),out:find(c.pins[g.at(-1)]),vcc:find(c.pins[c.spec.vcc]),gnd:find(c.pins[c.spec.gnd])})));
+ for(const c of chips.filter(c=>c.spec.rbo))gates.push({chip:c.index,key:c.index+":RBO",op:"RBO",family:c.spec.family,inputs:[7,1,2,6,3,5].map(p=>find(c.pins[p])),out:find(c.pins[4]),vcc:find(c.pins[c.spec.vcc]),gnd:find(c.pins[c.spec.gnd])});
  const sequential=chips.flatMap(c=>(c.spec.units??[]).map((u,i)=>({key:c.index+":"+i,chip:c.index,spec:u,family:c.spec.family,inputs:Object.fromEntries(Object.entries(u.in).map(([k,p])=>[k,find(c.pins[p])])),outputs:Object.fromEntries(Object.entries(u.out).map(([k,p])=>[k,find(c.pins[p])])),vcc:find(c.pins[c.spec.vcc]),gnd:find(c.pins[c.spec.gnd])})));
  const nets=[...new Set([...parent.keys()].map(find))];
  return {chips,gates,nets,inputs,leds,unknown,find,used,resistors,clocks,sequential,originalDisplays,externalPorts};

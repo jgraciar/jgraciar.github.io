@@ -177,6 +177,22 @@ export function demo(kind="AND"){
   return b;
  }
 
+ if(kind==="BLANKDISPLAY"){
+  let b=empty();b.title="Supresión de ceros a la izquierda · 74LS47";
+  for(let i=0;i<3;i++)b=addChip(b,"74LS47",5+i*14);
+  const p=(i,n)=>pinHole(b.chips[i],n),wire=(a,z,c=palette[0])=>{b=addWire(b,a,z,c)};
+  const dec=models["74LS47"];
+  for(let i=0;i<3;i++){
+   wire("VCC",p(i,16),palette[1]);wire("GND",p(i,8),palette[5]);wire("VCC",p(i,3),palette[1]);
+   dec.inputs.slice(0,4).forEach((n,j)=>wire("S"+(4*i+j+1),p(i,n)));
+   b=addResistor(b,"VCC",p(i,4),4700);
+   wire("VCC",displayTerminal(i+1,"COM"),palette[1]);dec.outputs.forEach((n,j)=>wire(p(i,n),displayTerminal(i+1,"abcdefg"[j]),palette[2]));
+  }
+  wire("GND",p(2,5));wire(p(2,4),p(1,5));wire("VCC",p(0,5));
+  // Unidades siempre visibles, incluso para el número 000.
+  wire(p(1,4),"LED1");
+  return b;
+ }
  if(kind==="DISPLAY47"||kind==="COUNTDISPLAY"){
   let b=addChip(empty(),"74LS47",26);b.title="74LS47 · visualizador de ánodo común";
   if(kind==="COUNTDISPLAY"){b=addChip(b,"74LS160",10);b.title="Contador decimal y visualizador";}
@@ -204,7 +220,7 @@ export function demo(kind="AND"){
   }
   return b;
  }
- if(kind.startsWith("MSI:")){const name=kind.slice(4);if(!msiNames.includes(name))throw Error("Ejemplo desconocido");const s=models[name];let b=addChip(empty(),name,10);b.title=name+" · "+s.description;const p=n=>pinHole(b.chips[0],n);b=addWire(b,"VCC",p(s.vcc),palette[1]);b=addWire(b,"GND",p(s.gnd),palette[5]);s.inputs.forEach((n,i)=>{b=addWire(b,"S"+(i+1),p(n),palette[0]);if(s.labels[n]?.startsWith("/I")&&!s.labels[n]?.startsWith("/EI"))b.inputs["S"+(i+1)]=1});s.outputs.forEach((n,i)=>{b=addWire(b,p(n),"LED"+(i+1),palette[2])});if(name==="74LS85")b.inputs.S11=1;if(name==="74LS47"||name==="74LS247")for(const i of [5,6,7])b.inputs["S"+i]=1;return b;}
+ if(kind.startsWith("MSI:")){const name=kind.slice(4);if(!msiNames.includes(name))throw Error("Ejemplo desconocido");const s=models[name];let b=addChip(empty(),name,10);b.title=name+" · "+s.description;const p=n=>pinHole(b.chips[0],n);b=addWire(b,"VCC",p(s.vcc),palette[1]);b=addWire(b,"GND",p(s.gnd),palette[5]);s.inputs.forEach((n,i)=>{if(s.rbo&&n===4)b=addResistor(b,"S"+(i+1),p(n),4700);else b=addWire(b,"S"+(i+1),p(n),palette[0]);if(s.labels[n]?.startsWith("/I")&&!s.labels[n]?.startsWith("/EI"))b.inputs["S"+(i+1)]=1});s.outputs.forEach((n,i)=>{b=addWire(b,p(n),"LED"+(i+1),palette[2])});if(name==="74LS85")b.inputs.S11=1;if(name==="74LS47"||name==="74LS247")for(const i of [5,6,7])b.inputs["S"+i]=1;return b;}
  let b=empty();const names={AND:"74LS08",NAND:"74LS00",OR:"74LS32",XOR:"74LS86",NOT:"74LS04",CMOS:"CD4071B",NOR:"74LS02",MAJ:"74LS08",PULL:"74HC08",PULLUP:"74HC04",CLOCK:"74HC04"};
  if(!Object.hasOwn(names,kind))throw Error("Ejemplo desconocido");
  b.title=({MAJ:"Mayoría de tres entradas",PULL:"Pulsador con pull-down de 10 kΩ",PULLUP:"Pulsador con pull-up de 10 kΩ",CLOCK:"Inversor con reloj"})[kind]??kind+" · "+names[kind];b=addChip(b,names[kind],10);

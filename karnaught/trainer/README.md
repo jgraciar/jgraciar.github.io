@@ -14,7 +14,7 @@ Biblioteca de 152 montajes Tourdigital (149 de GRISEL 0.9.5, 2 de Oscar Botero 0
 
 La clasificación «Editable» comprueba disponibilidad del modelo y conversión, no certifica el funcionamiento eléctrico ni la identidad temporal con Tourdigital. En el catálogo actual hay 150 editables y 2 parciales (74804 y 74804conEscenario). Se conserva la advertencia del comportamiento provisional del 74804; el 74803 se ha reconstruido a partir del montaje original. Los escenarios usan tiempos y caudales didácticos. El formato 0.9.7 admite los patrones de módulo y terminal observados en los tres archivos disponibles, no cualquier variante futura.
 
-Modelo digital ideal 0, 1, X, Z. No calcula voltaje, corriente, propagación, fan-out ni umbrales; las resistencias solo propagan niveles débiles. La salida BI/RBO de los 7447/74247 no implementa todavía la supresión de ceros en cascada. El 7455 no incluye sus terminales de expansión. Las pruebas de equivalencia de archivos no sustituyen una comparación con el ejecutable original.
+Modelo digital ideal 0, 1, X, Z. No calcula voltaje, corriente, propagación, fan-out ni umbrales; las resistencias solo propagan niveles débiles. Los modelos 74LS47/74LS247 incluyen BI/RBO con colector abierto y supresión de ceros en cascada. Una conexión directa de RBO activo a +5 V se diagnostica como conflicto; utiliza una resistencia de polarización. El 7455 no incluye sus terminales de expansión. Las pruebas de equivalencia de archivos no sustituyen una comparación con el ejecutable original.
 
 ## Validación
 
