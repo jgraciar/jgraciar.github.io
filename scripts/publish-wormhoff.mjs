@@ -51,3 +51,12 @@ assert(readFileSync(join(karnaughtDestination,"index.html")).equals(
   readFileSync(join(karnaughtSource,"index.html"))),
   "No se ha publicado correctamente Karnaught");
 console.log("OK: /karnaught/ incorporado a GitHub Pages");
+
+// Incluir el entrenador digital en el mismo sitio estático.
+const trainerSource=join(karnaughtSource,"trainer");
+const trainerDest=join(karnaughtDestination,"trainer");
+assert(existsSync(join(trainerSource,"index.html"))&&existsSync(join(trainerSource,"catalog.json")),"Falta el entrenador digital");
+cpSync(trainerSource,trainerDest,{recursive:true});
+assert(existsSync(join(trainerDest,"trainer.mjs"))&&existsSync(join(trainerDest,"examples","PuertasBasicas.json")),"Publicación del entrenador incompleta");
+await import(new URL("file://"+join(trainerDest,"test.mjs")));
+console.log("OK: /karnaught/trainer/ incorporado a GitHub Pages");
