@@ -108,7 +108,7 @@ export function demo(kind="AND"){
   const s=models[name];let b=addChip(empty(),name,10);b.title=({T:"Biestable T con JK",DIV2:"Divisor por dos con D",SHIFT2:"Registro de desplazamiento de 2 bits",COUNT2:"Contador asíncrono de 2 bits"})[kind]??name+" · "+s.description;
   const p=n=>pinHole(b.chips[0],n);const wire=(a,z,c=palette[0])=>{b=addWire(b,a,z,c)};
   wire("VCC",p(s.vcc),palette[1]);wire("GND",p(s.gnd),palette[5]);
-  if(kind.startsWith("SEQ:")){let i=0,j=0;for(const u of s.units){for(const [k,n] of Object.entries(u.in)){if(k==="CLK"||k==="CKA"){wire("CLK"+(s.units.indexOf(u)+1),p(n));continue}if(k==="CKB"&&u.kind==="RIPPLE"){wire(p(u.out.QA),p(n));continue}const sw="S"+(++i);wire(sw,p(n));if(k.startsWith("/")||k==="ENP"||k==="ENT"||k==="UP"||k==="DOWN"||k==="R01"||k==="R02"||k==="CLR")b.inputs[sw]=1}for(const n of Object.values(u.out))wire(p(n),"LED"+(++j),palette[2])}}
+  if(kind.startsWith("SEQ:")){let i=0,j=0;for(const u of s.units){for(const [k,n] of Object.entries(u.in)){if(k==="CLK"||k==="CKA"){wire("CLK"+(s.units.indexOf(u)+1),p(n));continue}if(k==="CKB"&&u.kind==="RIPPLE"){wire(p(u.out.QA),p(n));continue}const sw="S"+(++i);wire(sw,p(n));if(k.startsWith("/")||k==="ENP"||k==="ENT"||k==="UP"||(k==="DOWN"&&u.kind!=="DIRECTION")||k==="R01"||k==="R02"||k==="CLR")b.inputs[sw]=1}for(const n of Object.values(u.out))wire(p(n),"LED"+(++j),palette[2])}}
   else {const u=s.units[0],v=s.units[1];wire("S1",p(u.in["/CLR"]));wire("VCC",p(u.in["/PRE"]),palette[1]);wire("CLK1",p(u.in.CLK));wire(p(u.out.Q),"LED1",palette[2]);wire(p(u.out["/Q"]),"LED2",palette[2]);
    if(kind==="T"){wire("VCC",p(u.in.J));wire("VCC",p(u.in.K))}
    else if(kind==="SHIFT2"){wire("S2",p(u.in.D));wire(p(u.out.Q),p(v.in.D));wire("CLK1",p(v.in.CLK))}
