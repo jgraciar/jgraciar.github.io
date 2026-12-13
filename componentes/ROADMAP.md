@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.30.
+Última actualización: versión 0.31.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -62,6 +62,12 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.31
+- Siete rectificadores ultrarrápidos Vishay US1A/B/D/G/J/K/M, marcados UA/UB/UD/UG/UJ/UK/UM, encapsulado SMA (DO-214AC), límites y condiciones de recuperación inversa según documento 88768 de 12-08-2022, páginas 1–2.
+- Dieciséis TVS axiales Vishay 1.5KE: ocho tensiones seleccionadas, versiones A y CA. Datos de VWM, VBR, VC, corriente de impulso y fuga (incluida la duplicación del límite para bidireccionales con VWM ≤10 V). Documento 88301 de 09-08-2022, páginas 1–2. Sin banda de polaridad en las versiones CA; numeración de terminales orientativa. No se extrapolan límites de impulso a régimen permanente.
+- Nuevo calculador de condensadores militares M39003/03 CSR23. Selección de 16 filas de la tabla (6, 10 y 15 V a 85 °C) con ocho niveles de fiabilidad: 128 referencias base, tolerancia, tensiones a 85/125 °C, sobretensión de ensayo, dimensiones, fuga y factor de pérdidas. Documento Vishay 40157 de 30-10-2025, páginas 1–3. No se presume disponibilidad comercial de las opciones ni se decodifican números no incluidos.
+- Atlas ampliado de 56 a 60 ilustraciones vectoriales, con SMA, TVS axial unidireccional y bidireccional y tántalo militar. Base de 151 registros de semiconductores. 229 comprobaciones automatizadas de búsqueda, referencias, atlas y conservación de motores de evaluación; sintaxis JavaScript válida. Sin pruebas visuales ni de despliegue. Fotografías y exámenes aplazados; se mantienen las 17 tareas previas. Siguiente prioridad: revisión de registros existentes, ampliación de marcados históricos y encapsulados, y validación funcional de la interfaz.
 
 ### v0.30
 - Ocho transistores digitales RET Nexperia PDTC114E y PDTA114E con R1 y R2 de 10 kΩ nominales, códigos de marcado, patillajes, límites y esquemas internos NPN/PNP. Fuentes: fichas de familia de 21-12-2011, tablas 1–5. Se diferencia entrada a través de R1 de base directa.
