@@ -1,4 +1,4 @@
-import {compile,simulate,originalModels} from "./digital-engine.mjs";
+import {compile,simulate,originalModels,models} from "./digital-engine.mjs";
 import {fromOriginal,boardCompile} from "./board-model.mjs";
 export const labels={editable:"Editable",partial:"Simulación parcial",simulation:"Simulable",viewer:"Solo visor"};
 export function inspectOriginal(m,name="Montaje"){
@@ -13,5 +13,6 @@ export function inspectOriginal(m,name="Montaje"){
  try{fromOriginal(m,name);result.status="editable";result.reason="Conversión a protoboard disponible; no implica que el montaje esté correctamente cableado."}
  catch(e){result.status=c.unknown.length?"partial":"simulation";result.reason=e.message}
  if(c.unknown.length){result.status="partial";result.reason="Terminales sin identificar: "+c.unknown.join(", ");}
+ else if(m.chips.some(ch=>models[originalModels[ch.id]]?.provisional)){result.status="partial";result.reason="Editable con ASIC provisional: lógica de transición y temporización originales sin especificar."}
  return result;
 }

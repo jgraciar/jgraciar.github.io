@@ -11,7 +11,7 @@ export function terminal(id){
  if(m&&+m[2]<COLS)return m[1]+Number(m[2]);
  m=/^R([0-3])\.(0|[1-9]\d?)$/.exec(id);
  if(m&&+m[2]<60)return "R"+m[1];
- if(/^(VCC|GND|S(?:[1-9]|1[0-6])|LED(?:[1-9]|1[0-8])|P[1-4][AB]|CLK[12]|DISP(?:[23])?(?:[a-gp]|COM))$/.test(id))return id;
+ if(/^(VCC|GND|S(?:[1-9]|1[0-6])|LED(?:[1-9]|1[0-8])|P[1-4][AB]|CLK[12]|EXP(?:[1-9]|1[0-8])|DISP(?:[23])?(?:[a-gp]|COM))$/.test(id))return id;
  throw Error("Terminal no reconocido: "+id);
 }
 export function pinHole(c,p){
@@ -29,17 +29,19 @@ export function validate(b){
  for(const w of b.wires){if(!w||!/^#[0-9a-f]{6}$/i.test(w.color))throw Error("Color de cable no válido");terminal(w.a);terminal(w.b);if(w.a===w.b)throw Error("Cable con extremos idénticos")}
  if(b.resistors!==undefined&&(!Array.isArray(b.resistors)||b.resistors.length>100))throw Error("Lista de resistencias no válida");
  for(const r of b.resistors??[]){if(!r||!Number.isInteger(r.ohms)||r.ohms<100||r.ohms>1000000||terminal(r.a)===terminal(r.b))throw Error("Resistencia no válida o extremos en la misma red interna");}
+ if(b.external!==undefined&&(!b.external||typeof b.external!=="object"||Array.isArray(b.external)||Object.entries(b.external).some(([k,v])=>!/^EXP(?:[1-9]|1[0-8])$/.test(k)||![0,1,"Z"].includes(v))))throw Error("Estado de expansor no válido");
+ if(b.ttlFloatingHigh!==undefined&&typeof b.ttlFloatingHigh!=="boolean")throw Error("Opción TTL no válida");
  for(const [k,v] of Object.entries(b.inputs))if(!/^S(?:[1-9]|1[0-6])$/.test(k)||![0,1].includes(v))throw Error("Estado de entrada no válido");
  return b;
 }
 export function boardCompile(b,pressed={}){validate(b);return compile({version:"karnaught-board",chips:b.chips.map(c=>({name:c.name,col:c.col})),wires:b.wires.map(w=>({endpoints:[terminal(w.a),terminal(w.b)]})),resistors:(b.resistors??[]).map(r=>({a:terminal(r.a),b:terminal(r.b),ohms:r.ohms})),closedContacts:[1,2,3,4].filter(i=>pressed["P"+i]).map(i=>["P"+i+"A","P"+i+"B"])})}
-export function boardRun(b,previous={},signals={}){return simulate(boardCompile(b,signals.pressed),{power:b.power,inputs:b.inputs,previous,clocks:signals.clocks})}
+export function boardRun(b,previous={},signals={}){return simulate(boardCompile(b,signals.pressed),{power:b.power,inputs:b.inputs,previous,clocks:signals.clocks,external:{...b.external,...signals.external},ttlFloatingHigh:!!b.ttlFloatingHigh})}
 export function addResistor(b,a,z,ohms){return validate({...b,resistors:[...(b.resistors??[]),{a,b:z,ohms}]})}
 export function addChip(b,name,col){return validate({...b,chips:[...b.chips,{name,col}]})}
 export function addWire(b,a,z,color){if(a===z)throw Error("Selecciona dos orificios distintos");if(b.wires.some(w=>w.a===a&&w.b===z||w.a===z&&w.b===a))throw Error("Ya existe ese cable");return validate({...b,wires:[...b.wires,{a,b:z,color}]})}
 export function originalHole(n){
  if(n>=343&&n<=662)return "U"+Math.floor((n-343)/5)+"."+((n-343)%5);
- if(n>=664&&n<=983)return "L"+Math.floor((n-664)/5)+"."+((n-664)%5);
+ if(n>=664&&n<=978)return "L"+Math.floor((n-664)/5)+"."+((n-664)%5);
  if(n>=99&&n<=338)return "R"+Math.floor((n-99)/60)+"."+((n-99)%60);
  const k=socket(n);terminal(k);return k;
 }

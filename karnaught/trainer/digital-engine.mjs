@@ -299,6 +299,27 @@ for(const [suffix,size,clock,a,b,q,nq] of [
  {kind:"MUXWORD",edge:1,in:{WS:1,CLK:clock,...Object.fromEntries([..."ABCD"].flatMap((k,i)=>[[k+"1",a[i]],[k+"2",b[i]]]))},out:{...Object.fromEntries(q.map((p,i)=>["Q"+"ABCD"[i],p])),...Object.fromEntries(nq.map((p,i)=>["/Q"+"ABCD"[i],p]))}}
  ]);models[name].category="Registros";
 }
+// ASIC de Tourdigital: Guía preliminar 0.9.5, p. 8, y montajes originales.
+sequential("74801",14,"ASIC","Semáforo de seis luces: diurno/nocturno",[
+ {kind:"ASIC801",in:{CLK:1,DAY:2},out:{GA:8,YA:9,RA:10,GB:11,YB:12,RB:13}}
+]);
+sequential("74802",14,"ASIC","Contador BCD y visualizador de siete segmentos",[
+ {kind:"ASIC802",in:{CLK:1},out:{Q0:5,Q1:4,Q2:3,Q3:2,a:13,b:12,c:11,d:10,e:9,f:8,g:6}}
+]);
+// En 74803.txt las ocho salidas progresivas están cableadas a los pines 13,12,11,10,9,8,6,5.
+// La descripción de salidas BCD del manual parece repetir la de 74802.
+sequential("74803",14,"ASIC","Contómetro de 0 a 8; reconstrucción a partir del montaje",[
+ {kind:"ASIC803",in:{CLK:1},out:Object.fromEntries([13,12,11,10,9,8,6,5].map((p,i)=>["L"+(i+1),p]))}
+]);
+// El manual especifica los pines del 74804, pero no la máquina de estados ni sus tiempos.
+// La versión provisional siguiente es una actividad didáctica, no el algoritmo recuperado.
+sequential("74804",14,"ASIC","Semáforo con sensores de paso (controlador didáctico provisional)",[
+ {kind:"ASIC804",in:{CLK:1,SENSOR1:8,SENSOR2:9},out:{RA:2,YA:3,GA:4,RB:5,GB:6,Q0:10,Q1:11,Q2:12,Q3:13}}
+]);
+for(const name of ["74801","74802","74803","74804"])models[name].category="ASIC Tourdigital";
+models["74803"].note="Patillaje de las ocho salidas inferido del archivo 74803.txt; ciclo 0–8 supuesto.";
+models["74804"].note="Interfaz documentada; fases y duraciones de esta reconstrucción didáctica no son las originales verificadas.";
+models["74804"].provisional=true;
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
 const inverse=v=>known(v)?1-v:"X";
@@ -591,7 +612,48 @@ function stepShift95(u,a,old,powered){
  }
  return {word,s,c1,c2,powered,invalid:false,...Object.fromEntries(keys.map((k,i)=>[k,powered?word[i]:"Z"]))};
 }
+function stepAsic(u,a,old,powered){
+ const keys=Object.keys(u.out),clk=logicValue(a.CLK);
+ let phase=powered&&old.powered?old.phase:0,ticks=powered&&old.powered?old.ticks:0,day=logicValue(a.DAY);
+ const rise=old.powered&&old.clk===0&&clk===1;
+ const uncertain=old.powered&&old.clk!==clk&&(!known(old.clk)||!known(clk))&&(old.clk===0||clk===1);
+ let request=powered&&old.powered?old.request:false;
+ let values=[];
+ if(powered){
+  if(u.kind==="ASIC801"){
+   if(!known(day))phase="X";
+   else if(!old.powered||day!==old.day)phase=0;
+   else if(uncertain)phase="X";
+   else if(rise&&Number.isInteger(phase))phase=(phase+1)%(day?4:2);
+   const sequence=day?[[1,0,0,0,0,1],[0,1,0,0,0,1],[0,0,1,1,0,0],[0,0,1,0,1,0]]:[[0,0,1,0,0,0],[0,0,0,0,1,0]];
+   values=Number.isInteger(phase)?sequence[phase]:keys.map(()=>"X");
+  }else if(u.kind==="ASIC802"||u.kind==="ASIC803"){
+   const mod=u.kind==="ASIC802"?10:9;
+   if(uncertain)phase="X";
+   else if(rise&&Number.isInteger(phase))phase=(phase+1)%mod;
+   if(!Number.isInteger(phase))values=keys.map(()=>"X");
+   else if(u.kind==="ASIC803")values=keys.map((_,i)=>+(i<phase));
+   else{const glyphs=["abcdef","bc","abdeg","abcdg","bcfg","acdfg","acdefg","abc","abcdefg","abcdfg"];values=[...bitList(phase,4),...[..."abcdefg"].map(k=>+!glyphs[phase].includes(k))]}
+  }else{
+   // Cinco fases: avenida verde, ámbar, todo rojo, calle verde, todo rojo.
+   // Duraciones en pulsos: mínimo 4, 2, 1, 3–8 según sensores, 1.
+   if(uncertain)phase="X";
+   if(rise&&Number.isInteger(phase)){
+    if(a.SENSOR1===1||a.SENSOR2===1)request=true;
+    ticks++;
+    if(phase===0&&ticks>=4&&request||phase===1&&ticks>=2||phase===2&&ticks>=1||phase===3&&(ticks>=8||ticks>=3&&a.SENSOR1===0&&a.SENSOR2===0)||phase===4&&ticks>=1){
+     phase=(phase+1)%5;ticks=0;if(phase===3)request=false;
+    }
+    ticks=Math.min(ticks,15);
+   }
+   const lights=[[0,0,1,1,0],[0,1,0,1,0],[1,0,0,1,0],[1,0,0,0,1],[1,0,0,1,0]];
+   values=Number.isInteger(phase)?[...lights[phase],...bitList(ticks,4)]:keys.map(()=>"X");
+  }
+ }
+ return {phase,ticks,request,day,clk:powered?clk:"X",powered,invalid:false,...Object.fromEntries(keys.map((k,i)=>[k,powered?values[i]:"Z"]))};
+}
 export function stepSequential(u,a,old={},powered=true){
+ if(/^ASIC80[1-4]$/.test(u.kind))return stepAsic(u,a,old,powered);
  if(u.kind==="SHIFT95")return stepShift95(u,a,old,powered);
  if(u.kind==="SHIFT195")return stepShift195(u,a,old,powered);
  if(u.kind==="DECADE490")return stepDecade490(u,a,old,powered);
@@ -625,7 +687,7 @@ export function stepSequential(u,a,old={},powered=true){
  return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
 }
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670",7377:"74LS377",7378:"74LS378",7379:"74LS379",7075:"74LS75",7077:"7477",7298:"74LS298",7259:"74LS259",7352:"74LS352",7247:"74LS247",7137:"74LS137",7256:"74LS256",7168:"74LS168",7169:"74LS169",7109:"74LS109",7113:"74LS113",7114:"74LS114",7290:"74LS290",7293:"74LS293",7490:"74LS490",7196:"74LS196",7197:"74LS197",7669:"74LS669",7195:"74LS195",7095:"74LS95",7375:"74LS375",7398:"74LS398",7399:"74LS399"};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670",7377:"74LS377",7378:"74LS378",7379:"74LS379",7075:"74LS75",7077:"7477",7298:"74LS298",7259:"74LS259",7352:"74LS352",7247:"74LS247",7137:"74LS137",7256:"74LS256",7168:"74LS168",7169:"74LS169",7109:"74LS109",7113:"74LS113",7114:"74LS114",7290:"74LS290",7293:"74LS293",7490:"74LS490",7196:"74LS196",7197:"74LS197",7669:"74LS669",7195:"74LS195",7095:"74LS95",7375:"74LS375",7398:"74LS398",7399:"74LS399",7801:"74801",7802:"74802",7803:"74803",7804:"74804"};
 export function gate(op,inputs,groups){
  if(op==="MSI"){if(groups.pullHigh)inputs=inputs.map((v,i)=>v==="Z"&&groups.pullHigh.includes(i)?1:v);let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return groups.openCollector&&first===1?"Z":first;}
 
@@ -643,7 +705,11 @@ export function resolve(drivers){const a=drivers.filter(x=>x!=="Z");if(!a.length
 export function socket(n){
  if(!Number.isInteger(n))throw Error("Terminal inválido");
  if(n>=343&&n<=662)return"U"+Math.floor((n-343)/5);
- if(n>=664&&n<=983)return"L"+Math.floor((n-664)/5);
+ // Los archivos que usan 10 Hz conectan 979 a x≈790, y≈490.
+ // Los contactos 982–999 corresponden al expansor de 18 pines (fig. 6).
+ if(n>=979&&n<=981)return"CLK2";
+ if(n>=982&&n<=999)return"EXP"+(n-981);
+ if(n>=664&&n<=978)return"L"+Math.floor((n-664)/5);
  if(n>=99&&n<=338)return"R"+Math.floor((n-99)/60);
  if(n>=45&&n<=92)return"S"+(Math.floor((n-45)/3)+1);
  if(n>=93&&n<=95)return"GND";
@@ -667,6 +733,7 @@ export function compile(m){
  if(custom)for(const [a,b] of m.closedContacts??[]){used.add(a);used.add(b);join(a,b)}
  const resistors=custom?(m.resistors??[]).map(r=>{used.add(r.a);used.add(r.b);return {a:find(r.a),b:find(r.b),ohms:r.ohms}}):[];
  const clocks=[...used].filter(k=>/^CLK[12]$/.test(k));
+ const externalPorts=[...used].filter(k=>/^EXP(?:[1-9]|1[0-8])$/.test(k)).sort((a,b)=>+a.slice(3)-+b.slice(3));
  // El montaje original tiene visualizadores incorporados; no existe borne COM.
  // Ánodo común inferido del cableado directo con 7447. En el editor sí se cablea COM.
  const originalDisplays=custom?[]:[1,2,3].filter(d=>[...used].some(k=>new RegExp("^DISP"+(d===1?"":d)+"[a-gp]$").test(k)));
@@ -679,7 +746,7 @@ export function compile(m){
  const gates=chips.flatMap(c=>c.spec.pins.map((g,i)=>({chip:c.index,key:c.index+":"+i,op:c.spec.op,groups:c.spec.groups?.[i],family:c.spec.family,inputs:g.slice(0,-1).map(p=>find(c.pins[p])),out:find(c.pins[g.at(-1)]),vcc:find(c.pins[c.spec.vcc]),gnd:find(c.pins[c.spec.gnd])})));
  const sequential=chips.flatMap(c=>(c.spec.units??[]).map((u,i)=>({key:c.index+":"+i,chip:c.index,spec:u,family:c.spec.family,inputs:Object.fromEntries(Object.entries(u.in).map(([k,p])=>[k,find(c.pins[p])])),outputs:Object.fromEntries(Object.entries(u.out).map(([k,p])=>[k,find(c.pins[p])])),vcc:find(c.pins[c.spec.vcc]),gnd:find(c.pins[c.spec.gnd])})));
  const nets=[...new Set([...parent.keys()].map(find))];
- return {chips,gates,nets,inputs,leds,unknown,find,used,resistors,clocks,sequential,originalDisplays};
+ return {chips,gates,nets,inputs,leds,unknown,find,used,resistors,clocks,sequential,originalDisplays,externalPorts};
 }
 export function weakResolve(nets,strong,resistors){
  const adjacency=new Map(nets.map(k=>[k,new Set()]));
@@ -692,12 +759,13 @@ export function weakResolve(nets,strong,resistors){
  }
  return values;
 }
-export function simulate(c,{power=true,inputs={},previous={},ttlFloatingHigh=false,clocks={}}={}){
+export function simulate(c,{power=true,inputs={},previous={},ttlFloatingHigh=false,clocks={},external={}}={}){
 
  const sources=new Map();function push(map,net,v){if(!map.has(net))map.set(net,[]);map.get(net).push(v)}
  for(const k of ["VCC","GND"])push(sources,c.find(k),power?(k==="VCC"?1:0):"Z");
  for(const k of c.inputs)push(sources,c.find(k),power?(inputs[k]===1?1:0):"Z");
  for(const k of c.clocks??[])push(sources,c.find(k),power?(clocks[k]===1?1:0):"Z");
+ for(const k of c.externalPorts??[])if(external[k]===0||external[k]===1)push(sources,c.find(k),power?external[k]:"Z");
  let out=Object.fromEntries(c.gates.map(g=>[g.key,power?(previous[g.key]===0||previous[g.key]===1?previous[g.key]:"X"):"Z"]));
  let seqState=Object.fromEntries((c.sequential??[]).map(u=>[u.key,previous.$seq?.[u.key]??{q:"X",clk:"X",powered:false,invalid:false,...Object.fromEntries(Object.keys(u.outputs).map(k=>[k,power?"X":"Z"]))}]));
  function read(out){const d=new Map([...sources].map(([k,a])=>[k,[...a]]));for(const g of c.gates)push(d,g.out,out[g.key]);for(const u of c.sequential??[])for(const [k,n] of Object.entries(u.outputs))push(d,n,seqState[u.key][k]);const strong=Object.fromEntries(c.nets.map(k=>[k,resolve(d.get(k)||[])]));return {d,strong,values:weakResolve(c.nets,strong,c.resistors??[])}}
@@ -718,6 +786,7 @@ export function simulate(c,{power=true,inputs={},previous={},ttlFloatingHigh=fal
   seqState=next;if(delta===127){stable=false;for(const u of c.sequential??[])seqState[u.key]={q:"X",clk:"X",powered:false,invalid:false,...Object.fromEntries(Object.keys(u.outputs).map(k=>[k,power?"X":"Z"]))};settle()}
  }
  const {d,values,strong}=read(out),warnings=[];
+ for(const ch of c.chips)if(ch.spec.note)warnings.push(ch.name+": "+ch.spec.note);
  if(power)for(const r of c.resistors??[]){if(r.a!==r.b&&values[r.a]!=="Z"&&values[r.b]!=="Z"&&values[r.a]!==values[r.b]&&r.ohms<1000)warnings.push("Resistencia inferior a 1 kΩ entre niveles distintos: comprobar corriente real.");}
  if(power&&c.nets.some(k=>strong[k]==="Z"&&values[k]==="X"))warnings.push("Polarizaciones opuestas o indefinidas: nivel X; no se calcula el divisor de tensión.");
  for(const u of c.sequential??[])if(seqState[u.key].invalid)warnings.push("U"+(u.chip+1)+" · biestable "+u.key.split(":")[1]+": SET y RESET activos simultáneamente; estado posterior indeterminado.");
@@ -725,7 +794,7 @@ export function simulate(c,{power=true,inputs={},previous={},ttlFloatingHigh=fal
  if(!stable)warnings.push("La red no alcanza un estado estable; posibles oscilaciones o realimentación no resuelta.");
  if(power)for(const ch of c.chips){const v=strong[c.find(ch.pins[ch.spec.vcc])],g=strong[c.find(ch.pins[ch.spec.gnd])];if(v!==1||g!==0)warnings.push("U"+(ch.index+1)+" ("+ch.name+"): alimentación incorrecta o ausente (VCC="+v+", GND="+g+").")}
  if(power)for(const [n,drivers] of d){const a=drivers.filter(x=>x!=="Z");if(a.length>1)warnings.push((resolve(a)==="X"?"Conflicto o indeterminación":"Varios controladores activos")+" en red "+n+".")}
- const floating=new Set(c.gates.flatMap(g=>g.inputs.filter(n=>values[n]==="Z").map(n=>g.chip+":"+n))).size;
+ const floating=new Set([...c.gates.flatMap(g=>g.inputs.filter(n=>values[n]==="Z").map(n=>g.chip+":"+n)),...(c.sequential??[]).flatMap(u=>Object.values(u.inputs).filter(n=>values[n]==="Z").map(n=>u.chip+":"+n))]).size;
  if(power&&floating)warnings.push(floating+" entradas sin señal definida"+(ttlFloatingHigh?" (aproximadas a 1 en TTL).":"."));
  return {outputs:{...out,$seq:seqState},values,leds:Object.fromEntries(c.leds.map(k=>[k,values[c.find(k)]??"Z"])),pins:c.chips.map(ch=>({name:ch.name,values:ch.pins.slice(1).map(k=>values[c.find(k)]??"Z")})),warnings:[...new Set(warnings)],stable};
 }
