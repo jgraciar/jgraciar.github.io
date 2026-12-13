@@ -2,11 +2,11 @@
 import {models,originalModels} from "./digital-engine.mjs";
 export const moduleLabels={0:"Protoboard",1:"Interruptores",3:"LED",4:"Alimentación",6:"Visualizadores"};
 export const modelName=id=>originalModels[id]??(id>=7000&&id<8000?"74"+String(id-7000).padStart(2,"0"):"ID "+id);
-export function chipGeometry(c){
+export function chipGeometry(c,version="0.9.5"){
  const name=modelName(c.id),spec=models[name],pins=spec?(spec.size??spec.vcc):c.pins??null;
  const size=Number.isInteger(pins)&&pins>=4&&pins<=64&&pins%2===0?pins:14;
- const x=c.x,y=c.y,width=13*(size/2-1)+12;
- return {name,pins,size,x,y,width,left:x-1,top:y-18};
+ const x=c.x,upper=c.y+(version==="0.9.5"?1:0),lower=upper+(version==="0.9.5"?39:52),y=(upper+lower)/2,width=13*(size/2-1)+12,height=version==="0.9.5"?27:36;
+ return {name,pins,size,x,y,width,height,left:x-1,top:y-height/2,upper,lower};
 }
 export function legacyBoard(){
  const holes=[];
