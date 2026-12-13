@@ -36,8 +36,10 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Completar perfiles de inductancias axiales y SMD, incluyendo excepciones documentadas por fabricante.
 - [ ] Ampliar el buscador SMD con datos verificables y enlaces a fichas técnicas; no presentar códigos ambiguos como identificaciones inequívocas.
 - [ ] Completar diodos (incluidos Zener), LED, BJT, MOSFET, tiristores y TRIAC, con polaridades, características y patillajes documentados.
-- [ ] Ampliar dimensiones y variantes de encapsulados.
-- [ ] Mejorar ilustraciones y realismo gráfico sin confundir dibujos con fotografías. (Prioridad: iniciada en v0.21 con sombreado interactivo de bandas y marcados; ampliada en v0.22 a 25 perfiles de encapsulados, ampliada en v0.24 con un atlas de 46 ilustraciones vectoriales originales y vistas contextuales; pendiente completar la cobertura y revisar calidad visual).
+- [x] Ampliar dimensiones y variantes de encapsulados del catálogo actual (v0.40: 42 perfiles gráficos y 25 perfiles dimensionales documentados).
+- [ ] Completar dimensiones y variantes adicionales conforme se amplíe el catálogo (fases 3–4), incluida revisión de cotas que falten.
+- [x] Mejorar ilustraciones y realismo gráfico sin confundir dibujos con fotografías. (v0.21 sombreado interactivo; v0.22 25 perfiles; v0.24 atlas de 46 ilustraciones; v0.40 77 ilustraciones, 42 perfiles de biblioteca, 220 registros vinculados, revisión visual realizada).
+- [ ] Extender las ilustraciones y verificar patillajes/polaridades de nuevos componentes en fases 3–4; conservar la distinción entre ilustración genérica y referencia comercial.
 - [ ] Biblioteca de fotografías reales, con licencia y atribución verificadas, clasificadas por tecnología y encapsulado. (Fase final: iniciada en v0.21 con 15 archivos de Wikimedia Commons; ampliada a 22 en v0.22 y 30 en v0.23. Originales locales y comprobación de licencias y carga pendientes).
 
 ### Herramientas de cálculo
@@ -64,8 +66,8 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 ## Fases de desarrollo
 
 1. **Validación y corrección de errores — cerrada (13/12/2026).** Regresión numérica, Chromium de escritorio y móvil, exportación, impresión y publicación verificadas. No se certifica Microsoft Word ni todos los navegadores o dispositivos físicos; la accesibilidad exhaustiva y la validación final de futuras versiones se conservan como tareas posteriores.
-2. **Ilustraciones y encapsulados — en desarrollo.** Completar cobertura de componentes, dimensiones, patillajes, polaridad y representaciones realistas.
-3. Marcados e identificación — pendiente.
+2. **Ilustraciones y encapsulados — cerrada para el catálogo actual (v0.40, 13/12/2026).** Atlas de 77 ilustraciones, 42 perfiles de biblioteca, 25 perfiles dimensionales documentados y 220/220 registros asociados a una representación. Revisión visual en escritorio y móvil; corrección de terminales y segmentos confirmada. Las ampliaciones de cobertura, variantes y cotas de nuevos componentes permanecen como tareas acumulativas de las fases 3 y 4; fotografías y accesibilidad exhaustiva, para las fases posteriores.
+3. **Marcados e identificación — siguiente fase.** Revisar códigos y variantes de resistencias, condensadores e inductancias, coherencia entre codificación y decodificación, y ambigüedades SMD por fabricante.
 4. Ampliación del catálogo de componentes — pendiente.
 5. Biblioteca de fotografías reales — aplazada.
 6. Docencia, entrenamiento y exámenes — aplazada.
@@ -73,9 +75,9 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 
 ## Historial de desarrollo
 
-### v0.40 — corrección visual de terminales
+### v0.40 — cierre de la fase 2 y corrección visual de terminales
 - Revisadas las capturas de escritorio de las cinco familias del atlas v0.39 (77 ilustraciones). Detectado fallo de Chromium al pintar degradados de coordenadas relativas al objeto en trazos horizontales o verticales sin área: desaparecían terminales y los siete segmentos del display. Sustituidos por trazos sólidos superpuestos con reflejo; segmentos rojos explícitos. Retirada la inscripción genérica 1A del SOT-23 para evitar confusión con referencias no confirmadas.
-- Regresión 9128 comprobaciones superadas. Añadida prueba de renderizado por píxel de patillas y segmentos en Chromium, además de capturas por familia. Pendiente comprobar nueva ejecución local/pública y revisar capturas corregidas antes del cierre de fase 2.
+- Regresión 9128 comprobaciones superadas. Añadida prueba de renderizado por píxel de patillas y segmentos en Chromium, además de capturas por familia. Validación local y pública confirmada en [ejecución 49145423023](https://github.com/jgraciar/jgraciar.github.io/actions/runs/49145423023): 90/90 pruebas Chromium locales y 90/90 públicas, incluidas las comprobaciones por píxel. HTML público idéntico al original; demás proyectos conservados byte a byte. Revisadas las diez capturas públicas correspondientes a cinco familias y dos tamaños de pantalla (1366×768 y 394×853); terminales y segmentos recuperados. En pantallas estrechas los nombres largos pueden partirse por la regla de ajuste de palabras; mejora de maquetación reservada a la fase de accesibilidad. Fase 2 cerrada para el catálogo actual, sin afirmar exhaustividad industrial ni cotas universales de todos los encapsulados.
 
 
 ### v0.39 — conexión del atlas y buscador
