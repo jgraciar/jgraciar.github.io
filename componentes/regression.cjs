@@ -26,6 +26,12 @@ function regression(html){
  for(const code of ['000','999','XAL5030-562MEC','XAL5050-161MEC'])reject(()=>L.code(code,'xal50'),'XAL inválido '+code);
  near(L.code('XAL5030-222MEC','xal50').v,2.2,'Referencia completa');
  const ambiguity=L.interpretations('222');ck(ambiguity.some(x=>x.mode==='iec'&&x.v===2200)&&ambiguity.some(x=>x.mode==='xal50'&&x.v===2.2),'Ambigüedad de unidades');
+ for(const [mark,v,volt] of [['227 A',220e6,10],['106 J',10e6,6.3],['108 G',1e9,4],['228 e',2.2e9,2.5],['107 D 30104',100e6,20],['104 V',100e3,35]]){const q=E.decodeC(mark,'tajMark');near(q.v,v,'TAJ '+mark);near(q.volt,volt,'Tensión '+mark);ck(q.ct===undefined,'TAJ sin tolerancia física');ck(q.voltType==='CC','TAJ CC');}
+ for(const [mark,v,volt,t] of [['TAJC106M035RNJ',10e6,35,20],['TAJD475K050RNJ',4.7e6,50,10],['TAJV228M002RNJ',2.2e9,2.5,20],['TAJA226M016RNJ',22e6,16,20],['TAJP106M010RNJ',10e6,10,20]]){let q=E.decodeC(mark,'tajOrder');near(q.v,v,mark);near(q.volt,volt,mark+' volt');near(q.ct[0],t,mark+' tol');}
+ for(const mark of ['228 A','104 e','108 H','227 A 12','A227'])reject(()=>E.decodeC(mark,'tajMark'),'TAJ marcado inválido '+mark);
+ for(const mark of ['TAJV228K002RNJ','TAJA228M002RNJ','TAJA226K016RNJ','TAJD475M002RNJ','TAJC106F035RNJ'])reject(()=>E.decodeC(mark,'tajOrder'),'TAJ referencia inválida '+mark);
+ near(E.decodeC('G108','tant').v,1e9,'Tántalo exponente 8');
+ for(const v of [100e3,4.7e6,220e6,1e9,2.2e9]){const opts=E.encodeNumeric(v,'c').filter(x=>x.mode==='tajMark');ck(opts.length>0,'TAJ inversa '+v);for(const q of opts)near(E.decodeC(q.code,q.mode).v,v,'TAJ ida y vuelta '+q.code);}
  groups.marcados=tests-begin;begin=tests;
  for(let r of [1,10,100,1000])for(let l of [null,.001,.1])for(let c of [null,1e-6,1e-3])for(let f of [50,1000,100000])for(let mode of ["series","parallel"]){let q=C.ac({mode,u:230,f,r,l,c});near(q.i*q.z,230,"Ley de Ohm AC");near(q.p*q.p+q.q*q.q,q.s*q.s,"Triángulo");near(q.p,q.s*q.pf,"Potencia activa");for(let ref of ["natural","voltage","current"]){let v=V.phasors(q,mode,ref).vectors,t=v.at(-1),p=v.slice(0,-1);near(p.reduce((a,b)=>a+b.x,0),t.x,"Fasor x");near(p.reduce((a,b)=>a+b.y,0),t.y,"Fasor y")}}
  for(let k of ["r","c","l"])for(let mode of ["series","parallel"]){let q=C.equivalent(k,mode,[{v:100,t:5},{v:100,t:10}]);near(q.nominal,(mode==="series")===(k!=="c")?200:50,"Equivalencia");ck(q.min<=q.nominal&&q.nominal<=q.max,"Tolerancias")}

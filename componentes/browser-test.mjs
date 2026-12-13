@@ -160,6 +160,22 @@ async function check(url, viewport) {
       assert.match(await page.locator('#lr').innerText(),/Coilcraft XAL50xx: 222/);
       await page.locator('#lm').selectOption('b');
     });
+    await record('Tántalo TAJ: exponente 8, tensión y referencia',async()=>{
+      await page.locator('[data-kind="c"]').click();
+      await page.locator('[data-mode="code"]').click();
+      await page.locator('#format').selectOption('tajMark');
+      await page.locator('#mark').fill('108 G');
+      assert.match(await page.locator('#result').innerText(),/1 mF/);
+      assert.match(await page.locator('#result').innerText(),/4 V CC/);
+      await page.locator('#format').selectOption('tajOrder');
+      await page.locator('#mark').fill('TAJV228M002RNJ');
+      assert.match(await page.locator('#result').innerText(),/2,2 mF/);
+      assert.match(await page.locator('#result').innerText(),/±20 %/);
+      await page.locator('#mark').fill('TAJV228K002RNJ');
+      assert.match(await page.locator('#result').innerText(),/solo admite tolerancia M/);
+      await page.locator('[data-kind="r"]').click();
+      await page.locator('[data-mode="bands"]').click();
+    });
     await record('LED: resultado cambia con la tensión', async () => {
       const before = await page.locator('#ledresult').innerText();
       await page.locator('#ledvs').fill('24');

@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.43.
+Última actualización: versión 0.44.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -74,6 +74,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.44 — condensadores de tántalo TAJ
+- Perfiles separados de inscripción física y referencia comercial KYOCERA AVX TAJ. Tabla capacidad/tensión/encapsulado de TDS-PTNO-0024 rev. 3, pp. 5–6 (https://datasheets.kyocera-avx.com/TAJ.pdf), con diferenciación de combinaciones solo M y codificación inversa. La banda identifica el ánodo; tensión nominal CC hasta 85 °C. Se evita deducir tolerancia de la inscripción física. Corregido exponente 8/9 en perfil genérico de tántalo: código de pF de tres cifras con exponente positivo (108 = 1000 µF). No confundir con códigos cerámicos para valores inferiores a 10 pF.
+- v0.43 publicación y validación correctas tras reintento 49159517780. v0.44: 13029 comprobaciones de regresión superadas; navegador y despliegue pendientes. Sin modificaciones de fotos, exámenes ni otros proyectos.
+
 
 ### v0.43 — marcados de inductancias
 - Perfiles TDK (µH) y Coilcraft XAL50xx (nH): 15 códigos distintos y 16 combinaciones código/encapsulado, según documento 908, revisión 26/02/2026, pp. 1 y 4. Referencias completas comprobadas contra XAL5030/5050; interpretación de tolerancia del catálogo, sin atribuir polaridad eléctrica a la línea del devanado. Referencias https://product.tdk.com/en/contact/faq/inductors-0032.html y https://www.coilcraft.com/getmedia/49bc46c8-4b2c-45b9-9b6c-2eaa235ea698/xal50xx.pdf. Comparación de unidades entre perfiles y codificación inversa por fabricante. No se generaliza a series no documentadas.
