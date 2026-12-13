@@ -2,6 +2,8 @@ import {parse,evaluate} from "./parser.mjs";
 import {mountSimulation,mountBench} from "./simulation-ui.mjs";
 import {fromOriginal} from "./board-model.mjs";
 const $=id=>document.getElementById(id);
+import {inspectOriginal,labels} from "./compatibility.mjs";
+let auditResults=new Map(),auditing=false;
 let catalog=[],cache=new Map(),active=null,model=null,raw="",original=null,expanded=false,request=0;
 function color(c){return "#"+[c&255,(c>>8)&255,(c>>16)&255].map(n=>n.toString(16).padStart(2,"0")).join("")}
 function chipName(id){return id>=7000&&id<8000?"74"+String(id-7000).padStart(2,"0"):"ID "+id}
@@ -19,10 +21,31 @@ function draw(){
 }
 async function unpack(e){if(typeof e.text==="string")return new TextEncoder().encode(e.text);const bytes=Uint8Array.from(atob(e.data),c=>c.charCodeAt(0));let out=bytes;if(e.method===8){if(!("DecompressionStream" in window))throw Error("Actualiza el navegador para descomprimir los ejemplos");const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));out=new Uint8Array(await new Response(stream).arrayBuffer())}else if(e.method!==0)throw Error("Compresión desconocida");if(out.length!==e.size)throw Error("Tamaño descomprimido incorrecto");return out}
 async function load(key,index){const seq=++request;try{$("stats").textContent="Cargando montaje…";if(!cache.has(key)){const r=await fetch("examples/"+key+".json");if(!r.ok)throw Error("No se pudo cargar la tipología");cache.set(key,await r.json())}const e=cache.get(key)[index],bytes=await unpack(e);if(seq!==request)return;show(e,bytes);active=key+"/"+index;renderList()}catch(e){if(seq===request)fail(e)}}
-function fail(e){model=null;mountSimulation(null);raw="";original=null;active=null;$("stage").replaceChildren();$("raw").textContent="";$("meta").textContent="";$("name").textContent="Montaje no cargado";$("download").disabled=true;$("editboard").disabled=true;$("stats").textContent=e.message;renderList()}
-function show(e,bytes){const t=new TextDecoder("windows-1252").decode(bytes);model=parse(t);raw=t;original=bytes;expanded=false;$("name").textContent=e.name.replace(/\.txt$/i,"").replace(/_/g," ");$("meta").textContent="Tourdigital "+model.version+" · "+e.source;$("raw").textContent=t;$("download").disabled=false;$("download").dataset.name=e.name;draw();mountSimulation(model);try{fromOriginal(model,e.name);$("editboard").disabled=false;$("editboard").title="Abrir una copia editable"}catch(err){$("editboard").disabled=true;$("editboard").title=err.message}}
+function fail(e){model=null;mountSimulation(null);raw="";original=null;active=null;$("stage").replaceChildren();$("raw").textContent="";$("meta").textContent="";$("compatibility-detail").textContent="";$("name").textContent="Montaje no cargado";$("download").disabled=true;$("editboard").disabled=true;$("stats").textContent=e.message;renderList()}
+function show(e,bytes){const t=new TextDecoder("windows-1252").decode(bytes);model=parse(t);raw=t;original=bytes;expanded=false;$("name").textContent=e.name.replace(/\.txt$/i,"").replace(/_/g," ");$("meta").textContent="Tourdigital "+model.version+" · "+e.source;$("raw").textContent=t;$("download").disabled=false;$("download").dataset.name=e.name;draw();mountSimulation(model);const compatibility=inspectOriginal(model,e.name);$("compatibility-detail").textContent=labels[compatibility.status]+" · "+compatibility.reason;try{fromOriginal(model,e.name);$("editboard").disabled=false;$("editboard").title="Abrir una copia editable"}catch(err){$("editboard").disabled=true;$("editboard").title=err.message}}
 const normalize=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-function renderList(){const list=$("list");list.replaceChildren();let q=normalize($("query").value.trim());let selected=$("category").value;for(const g of catalog){if(selected&&g.key!==selected)continue;g.examples.forEach((e,i)=>{if(!normalize(e.name+" "+g.label).includes(q))return;const b=document.createElement("button");b.type="button";b.textContent=e.name.replace(/\.txt$/,"")+" · "+e.version;b.setAttribute("aria-current",String(active===g.key+"/"+i));b.onclick=()=>load(g.key,i);list.append(b)})}if(!list.children.length)list.textContent="No hay ejemplos que coincidan."}
+async function auditCatalog(){
+ if(auditing)return;auditing=true;$("audit").disabled=true;
+ const status=$("audit-status"),counts={editable:0,partial:0,simulation:0,viewer:0},errors=[];
+ auditResults=new Map();let total=0;
+ try{
+  for(const g of catalog){
+   try{
+    if(!cache.has(g.key)){const r=await fetch("examples/"+g.key+".json");if(!r.ok)throw Error("HTTP "+r.status);cache.set(g.key,await r.json())}
+    const entries=cache.get(g.key);
+    for(let i=0;i<entries.length;i++){
+     try{const bytes=await unpack(entries[i]),m=parse(new TextDecoder("windows-1252").decode(bytes));const result=inspectOriginal(m,entries[i].name);auditResults.set(g.key+"/"+i,result);counts[result.status]++;total++}
+     catch(err){errors.push(entries[i].name+": "+err.message)}
+    }
+   }catch(err){errors.push(g.label+": "+err.message)}
+   status.textContent=total+" revisados · "+counts.editable+" editables · "+counts.simulation+" simulables · "+counts.partial+" parciales · "+counts.viewer+" solo visor";
+   renderList();
+  }
+  if(errors.length)status.textContent+=" · "+errors.length+" errores de lectura: "+errors.join("; ");
+ }finally{auditing=false;$("audit").disabled=false;$("compatibility-filter").disabled=false}
+}
+$("audit").onclick=auditCatalog;$("compatibility-filter").onchange=renderList;
+function renderList(){const list=$("list");list.replaceChildren();let q=normalize($("query").value.trim());let selected=$("category").value;const compat=$("compatibility-filter").value;for(const g of catalog){if(selected&&g.key!==selected)continue;g.examples.forEach((e,i)=>{if(!normalize(e.name+" "+g.label).includes(q))return;const result=auditResults.get(g.key+"/"+i);if(compat&&result?.status!==compat)return;const b=document.createElement("button");b.type="button";b.textContent=e.name.replace(/\.txt$/,"")+" · "+e.version+(result?" · "+labels[result.status]:"");if(result)b.title=result.reason;b.setAttribute("aria-current",String(active===g.key+"/"+i));b.onclick=()=>load(g.key,i);list.append(b)})}if(!list.children.length)list.textContent="No hay ejemplos que coincidan."}
 $("category").onchange=renderList;$("query").oninput=renderList;$("zoom").onclick=()=>{expanded=!expanded;draw()};$("wires").onchange=draw;$("chips").onchange=draw;
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;const seq=++request;try{if(f.size>2e6)throw Error("Archivo demasiado grande");const bytes=new Uint8Array(await f.arrayBuffer());if(seq!==request)return;show({name:f.name,source:"Archivo local"},bytes);active=null;renderList()}catch(err){if(seq===request)fail(err)}};
 $("editboard").onclick=()=>{try{const b=fromOriginal(model,$("name").textContent);sessionStorage.setItem("karnaught.board.transfer",JSON.stringify(b));location.href="./board.html"}catch(e){$("stats").textContent=e.message}};

@@ -135,11 +135,19 @@ sequential("74LS393",14,"LS","Doble contador asíncrono binario de 4 bits",[
  {kind:"RIPPLE4",in:{CLK:1,CLR:2},out:{QA:3,QB:4,QC:5,QD:6}},
  {kind:"RIPPLE4",in:{CLK:13,CLR:12},out:{QA:11,QB:10,QC:9,QD:8}}
 ]);models["74LS393"].category="Contadores";
+// TI SDLS036, SDLS068A: biestables con borrado directo, sin PRE.
+sequential("74LS107",14,"LS","Doble JK, flanco descendente y borrado",[
+ {kind:"JK",edge:0,in:{J:1,K:4,CLK:12,"/CLR":13},out:{Q:3,"/Q":2}},
+ {kind:"JK",edge:0,in:{J:8,K:11,CLK:9,"/CLR":10},out:{Q:5,"/Q":6}}
+]);
+sequential("74LS175",16,"LS","Registro PIPO de 4 bits con salidas complementarias",[
+ {kind:"PIPO",edge:1,async:true,in:{"/CLR":1,CLK:9,D1:4,D2:5,D3:12,D4:13},out:{Q1:2,Q2:7,Q3:10,Q4:15,"/Q1":3,"/Q2":6,"/Q3":11,"/Q4":14}}
+]);models["74LS175"].category="Registros";
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
 const inverse=v=>known(v)?1-v:"X";
 function stepWord(u,a,old,powered){
- const keys=Object.keys(u.out).filter(k=>k!=="RCO"),size=keys.length,clk=logicValue(a.CLK);
+ const keys=Object.keys(u.out).filter(k=>k!=="RCO"&&!k.startsWith("/Q")),size=keys.length,clk=logicValue(a.CLK);
  let word=old.powered&&Array.isArray(old.word)?old.word.slice():Array(size).fill("X");
  const fill=v=>Array(size).fill(v),clr=logicValue(a["/CLR"]);
  const reset=()=>fill(0);
@@ -169,6 +177,7 @@ function stepWord(u,a,old,powered){
   const next=capture();word=word.map((v,i)=>v===next[i]?v:"X");
  }
  const outputs=Object.fromEntries(keys.map((k,i)=>[k,powered?word[i]:"Z"]));
+ for(const k of Object.keys(u.out).filter(k=>k.startsWith("/Q")))outputs[k]=powered?inverse(outputs[k.slice(1)]):"Z";
  if(u.kind==="COUNT")outputs.RCO=powered?gate("AND",[a.ENT,...(u.mod===10?[word[0],word[3]]:word)]):"Z";
  return {word,clk:powered?clk:"X",powered,invalid:false,...outputs};
 }
@@ -241,7 +250,7 @@ export function stepSequential(u,a,old={},powered=true){
  if(u.kind==="COUNT"||u.kind==="SHIFT"||u.kind==="UNIVERSAL"||u.kind==="PIPO")return stepWord(u,a,old,powered);
  const clk=logicValue(a.CLK),hold=logicValue(old.q);
  if(!powered)return {q:"X",Q:"Z","/Q":"Z",clk:"X",powered:false,invalid:false};
- const clr=logicValue(a["/CLR"]),pre=u.kind==="SR"?gate("AND",[a["/S"],...("/S2" in u.in?[a["/S2"]]:[])]):logicValue(a["/PRE"]);
+ const clr=logicValue(a["/CLR"]),pre=u.kind==="SR"?gate("AND",[a["/S"],...("/S2" in u.in?[a["/S2"]]:[])]):("/PRE" in u.in?logicValue(a["/PRE"]):1);
  let q=old.powered?hold:"X",invalid=false;
  if(clr===0&&pre===0){invalid=true;q="X"}
  else if(clr===0&&pre===1)q=0;
@@ -256,7 +265,7 @@ export function stepSequential(u,a,old={},powered=true){
  return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
 }
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280"};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175"};
 export function gate(op,inputs,groups){
  if(op==="MSI"){if(groups.pullHigh)inputs=inputs.map((v,i)=>v==="Z"&&groups.pullHigh.includes(i)?1:v);let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return groups.openCollector&&first===1?"Z":first;}
 
