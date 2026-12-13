@@ -4,14 +4,14 @@ import {models,originalModels,socket,compile,simulate} from "./digital-engine.mj
 export const FORMAT="karnaught-board-1";
 export const COLS=64;
 export const palette=["#1671b9","#d23a3a","#158348","#7843a3","#c27616","#293540","#087d87"];
-export const empty=()=>({format:FORMAT,title:"Montaje nuevo",chips:[],wires:[],inputs:{},power:true});
+export const empty=()=>({format:FORMAT,title:"Montaje nuevo",chips:[],wires:[],resistors:[],inputs:{},power:true});
 export function terminal(id){
  if(typeof id!=="string")throw Error("Terminal no válido");
  let m=/^([UL])(0|[1-9]\d?)\.([0-4])$/.exec(id);
  if(m&&+m[2]<COLS)return m[1]+Number(m[2]);
  m=/^R([0-3])\.(0|[1-9]\d?)$/.exec(id);
  if(m&&+m[2]<60)return "R"+m[1];
- if(/^(VCC|GND|S(?:[1-9]|1[0-6])|LED(?:[1-9]|1[0-8]))$/.test(id))return id;
+ if(/^(VCC|GND|S(?:[1-9]|1[0-6])|LED(?:[1-9]|1[0-8])|P[1-4][AB]|CLK[12])$/.test(id))return id;
  throw Error("Terminal no reconocido: "+id);
 }
 export function pinHole(c,p){
@@ -27,11 +27,14 @@ export function validate(b){
   for(let k=c.col;k<c.col+models[c.name].vcc/2;k++){if(occupied.has(k))throw Error("Dos integrados ocupan las mismas columnas");occupied.add(k)}
  }
  for(const w of b.wires){if(!w||!/^#[0-9a-f]{6}$/i.test(w.color))throw Error("Color de cable no válido");terminal(w.a);terminal(w.b);if(w.a===w.b)throw Error("Cable con extremos idénticos")}
+ if(b.resistors!==undefined&&(!Array.isArray(b.resistors)||b.resistors.length>100))throw Error("Lista de resistencias no válida");
+ for(const r of b.resistors??[]){if(!r||!Number.isInteger(r.ohms)||r.ohms<100||r.ohms>1000000||terminal(r.a)===terminal(r.b))throw Error("Resistencia no válida o extremos en la misma red interna");}
  for(const [k,v] of Object.entries(b.inputs))if(!/^S(?:[1-9]|1[0-6])$/.test(k)||![0,1].includes(v))throw Error("Estado de entrada no válido");
  return b;
 }
-export function boardCompile(b){validate(b);return compile({version:"karnaught-board",chips:b.chips.map(c=>({name:c.name,col:c.col})),wires:b.wires.map(w=>({endpoints:[terminal(w.a),terminal(w.b)]}))})}
-export function boardRun(b,previous={}){return simulate(boardCompile(b),{power:b.power,inputs:b.inputs,previous})}
+export function boardCompile(b,pressed={}){validate(b);return compile({version:"karnaught-board",chips:b.chips.map(c=>({name:c.name,col:c.col})),wires:b.wires.map(w=>({endpoints:[terminal(w.a),terminal(w.b)]})),resistors:(b.resistors??[]).map(r=>({a:terminal(r.a),b:terminal(r.b),ohms:r.ohms})),closedContacts:[1,2,3,4].filter(i=>pressed["P"+i]).map(i=>["P"+i+"A","P"+i+"B"])})}
+export function boardRun(b,previous={},signals={}){return simulate(boardCompile(b,signals.pressed),{power:b.power,inputs:b.inputs,previous,clocks:signals.clocks})}
+export function addResistor(b,a,z,ohms){return validate({...b,resistors:[...(b.resistors??[]),{a,b:z,ohms}]})}
 export function addChip(b,name,col){return validate({...b,chips:[...b.chips,{name,col}]})}
 export function addWire(b,a,z,color){if(a===z)throw Error("Selecciona dos orificios distintos");if(b.wires.some(w=>w.a===a&&w.b===z||w.a===z&&w.b===a))throw Error("Ya existe ese cable");return validate({...b,wires:[...b.wires,{a,b:z,color}]})}
 export function originalHole(n){
@@ -48,15 +51,18 @@ export function fromOriginal(m,title="Montaje Tourdigital"){
  validate(b);return b;
 }
 export function demo(kind="AND"){
- let b=empty();const names={AND:"74LS08",NAND:"74LS00",OR:"74LS32",XOR:"74LS86",NOT:"74LS04",CMOS:"CD4071B",NOR:"74LS02",MAJ:"74LS08"};
+ let b=empty();const names={AND:"74LS08",NAND:"74LS00",OR:"74LS32",XOR:"74LS86",NOT:"74LS04",CMOS:"CD4071B",NOR:"74LS02",MAJ:"74LS08",PULL:"74HC08",PULLUP:"74HC04",CLOCK:"74HC04"};
  if(!Object.hasOwn(names,kind))throw Error("Ejemplo desconocido");
- b.title=kind==="MAJ"?"Mayoría de tres entradas":kind+" · "+names[kind];b=addChip(b,names[kind],10);
+ b.title=({MAJ:"Mayoría de tres entradas",PULL:"Pulsador con pull-down de 10 kΩ",PULLUP:"Pulsador con pull-up de 10 kΩ",CLOCK:"Inversor con reloj"})[kind]??kind+" · "+names[kind];b=addChip(b,names[kind],10);
  if(kind==="MAJ")b=addChip(b,"74LS32",22);
  const wire=(a,z,c=palette[0])=>{b=addWire(b,a,z,c)};
  const pin=(i,p)=>pinHole(b.chips[i],p);
  b.chips.forEach((c,i)=>{wire("VCC",pin(i,models[c.name].vcc),palette[1]);wire("GND",pin(i,models[c.name].gnd),palette[5])});
  if(kind==="MAJ"){
   wire("S1",pin(0,1));wire("S2",pin(0,2));wire("S1",pin(0,4));wire("S3",pin(0,5));wire("S2",pin(0,9));wire("S3",pin(0,10));wire(pin(0,3),pin(1,1),palette[2]);wire(pin(0,6),pin(1,2),palette[2]);wire(pin(1,3),pin(1,4),palette[3]);wire(pin(0,8),pin(1,5),palette[2]);wire(pin(1,6),"LED1",palette[2]);
+ }else if(kind==="PULL"){wire("VCC","P1A",palette[1]);wire("P1B",pin(0,1));b=addResistor(b,pin(0,1),"GND",10000);wire("VCC",pin(0,2),palette[1]);wire(pin(0,3),"LED1",palette[2]);
+ }else if(kind==="PULLUP"){wire("GND","P1A",palette[5]);wire("P1B",pin(0,1));b=addResistor(b,pin(0,1),"VCC",10000);wire(pin(0,2),"LED1",palette[2]);
+ }else if(kind==="CLOCK"){wire("CLK1",pin(0,1));wire(pin(0,2),"LED1",palette[2]);wire("CLK1","LED2",palette[3]);
  }else{const p=models[b.chips[0].name].pins[0];wire("S1",pin(0,p[0]));if(p.length>2)wire("S2",pin(0,p[1]));wire(pin(0,p.at(-1)),"LED1",palette[2])}
  return b;
 }

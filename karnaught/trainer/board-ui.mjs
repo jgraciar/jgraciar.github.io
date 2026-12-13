@@ -1,23 +1,27 @@
 import {models} from "./digital-engine.mjs";
-import {empty,validate,boardCompile,boardRun,addChip,addWire,demo,pinHole,terminal} from "./board-model.mjs";
+import {empty,validate,boardCompile,boardRun,addChip,addWire,addResistor,demo,pinHole,terminal} from "./board-model.mjs";
 const $=id=>document.getElementById(id);
 let b=empty(),history=[],selected=null,first=null,previous={},result=null,network=null;
+const pressed={},clocks={CLK1:0,CLK2:0},timers={},rates={CLK1:1,CLK2:1};
+function stopClocks(){for(const k of Object.keys(timers)){clearInterval(timers[k]);delete timers[k]}clocks.CLK1=clocks.CLK2=0;updateSourceControls()}
 function note(t,bad=false){$("status").textContent=t;$("status").classList.toggle("error",bad)}
-function change(next,msg){validate(next);history.push(b);if(history.length>60)history.shift();b=next;previous={};first=null;paint();note(msg)}
+function change(next,msg){validate(next);stopClocks();for(const k of Object.keys(pressed))delete pressed[k];history.push(b);if(history.length>60)history.shift();b=next;previous={};first=null;paint();note(msg)}
 function attempt(fn){try{fn()}catch(e){note(e.message,true)}}
 function button(text,fn){const x=document.createElement("button");x.type="button";x.textContent=text;x.onclick=()=>attempt(fn);return x}
 function svg(tag,attrs={},parent){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.append(e);return e}
 function text(s,x,y,t,a={}){const e=svg("text",{x,y,"font-family":"Arial","font-size":11,fill:"#28323d",...a},s);e.textContent=t;return e}
-const W=1300,H=405,X=68,DX=19;
+const W=1300,H=465,X=68,DX=19;
 const positions=new Map();
 for(let c=0;c<64;c++)for(let r=0;r<5;r++){positions.set("U"+c+"."+r,[X+DX*c,115+r*16]);positions.set("L"+c+"."+r,[X+DX*c,221+r*16])}
 for(let r=0;r<4;r++)for(let c=0;c<60;c++)positions.set("R"+r+"."+c,[X+38+DX*c,[76,92,309,325][r]]);
 positions.set("VCC",[26,76]);positions.set("GND",[26,92]);
 for(let i=1;i<=16;i++)positions.set("S"+i,[X+(i-1)*76,365]);
 for(let i=1;i<=18;i++)positions.set("LED"+i,[X+(i-1)*69,36]);
+for(let i=1;i<=4;i++){positions.set("P"+i+"A",[90+(i-1)*150,425]);positions.set("P"+i+"B",[125+(i-1)*150,425])}
+positions.set("CLK1",[800,425]);positions.set("CLK2",[960,425]);
 function state(id){const net=terminal(id);return result?.values[network?.find(net)]??"Z"}
 function stateColor(v){return v===1?"#22954a":v===0?"#334e7d":v==="X"?"#d18a1c":"#a1a8b0"}
-function choose(id){attempt(()=>{if(!first){first=id;draw();note("Origen: "+label(id)+". Selecciona el destino.");return}if(first===id){first=null;draw();note("Conexión cancelada.");return}const origin=first;change(addWire(b,origin,id,$("color").value),"Cable conectado: "+label(origin)+" ↔ "+label(id))})}
+function choose(id){attempt(()=>{if(!first){first=id;draw();note("Origen: "+label(id)+". Selecciona el destino.");return}if(first===id){first=null;draw();note("Conexión cancelada.");return}const origin=first;if($("tool").value==="resistor")change(addResistor(b,origin,id,Number($("ohms").value)),"Resistencia conectada: "+label(origin)+" ↔ "+label(id));else change(addWire(b,origin,id,$("color").value),"Cable conectado: "+label(origin)+" ↔ "+label(id))})}
 function label(id){const m=/^([UL])(\d+)\.(\d)$/.exec(id);if(m)return (m[1]==="U"?"ABCDE":"FGHIJ")[+m[3]]+(+m[2]+1);const r=/^R(\d)\.(\d+)$/.exec(id);return r?"Raíl "+(+r[1]+1)+" · "+(+r[2]+1):id}
 function access(e,fn,label){e.setAttribute("tabindex","0");e.setAttribute("role","button");e.setAttribute("aria-label",label);e.onclick=fn;e.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();fn()}}}
 function draw(){
@@ -29,6 +33,14 @@ function draw(){
  for(let r=0;r<5;r++){text(s,48,119+r*16,"ABCDE"[r],{"text-anchor":"end"});text(s,48,225+r*16,"FGHIJ"[r],{"text-anchor":"end"})}
  text(s,26,63,"+5 V",{"text-anchor":"middle","font-size":9});text(s,26,106,"GND",{"text-anchor":"middle","font-size":9});
  const wires=svg("g",{"pointer-events":"none"},s);b.wires.forEach((w,i)=>{let [x,y]=positions.get(w.a),[xx,yy]=positions.get(w.b);let mid=(y+yy)/2+(i%5-2)*4;svg("polyline",{points:[[x,y],[x,mid],[xx,mid],[xx,yy]].map(a=>a.join(",")).join(" "),fill:"none",stroke:w.color,"stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.8},wires)});
+ for(const r of b.resistors??[]){
+  const [x,y]=positions.get(r.a),[xx,yy]=positions.get(r.b),mx=(x+xx)/2,my=(y+yy)/2,len=Math.hypot(xx-x,yy-y),angle=Math.atan2(yy-y,xx-x)*180/Math.PI;
+  const g=svg("g",{"pointer-events":"none",transform:"translate("+mx+" "+my+") rotate("+angle+")"},s),body=Math.min(38,len*.65);
+  svg("line",{x1:-len/2,y1:0,x2:len/2,y2:0,stroke:"#88734d","stroke-width":2.5},g);svg("rect",{x:-body/2,y:-5,width:body,height:10,rx:2,fill:"#f1d29a",stroke:"#886a37"},g);
+  text(s,mx,my-9,r.ohms>=1000?(r.ohms/1000)+"kΩ":r.ohms+"Ω",{"text-anchor":"middle","font-size":10,"pointer-events":"none"});
+ }
+ for(let i=1;i<=4;i++){const a=positions.get("P"+i+"A"),z=positions.get("P"+i+"B");svg("line",{x1:a[0],y1:a[1],x2:z[0],y2:z[1]-(pressed["P"+i]?0:12),stroke:"#576675","stroke-width":2.5},s);text(s,(a[0]+z[0])/2,447,"P"+i+" A/B",{"text-anchor":"middle","font-size":10})}
+ for(const k of ["CLK1","CLK2"]){const [x,y]=positions.get(k);text(s,x,y+22,k,{"text-anchor":"middle","font-size":10});svg("path",{d:"M"+(x-22)+" 408 h8 v-8 h8 v8 h8",fill:"none",stroke:"#576675","stroke-width":1.5},s)}
  b.chips.forEach((c,i)=>{
   const spec=models[c.name],left=X+c.col*DX-8,width=(spec.vcc/2-1)*DX+16;
   const g=svg("g",{},s);
@@ -40,7 +52,7 @@ function draw(){
   if($("labels").checked)for(let p=1;p<=spec.vcc;p++){const id=pinHole(c,p),[x,y]=positions.get(id);text(g,x,id.startsWith("U")?183:232,p,{"text-anchor":"middle","font-size":8,fill:stateColor(state(id)),"pointer-events":"none"})}
  });
  for(const [id,[x,y]] of positions){
-  const peripheral=/^(S|LED|VCC|GND)/.test(id),v=state(id);
+  const peripheral=/^(S|LED|VCC|GND|P|CLK)/.test(id),v=state(id);
   const c=svg("circle",{cx:x,cy:y,r:peripheral?7:4.5,fill:id.startsWith("LED")?stateColor(v):id.startsWith("S")?(b.inputs[id]?"#159344":"#3d4c61"):id==="VCC"?"#d14538":id==="GND"?"#303944":v==="Z"?"#5c6268":stateColor(v),stroke:first===id?"#f4af12":"#ffffff","stroke-width":first===id?3:1,class:"hole"},s);
   access(c,()=>choose(id),label(id)+" · "+v);const title=svg("title",{},c);title.textContent=label(id)+" · "+v;
   if(id.startsWith("S"))text(s,x,y+17,id,{"text-anchor":"middle","font-size":10,"pointer-events":"none"});
@@ -48,11 +60,12 @@ function draw(){
  }
 }
 function paint(recalc=true){
- if(recalc){network=boardCompile(b);result=boardRun(b,previous);previous=result.outputs}
+ if(recalc){network=boardCompile(b,pressed);result=boardRun(b,previous,{pressed,clocks});previous=result.outputs}updateSourceControls();
  $("title").value=b.title;$("power").textContent="Alimentación: "+(b.power?"ON":"OFF");$("power").setAttribute("aria-pressed",String(b.power));$("undo").disabled=!history.length;$("move").disabled=selected===null;$("remove").disabled=selected===null;
  draw();const sw=$("switches");sw.replaceChildren();for(let i=1;i<=16;i++){const k="S"+i;const bt=button(k+" = "+(b.inputs[k]||0),()=>{b={...b,inputs:{...b.inputs,[k]:1-(b.inputs[k]||0)}};paint()});bt.setAttribute("aria-pressed",String(!!b.inputs[k]));sw.append(bt)}
  const leds=$("leds");leds.replaceChildren();for(let i=1;i<=18;i++){const k="LED"+i,v=result.leds[k]??"Z";const span=document.createElement("span");span.style.cssText="padding:5px 8px;border:1px solid #b1bac6;border-radius:14px";const dot=document.createElement("span");dot.className="swatch";dot.style.background=stateColor(v);span.append(dot,k+" "+v);leds.append(span)}
  const wires=$("wires");wires.replaceChildren();b.wires.forEach((w,i)=>{const row=document.createElement("div");row.className="list-row";const title=document.createElement("span"),swatch=document.createElement("span");swatch.className="swatch";swatch.style.background=w.color;title.append(swatch,label(w.a)+" ↔ "+label(w.b));row.append(title,button("Eliminar",()=>change({...b,wires:b.wires.filter((_,j)=>j!==i)},"Cable eliminado")));wires.append(row)});if(!b.wires.length)wires.textContent="Sin cables.";
+ const resistors=$("resistors");resistors.replaceChildren();(b.resistors??[]).forEach((r,i)=>{const row=document.createElement("div");row.className="list-row";const title=document.createElement("span");title.textContent="R"+(i+1)+" · "+r.ohms+" Ω · "+label(r.a)+" ↔ "+label(r.b);row.append(title,button("Eliminar",()=>change({...b,resistors:b.resistors.filter((_,j)=>j!==i)},"Resistencia eliminada")));resistors.append(row)});if(!resistors.children.length)resistors.textContent="Sin resistencias.";
  const warnings=$("warnings");warnings.replaceChildren();if(result.warnings.length){const ul=document.createElement("ul");for(const w of result.warnings){const li=document.createElement("li");li.textContent=w;ul.append(li)}warnings.append(ul)}else warnings.textContent="Sin avisos de red detectados.";
  const pins=$("pins");pins.replaceChildren();if(selected!==null&&b.chips[selected]){const c=b.chips[selected];result.pins[selected].values.forEach((v,i)=>{const p=document.createElement("div");p.className="pin";p.style.borderLeft="4px solid "+stateColor(v);p.textContent="Pin "+(i+1)+" · "+v;pins.append(p)})}else pins.textContent="Selecciona un integrado para consultar sus pines.";
 }
@@ -60,13 +73,29 @@ for(const n of Object.keys(models))$("chip").add(new Option(n,n));$("chip").valu
 $("title").onchange=()=>attempt(()=>change({...b,title:$("title").value},"Nombre actualizado"));
 $("demo").onchange=()=>attempt(()=>{if(!$("demo").value)return;selected=null;change(demo($("demo").value),"Ejemplo cargado; modifica las entradas para comprobarlo.");$("demo").value=""});
 $("new").onclick=()=>attempt(()=>{selected=null;change(empty(),"Montaje nuevo")});
-$("undo").onclick=()=>attempt(()=>{if(!history.length)return;b=history.pop();previous={};selected=null;first=null;paint();note("Operación deshecha.")});
+$("undo").onclick=()=>attempt(()=>{if(!history.length)return;stopClocks();for(const k of Object.keys(pressed))delete pressed[k];b=history.pop();previous={};selected=null;first=null;paint();note("Operación deshecha.")});
 $("addchip").onclick=()=>attempt(()=>{const next=addChip(b,$("chip").value,Number($("column").value)-1);selected=next.chips.length-1;change(next,"Integrado colocado.")});
 $("move").onclick=()=>attempt(()=>{if(selected===null)return;const next={...b,chips:b.chips.map((c,i)=>i===selected?{...c,col:Number($("column").value)-1}:c)};change(next,"Integrado movido. Los cables permanecen en sus orificios.")});
 $("remove").onclick=()=>attempt(()=>{if(selected===null)return;const next={...b,chips:b.chips.filter((_,i)=>i!==selected)};selected=null;change(next,"Integrado retirado.")});
+$("tool").onchange=()=>{first=null;draw();note("Herramienta: "+($("tool").value==="resistor"?"resistencia":"cable"))};
 $("cancel").onclick=()=>{first=null;draw();note("Conexión cancelada.")};$("labels").onchange=draw;
-$("power").onclick=()=>attempt(()=>{b={...b,power:!b.power};previous={};paint()});$("reset").onclick=()=>{b={...b,inputs:{}};previous={};paint();note("Entradas a 0 y estados internos reiniciados.")};
+$("power").onclick=()=>attempt(()=>{b={...b,power:!b.power};if(!b.power)stopClocks();previous={};paint()});$("reset").onclick=()=>{stopClocks();for(const k of Object.keys(pressed))delete pressed[k];b={...b,inputs:{}};previous={};paint();note("Entradas a 0 y estados internos reiniciados.")};
 $("save").onclick=()=>attempt(()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=(b.title.replace(/[^a-z0-9áéíóúñ_-]+/gi,"_")||"montaje")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("open").onclick=()=>$("file").click();$("file").onchange=async()=>{try{const f=$("file").files[0];if(!f)return;if(f.size>1000000)throw Error("Archivo demasiado grande");const next=validate(JSON.parse(await f.text()));selected=null;change(next,"Montaje abierto.")}catch(e){note(e.message,true)}finally{$("file").value=""}};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){first=null;draw();note("Conexión cancelada.")}});
+function updateSourceControls(){
+ for(let i=1;i<=4;i++){const k="P"+i,x=$("source-"+k);if(x){x.setAttribute("aria-pressed",String(!!pressed[k]));x.textContent=k+(pressed[k]?" cerrado":" abierto")}}
+ for(const k of ["CLK1","CLK2"]){const x=$("source-"+k),y=$("run-"+k);if(x){x.textContent=k+" = "+clocks[k];x.disabled=!!timers[k];y.textContent=timers[k]?"Detener":"Arrancar";y.setAttribute("aria-pressed",String(!!timers[k]))}}
+}
+function release(k){if(pressed[k]){delete pressed[k];paint()}}
+function press(k){if(!pressed[k]){pressed[k]=true;paint()}}
+for(let i=1;i<=4;i++){const k="P"+i,bt=button(k+" abierto",()=>{});bt.id="source-"+k;
+ bt.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();bt.setPointerCapture(e.pointerId);press(k)};bt.onpointerup=()=>release(k);bt.onpointercancel=()=>release(k);bt.onlostpointercapture=()=>release(k);
+ bt.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();press(k)}};bt.onkeyup=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();release(k)}};bt.onblur=()=>release(k);$("buttons").append(bt)
+}
+function startClock(k){timers[k]=setInterval(()=>{clocks[k]^=1;paint()},500/rates[k]);updateSourceControls()}
+for(const k of ["CLK1","CLK2"]){const group=document.createElement("div");group.className="tools";const step=button(k+" = 0",()=>{clocks[k]^=1;paint()});step.id="source-"+k;const run=button("Arrancar",()=>{if(timers[k]){clearInterval(timers[k]);delete timers[k];updateSourceControls()}else startClock(k)});run.id="run-"+k;
+ const hz=document.createElement("select");hz.setAttribute("aria-label","Frecuencia "+k);for(const v of [.25,.5,1,2])hz.add(new Option(v+" Hz",v));hz.value="1";hz.onchange=()=>{rates[k]=Number(hz.value);if(timers[k]){clearInterval(timers[k]);startClock(k)}};group.append(step,hz,run);$("clocks").append(group)}
+window.addEventListener("blur",()=>{for(const k of Object.keys(pressed))release(k)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){stopClocks();for(const k of Object.keys(pressed))delete pressed[k];paint()}});
 try{const transfer=sessionStorage.getItem("karnaught.board.transfer");if(transfer){sessionStorage.removeItem("karnaught.board.transfer");b=validate(JSON.parse(transfer));note("Copia editable del montaje original cargada.")}else b=demo("AND")}catch(e){b=empty();note(e.message,true)}paint();

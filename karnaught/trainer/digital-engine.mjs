@@ -43,6 +43,9 @@ export function compile(m){
  function find(k){if(!parent.has(k))parent.set(k,k);let a=k;while(parent.get(a)!==a)a=parent.get(a);while(parent.get(k)!==k){let v=parent.get(k);parent.set(k,a);k=v}return a}
  function join(a,b){parent.set(find(a),find(b))}
  for(const w of m.wires){const [a,b]=w.endpoints.map(custom?(k=>k):socket);used.add(a);used.add(b);join(a,b)}
+ if(custom)for(const [a,b] of m.closedContacts??[]){used.add(a);used.add(b);join(a,b)}
+ const resistors=custom?(m.resistors??[]).map(r=>{used.add(r.a);used.add(r.b);return {a:find(r.a),b:find(r.b),ohms:r.ohms}}):[];
+ const clocks=[...used].filter(k=>/^CLK[12]$/.test(k));
  const chips=m.chips.map((c,i)=>{const name=custom?c.name:originalModels[c.id];if(!name||!models[name])throw Error("Modelo aún no disponible: integrado "+(c.name??c.id));const spec=models[name];const pins=Array.from({length:spec.vcc+1},(_,p)=>p?pinSocket(custom?{x:43+13*c.col,y:306}:c,p,spec.vcc):null);pins.slice(1).forEach(find);return{name,index:i,pins,spec}});
  for(const k of ["VCC","GND"])find(k);
  const inputs=[...used].filter(k=>/^S\d+$/.test(k)).sort((a,b)=>+a.slice(1)-+b.slice(1));
@@ -50,25 +53,40 @@ export function compile(m){
  const unknown=[...used].filter(k=>/^N/.test(k));
  const gates=chips.flatMap(c=>c.spec.pins.map((g,i)=>({chip:c.index,key:c.index+":"+i,op:c.spec.op,groups:c.spec.groups?.[i],family:c.spec.family,inputs:g.slice(0,-1).map(p=>find(c.pins[p])),out:find(c.pins[g.at(-1)]),vcc:find(c.pins[c.spec.vcc]),gnd:find(c.pins[c.spec.gnd])})));
  const nets=[...new Set([...parent.keys()].map(find))];
- return {chips,gates,nets,inputs,leds,unknown,find,used};
+ return {chips,gates,nets,inputs,leds,unknown,find,used,resistors,clocks};
 }
-export function simulate(c,{power=true,inputs={},previous={},ttlFloatingHigh=false}={}){
+export function weakResolve(nets,strong,resistors){
+ const adjacency=new Map(nets.map(k=>[k,new Set()]));
+ for(const r of resistors){if(r.a===r.b)continue;adjacency.get(r.a).add(r.b);adjacency.get(r.b).add(r.a)}
+ const values={...strong},seen=new Set();
+ for(const start of nets){if(strong[start]!=="Z"||seen.has(start))continue;
+  const stack=[start],component=[],drivers=[];seen.add(start);
+  while(stack.length){const k=stack.pop();component.push(k);for(const n of adjacency.get(k)){if(strong[n]!=="Z"){drivers.push(strong[n]);continue}if(!seen.has(n)){seen.add(n);stack.push(n)}}}
+  const v=resolve(drivers);for(const k of component)values[k]=v;
+ }
+ return values;
+}
+export function simulate(c,{power=true,inputs={},previous={},ttlFloatingHigh=false,clocks={}}={}){
+
  const sources=new Map();function push(map,net,v){if(!map.has(net))map.set(net,[]);map.get(net).push(v)}
  for(const k of ["VCC","GND"])push(sources,c.find(k),power?(k==="VCC"?1:0):"Z");
  for(const k of c.inputs)push(sources,c.find(k),power?(inputs[k]===1?1:0):"Z");
+ for(const k of c.clocks??[])push(sources,c.find(k),power?(clocks[k]===1?1:0):"Z");
  let out=Object.fromEntries(c.gates.map(g=>[g.key,power?(previous[g.key]===0||previous[g.key]===1?previous[g.key]:"X"):"Z"]));
- function read(out){const d=new Map([...sources].map(([k,a])=>[k,[...a]]));for(const g of c.gates)push(d,g.out,out[g.key]);return {d,values:Object.fromEntries(c.nets.map(k=>[k,resolve(d.get(k)||[])]))}}
+ function read(out){const d=new Map([...sources].map(([k,a])=>[k,[...a]]));for(const g of c.gates)push(d,g.out,out[g.key]);const strong=Object.fromEntries(c.nets.map(k=>[k,resolve(d.get(k)||[])]));return {d,strong,values:weakResolve(c.nets,strong,c.resistors??[])}}
  const seen=new Set();let stable=false;
  for(let step=0;step<128;step++){
-  const {values}=read(out);const next={};
-  for(const g of c.gates){const powered=power&&values[g.vcc]===1&&values[g.gnd]===0;next[g.key]=powered?gate(g.op,g.inputs.map(n=>ttlFloatingHigh&&["LS","TTL"].includes(g.family)&&values[n]==="Z"?1:values[n]),g.groups):"Z"}
+  const {values,strong}=read(out);const next={};
+  for(const g of c.gates){const powered=power&&strong[g.vcc]===1&&strong[g.gnd]===0;next[g.key]=powered?gate(g.op,g.inputs.map(n=>ttlFloatingHigh&&["LS","TTL"].includes(g.family)&&values[n]==="Z"?1:values[n]),g.groups):"Z"}
   const key=JSON.stringify(next);if(key===JSON.stringify(out)){stable=true;break}if(seen.has(key))break;seen.add(key);out=next;
  }
  if(!stable)for(const g of c.gates)out[g.key]=power?"X":"Z";
- const {d,values}=read(out),warnings=[];
+ const {d,values,strong}=read(out),warnings=[];
+ if(power)for(const r of c.resistors??[]){if(r.a!==r.b&&values[r.a]!=="Z"&&values[r.b]!=="Z"&&values[r.a]!==values[r.b]&&r.ohms<1000)warnings.push("Resistencia inferior a 1 kΩ entre niveles distintos: comprobar corriente real.");}
+ if(power&&c.nets.some(k=>strong[k]==="Z"&&values[k]==="X"))warnings.push("Polarizaciones opuestas o indefinidas: nivel X; no se calcula el divisor de tensión.");
  if(c.unknown.length)warnings.push("Terminales o periféricos aún sin modelo: "+c.unknown.join(", "));
  if(!stable)warnings.push("La red no alcanza un estado estable; posibles oscilaciones o realimentación no resuelta.");
- if(power)for(const ch of c.chips){const v=values[c.find(ch.pins[ch.spec.vcc])],g=values[c.find(ch.pins[ch.spec.gnd])];if(v!==1||g!==0)warnings.push("U"+(ch.index+1)+" ("+ch.name+"): alimentación incorrecta o ausente (VCC="+v+", GND="+g+").")}
+ if(power)for(const ch of c.chips){const v=strong[c.find(ch.pins[ch.spec.vcc])],g=strong[c.find(ch.pins[ch.spec.gnd])];if(v!==1||g!==0)warnings.push("U"+(ch.index+1)+" ("+ch.name+"): alimentación incorrecta o ausente (VCC="+v+", GND="+g+").")}
  if(power)for(const [n,drivers] of d){const a=drivers.filter(x=>x!=="Z");if(a.length>1)warnings.push((resolve(a)==="X"?"Conflicto o indeterminación":"Varios controladores activos")+" en red "+n+".")}
  const floating=c.gates.reduce((s,g)=>s+g.inputs.filter(n=>values[n]==="Z").length,0);
  if(power&&floating)warnings.push(floating+" entradas sin señal definida"+(ttlFloatingHigh?" (aproximadas a 1 en TTL).":"."));
