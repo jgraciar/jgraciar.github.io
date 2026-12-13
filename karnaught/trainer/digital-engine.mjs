@@ -188,6 +188,22 @@ for(const suffix of [170,670]){
  {kind:"RAM4",openCollector:suffix===170,in:{D1:15,D2:1,D3:2,D4:3,WA:14,WB:13,RA:5,RB:4,"/GW":12,"/GR":11},out:{Q1:10,Q2:9,Q3:7,Q4:6}}
  ]);models[name].category="Memorias";
 }
+// TI SDLS167, figuras de las páginas 1–2: registros con habilitación común activa baja.
+for(const [suffix,size,clock,dp,qp,nqp] of [
+ [377,20,11,[3,4,7,8,13,14,17,18],[2,5,6,9,12,15,16,19],[]],
+ [378,16,9,[3,4,6,11,13,14],[2,5,7,10,12,15],[]],
+ [379,16,9,[4,5,12,13],[2,7,10,15],[3,6,11,14]]
+]){
+ const name="74LS"+suffix;
+ sequential(name,size,"LS","Registro D de "+dp.length+" bits con habilitación síncrona activa baja",[{kind:"ENABLEWORD",in:{"/G":1,CLK:clock,...Object.fromEntries(dp.map((p,i)=>["D"+(i+1),p]))},out:{...Object.fromEntries(qp.map((p,i)=>["Q"+(i+1),p])),...Object.fromEntries(nqp.map((p,i)=>["/Q"+(i+1),p]))}}]);models[name].category="Registros";
+}
+// TI SDLS120, página 1. Para 7477 se emplea el patillaje de 14 terminales de la ficha 5477.
+for(const [name,size,powerPins,dp,qp,nqp,gs] of [
+ ["74LS75",16,[5,12],[2,3,6,7],[16,15,10,9],[1,14,11,8],[13,4]],
+ ["7477",14,[4,11],[1,2,5,6],[14,13,9,8],[],[12,3]]
+]){
+ sequential(name,size,name==="7477"?"TTL":"LS","Cuatro latches D transparentes, habilitación por parejas",[{kind:"LATCHWORD",in:{G12:gs[0],G34:gs[1],...Object.fromEntries(dp.map((p,i)=>["D"+(i+1),p]))},out:{...Object.fromEntries(qp.map((p,i)=>["Q"+(i+1),p])),...Object.fromEntries(nqp.map((p,i)=>["/Q"+(i+1),p]))}}],powerPins);models[name].category="Registros";
+}
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
 const inverse=v=>known(v)?1-v:"X";
@@ -339,7 +355,24 @@ function stepRam4(u,a,old,powered){
  }
  return {memory,powered,invalid:false,...outputs};
 }
+function stepStorage(u,a,old,powered){
+ const keys=Object.keys(u.out).filter(k=>!k.startsWith("/Q")),clk=logicValue(a.CLK);
+ let word=powered&&old.powered&&Array.isArray(old.word)?old.word.slice():keys.map(()=>"X");
+ const merge=(a,b)=>a===b?a:"X";
+ const data=keys.map((_,i)=>logicValue(a["D"+(i+1)]));
+ if(powered&&u.kind==="LATCHWORD"){
+  word=word.map((v,i)=>{const enable=logicValue(a[i<2?"G12":"G34"]);return enable===1?data[i]:enable===0?v:merge(v,data[i])});
+ }else if(powered&&old.powered){
+  const next=()=>word.map((v,i)=>a["/G"]===1?v:a["/G"]===0?data[i]:merge(v,data[i]));
+  if(old.clk===0&&clk===1)word=next();
+  else if(old.clk!==clk&&(!known(old.clk)||!known(clk))&&(old.clk===0||clk===1)){const candidate=next();word=word.map((v,i)=>merge(v,candidate[i]))}
+ }
+ const outputs=Object.fromEntries(keys.map((k,i)=>[k,powered?word[i]:"Z"]));
+ for(const k of Object.keys(u.out).filter(k=>k.startsWith("/Q")))outputs[k]=powered?inverse(outputs[k.slice(1)]):"Z";
+ return {word,clk:powered?clk:"X",powered,invalid:false,...outputs};
+}
 export function stepSequential(u,a,old={},powered=true){
+ if(u.kind==="ENABLEWORD"||u.kind==="LATCHWORD")return stepStorage(u,a,old,powered);
  if(u.kind==="RAM4")return stepRam4(u,a,old,powered);
  if(u.kind==="PISO166")return stepPiso166(u,a,old,powered);
  if(u.kind==="DIRECTION")return stepDirection(u,a,old,powered);
@@ -364,7 +397,7 @@ export function stepSequential(u,a,old={},powered=true){
  return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
 }
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670"};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670",7377:"74LS377",7378:"74LS378",7379:"74LS379",7075:"74LS75",7077:"7477"};
 export function gate(op,inputs,groups){
  if(op==="MSI"){if(groups.pullHigh)inputs=inputs.map((v,i)=>v==="Z"&&groups.pullHigh.includes(i)?1:v);let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return groups.openCollector&&first===1?"Z":first;}
 
