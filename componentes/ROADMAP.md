@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.19.
+Última actualización: versión 0.20.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -60,6 +60,14 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.20
+- Transformadores monofásicos y autotransformadores ideales: relación de espiras, tensiones, corrientes, potencia aparente y activa, inducción senoidal y flujo; corriente y espiras de tramos común y serie y potencia transferida inductivamente. Sin inferir aislamiento certificado, saturación ni capacidad térmica.
+- Inductancias acopladas: M, conexiones aditiva y sustractiva y autoinductancias con el otro devanado idealmente cortocircuitado. Convención de puntos y modelo lineal.
+- Diez referencias de ferrita TDK N87 E 13/7/4 y E 25/13/7, con A_L, entrehierro y tolerancias cuando están especificadas; cálculo de L y espiras nominales. Dos referencias Coilcraft de choques de modo común, con datos de catálogo y modelo aproximado CM/DM para k supuesto.
+- Transitorio RLC serie de segundo orden: soluciones analíticas subamortiguada, crítica y sobreamortiguada, escalón de tensión, condiciones iniciales de Uc e i, curvas y energías. Pruebas de continuidad de estados, relaciones constitutivas y disminución de energía en descarga libre.
+- Modalidad de examen de magnéticos y RLC en GB/GM/GS, pendiente de verificar CE individual. 18.474 comprobaciones automatizadas, incluidas 3.750 preguntas en 300 exámenes; sintaxis válida. Corrección adicional de la conexión gráfica del extremo común del autotransformador.
+- 12 perfiles de catálogo nuevos en la sección magnética. Se conservan las 17 tareas previas. Continúan pendientes la validación visual y funcional, despliegue, ampliaciones de marcados y fabricantes, fotografías y currículo. Priorizar en adelante la comprobación de navegador y la consolidación de datos antes de aumentar el número de familias.
 
 ### v0.19
 - Electrolíticos de aluminio: lectura directa de capacidad, tensión CC y temperatura marcada; nueve referencias Panasonic FR-A de catálogo de 01-09-2025. Datos de tolerancia, fuga a tensión nominal, tan delta a 120 Hz, impedancia a 100 kHz, rizado y duración del ensayo. Cálculo de ESR y pérdidas a partir de magnitudes medidas a la misma frecuencia, no de la inscripción. Se distingue impedancia de ESR.
