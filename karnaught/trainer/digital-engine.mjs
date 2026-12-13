@@ -11,8 +11,55 @@ models["74LS51"]={family:"LS",op:"AOI",pins:[[1,13,12,11,10,9,8],[2,3,4,5,6]],gr
 models["74LS54"]={family:"LS",op:"AOI",pins:[[1,2,3,4,5,9,10,11,12,13,6]],groups:[[2,3,3,2]],vcc:14,gnd:7};
 // 7455: función lógica del dispositivo original, sin modelar terminales de expansión.
 models["7455"]={family:"TTL",op:"AOI",pins:[[1,2,3,4,10,11,12,13,8]],groups:[[4,4]],vcc:14,gnd:7};
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455"};
+// Modelos combinacionales MSI. Orden de bits: primero el menos significativo.
+// Referencias: TI SDLS054, SDLS055A, SDLS058, SDLS014, SDLS013, SDLS109,
+// SDLS053B, SDLS095A, SDLS123. Tablas propias, derivadas de la función lógica.
+export const msiNames=[];
+const bits=(v)=>v.reduce((sum,b,i)=>sum+(b<<i),0);
+const bitList=(n,k)=>Array.from({length:k},(_,i)=>(n>>i)&1);
+function msi(suffix,category,description,ip,op,fn){
+ const name="74LS"+suffix,inputs=ip.map(p=>p[0]),outputs=op.map(p=>p[0]),labels=Object.fromEntries([...ip,...op,[8,"GND"],[16,"VCC"]]);
+ if(new Set([...inputs,...outputs,8,16]).size!==inputs.length+outputs.length+2||[...inputs,...outputs].some(p=>p<1||p>16))throw Error("Pinout inválido: "+name);
+ const table=Uint16Array.from({length:2**inputs.length},(_,k)=>bits(fn(bitList(k,inputs.length))));
+ models[name]={family:"LS",op:"MSI",pins:outputs.map(p=>[...inputs,p]),groups:outputs.map((_,bit)=>({table,bit})),inputs,outputs,labels,category,description,vcc:16,gnd:8};
+ msiNames.push(name);
+}
+const numbered=(p,l)=>p.map((x,i)=>[x,l+i]);
+msi("151","Multiplexores","8:1, salidas complementarias",
+ [...numbered([4,3,2,1,15,14,13,12],"D"),[11,"A"],[10,"B"],[9,"C"],[7,"/G"]],[[5,"Y"],[6,"W"]],
+ a=>{const y=a[11]?0:a[bits(a.slice(8,11))];return[y,1-y]});
+msi("153","Multiplexores","Doble 4:1",
+ [...numbered([6,5,4,3],"1C"),...numbered([10,11,12,13],"2C"),[14,"A"],[2,"B"],[1,"/1G"],[15,"/2G"]],[[7,"1Y"],[9,"2Y"]],
+ a=>{const k=bits(a.slice(8,10));return[a[10]?0:a[k],a[11]?0:a[4+k]]});
+for(const suffix of ["157","158"])msi(suffix,"Multiplexores",suffix==="157"?"Cuádruple 2:1":"Cuádruple 2:1 inversor",
+ [[2,"1A"],[3,"1B"],[5,"2A"],[6,"2B"],[11,"3A"],[10,"3B"],[14,"4A"],[13,"4B"],[1,"S"],[15,"/G"]],[[4,"1Y"],[7,"2Y"],[9,"3Y"],[12,"4Y"]],
+ a=>Array.from({length:4},(_,i)=>(a[9]?0:a[2*i+a[8]])^(suffix==="158"?1:0)));
+msi("138","Decodificadores","3:8, salidas activas a 0",
+ [[1,"A"],[2,"B"],[3,"C"],[4,"/G2A"],[5,"/G2B"],[6,"G1"]],numbered([15,14,13,12,11,10,9,7],"/Y"),
+ a=>Array.from({length:8},(_,i)=>+(a[3]||a[4]||!a[5]||bits(a.slice(0,3))!==i)));
+msi("139","Decodificadores","Doble 2:4, salidas activas a 0",
+ [[2,"1A"],[3,"1B"],[1,"/1G"],[14,"2A"],[13,"2B"],[15,"/2G"]],[...numbered([4,5,6,7],"/1Y"),...numbered([12,11,10,9],"/2Y")],
+ a=>Array.from({length:8},(_,i)=>{const j=i<4?0:3;return +(a[j+2]||bits(a.slice(j,j+2))!==i%4)}));
+msi("42","Decodificadores","BCD a decimal, salidas activas a 0",
+ [[15,"A"],[14,"B"],[13,"C"],[12,"D"]],numbered([1,2,3,4,5,6,7,9,10,11],"/Y"),
+ a=>Array.from({length:10},(_,i)=>+(bits(a)!==i)));
+msi("147","Codificadores","Prioridad decimal a BCD, entradas y salidas activas a 0",
+ [11,12,13,1,2,3,4,5,10].map((p,i)=>[p,"/I"+(i+1)]),[[9,"/A"],[7,"/B"],[6,"/C"],[14,"/D"]],
+ a=>bitList(15^(a.lastIndexOf(0)+1),4));
+msi("148","Codificadores","Prioridad 8:3, habilitación y cascada",
+ [...numbered([10,11,12,13,1,2,3,4],"/I"),[5,"/EI"]],[[9,"/A0"],[7,"/A1"],[6,"/A2"],[14,"/GS"],[15,"/EO"]],
+ a=>{const i=a.slice(0,8).lastIndexOf(0);if(a[8])return[1,1,1,1,1];if(i<0)return[1,1,1,1,0];return[...bitList(7^i,3),0,1]});
+msi("283","Sumadores","Sumador binario completo de 4 bits",
+ [...[5,3,14,12].map((p,i)=>[p,"A"+(i+1)]),...[6,2,15,11].map((p,i)=>[p,"B"+(i+1)]),[7,"C0"]],
+ [[4,"Σ1"],[1,"Σ2"],[13,"Σ3"],[10,"Σ4"],[9,"C4"]],a=>bitList(bits(a.slice(0,4))+bits(a.slice(4,8))+a[8],5));
+msi("85","Comparadores","Comparador de magnitud de 4 bits, encadenable",
+ [...numbered([10,12,13,15],"A"),...numbered([9,11,14,1],"B"),[4,"I A>B"],[2,"I A<B"],[3,"I A=B"]],
+ [[5,"A>B"],[7,"A<B"],[6,"A=B"]],a=>{const A=bits(a.slice(0,4)),B=bits(a.slice(4,8));if(A!==B)return[+(A>B),+(A<B),0];return a[10]?[0,0,1]:[1-a[9],1-a[8],0]});
+
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85"};
 export function gate(op,inputs,groups){
+ if(op==="MSI"){let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return first;}
+
  if(op==="AOI"){if(!groups||groups.reduce((a,b)=>a+b,0)!==inputs.length)throw Error("Grupos AOI incorrectos");let i=0;return gate("NOR",groups.map(n=>{const q=gate("AND",inputs.slice(i,i+n));i+=n;return q}));}
  const a=inputs.map(x=>x==="Z"?"X":x);let q;
  switch(op){
@@ -88,7 +135,7 @@ export function simulate(c,{power=true,inputs={},previous={},ttlFloatingHigh=fal
  if(!stable)warnings.push("La red no alcanza un estado estable; posibles oscilaciones o realimentación no resuelta.");
  if(power)for(const ch of c.chips){const v=strong[c.find(ch.pins[ch.spec.vcc])],g=strong[c.find(ch.pins[ch.spec.gnd])];if(v!==1||g!==0)warnings.push("U"+(ch.index+1)+" ("+ch.name+"): alimentación incorrecta o ausente (VCC="+v+", GND="+g+").")}
  if(power)for(const [n,drivers] of d){const a=drivers.filter(x=>x!=="Z");if(a.length>1)warnings.push((resolve(a)==="X"?"Conflicto o indeterminación":"Varios controladores activos")+" en red "+n+".")}
- const floating=c.gates.reduce((s,g)=>s+g.inputs.filter(n=>values[n]==="Z").length,0);
+ const floating=new Set(c.gates.flatMap(g=>g.inputs.filter(n=>values[n]==="Z").map(n=>g.chip+":"+n))).size;
  if(power&&floating)warnings.push(floating+" entradas sin señal definida"+(ttlFloatingHigh?" (aproximadas a 1 en TTL).":"."));
  return {outputs:out,values,leds:Object.fromEntries(c.leds.map(k=>[k,values[c.find(k)]??"Z"])),pins:c.chips.map(ch=>({name:ch.name,values:ch.pins.slice(1).map(k=>values[c.find(k)]??"Z")})),warnings:[...new Set(warnings)],stable};
 }

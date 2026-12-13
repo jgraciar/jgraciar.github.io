@@ -1,4 +1,4 @@
-import {models} from "./digital-engine.mjs";
+import {models,msiNames} from "./digital-engine.mjs";
 import {empty,validate,boardCompile,boardRun,addChip,addWire,addResistor,demo,pinHole,terminal} from "./board-model.mjs";
 const $=id=>document.getElementById(id);
 let b=empty(),history=[],selected=null,first=null,previous={},result=null,network=null;
@@ -67,9 +67,10 @@ function paint(recalc=true){
  const wires=$("wires");wires.replaceChildren();b.wires.forEach((w,i)=>{const row=document.createElement("div");row.className="list-row";const title=document.createElement("span"),swatch=document.createElement("span");swatch.className="swatch";swatch.style.background=w.color;title.append(swatch,label(w.a)+" ↔ "+label(w.b));row.append(title,button("Eliminar",()=>change({...b,wires:b.wires.filter((_,j)=>j!==i)},"Cable eliminado")));wires.append(row)});if(!b.wires.length)wires.textContent="Sin cables.";
  const resistors=$("resistors");resistors.replaceChildren();(b.resistors??[]).forEach((r,i)=>{const row=document.createElement("div");row.className="list-row";const title=document.createElement("span");title.textContent="R"+(i+1)+" · "+r.ohms+" Ω · "+label(r.a)+" ↔ "+label(r.b);row.append(title,button("Eliminar",()=>change({...b,resistors:b.resistors.filter((_,j)=>j!==i)},"Resistencia eliminada")));resistors.append(row)});if(!resistors.children.length)resistors.textContent="Sin resistencias.";
  const warnings=$("warnings");warnings.replaceChildren();if(result.warnings.length){const ul=document.createElement("ul");for(const w of result.warnings){const li=document.createElement("li");li.textContent=w;ul.append(li)}warnings.append(ul)}else warnings.textContent="Sin avisos de red detectados.";
- const pins=$("pins");pins.replaceChildren();if(selected!==null&&b.chips[selected]){const c=b.chips[selected];result.pins[selected].values.forEach((v,i)=>{const p=document.createElement("div");p.className="pin";p.style.borderLeft="4px solid "+stateColor(v);p.textContent="Pin "+(i+1)+" · "+v;pins.append(p)})}else pins.textContent="Selecciona un integrado para consultar sus pines.";
+ const pins=$("pins");pins.replaceChildren();if(selected!==null&&b.chips[selected]){const c=b.chips[selected];result.pins[selected].values.forEach((v,i)=>{const p=document.createElement("div");p.className="pin";p.style.borderLeft="4px solid "+stateColor(v);p.textContent="Pin "+(i+1)+(models[c.name].labels?.[i+1]?" "+models[c.name].labels[i+1]:"")+" · "+v;pins.append(p)})}else pins.textContent="Selecciona un integrado para consultar sus pines.";
 }
-for(const n of Object.keys(models))$("chip").add(new Option(n,n));$("chip").value="74LS08";
+for(const n of Object.keys(models))$("chip").add(new Option(n,n));
+for(const category of [...new Set(msiNames.map(n=>models[n].category))]){const group=document.createElement("optgroup");group.label=category;for(const n of msiNames.filter(n=>models[n].category===category))group.append(new Option(n+" · "+models[n].description,"MSI:"+n));$("demo").append(group)}$("chip").value="74LS08";
 $("title").onchange=()=>attempt(()=>change({...b,title:$("title").value},"Nombre actualizado"));
 $("demo").onchange=()=>attempt(()=>{if(!$("demo").value)return;selected=null;change(demo($("demo").value),"Ejemplo cargado; modifica las entradas para comprobarlo.");$("demo").value=""});
 $("new").onclick=()=>attempt(()=>{selected=null;change(empty(),"Montaje nuevo")});

@@ -1,6 +1,6 @@
 // Modelo editable de protoboard. Los identificadores de orificio conservan la fila física;
 // cinco orificios verticales de cada columna y cada lado comparten la misma red.
-import {models,originalModels,socket,compile,simulate} from "./digital-engine.mjs";
+import {models,msiNames,originalModels,socket,compile,simulate} from "./digital-engine.mjs";
 export const FORMAT="karnaught-board-1";
 export const COLS=64;
 export const palette=["#1671b9","#d23a3a","#158348","#7843a3","#c27616","#293540","#087d87"];
@@ -51,6 +51,7 @@ export function fromOriginal(m,title="Montaje Tourdigital"){
  validate(b);return b;
 }
 export function demo(kind="AND"){
+ if(kind.startsWith("MSI:")){const name=kind.slice(4);if(!msiNames.includes(name))throw Error("Ejemplo desconocido");const s=models[name];let b=addChip(empty(),name,10);b.title=name+" · "+s.description;const p=n=>pinHole(b.chips[0],n);b=addWire(b,"VCC",p(s.vcc),palette[1]);b=addWire(b,"GND",p(s.gnd),palette[5]);s.inputs.forEach((n,i)=>{b=addWire(b,"S"+(i+1),p(n),palette[0]);if(s.labels[n]?.startsWith("/I")&&!s.labels[n]?.startsWith("/EI"))b.inputs["S"+(i+1)]=1});s.outputs.forEach((n,i)=>{b=addWire(b,p(n),"LED"+(i+1),palette[2])});if(name==="74LS85")b.inputs.S11=1;return b;}
  let b=empty();const names={AND:"74LS08",NAND:"74LS00",OR:"74LS32",XOR:"74LS86",NOT:"74LS04",CMOS:"CD4071B",NOR:"74LS02",MAJ:"74LS08",PULL:"74HC08",PULLUP:"74HC04",CLOCK:"74HC04"};
  if(!Object.hasOwn(names,kind))throw Error("Ejemplo desconocido");
  b.title=({MAJ:"Mayoría de tres entradas",PULL:"Pulsador con pull-down de 10 kΩ",PULLUP:"Pulsador con pull-up de 10 kΩ",CLOCK:"Inversor con reloj"})[kind]??kind+" · "+names[kind];b=addChip(b,names[kind],10);
