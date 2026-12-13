@@ -120,6 +120,23 @@ try{
   await page.locator("#compatibility-filter").selectOption("partial");
   assert.equal(await page.locator("#list button").count(),2);
   await page.locator("#compatibility-filter").selectOption("");
+  await page.locator("#version-filter").selectOption("0.9.7");
+  assert.equal(await page.locator("#list button").count(),3);
+  await page.locator("#reset-filters").click();
+  assert.equal(await page.locator("#list button").count(),152);
+  await page.locator("#query").fill("74LS181");
+  assert(await page.locator("#list button").count()>=2);
+  await page.locator("#reset-filters").click();
+  await page.locator("#query").fill("Test7408_Directo");
+  await page.locator("#list button").first().click();
+  await waitText(page,"#chip-summary","74LS08");
+  assert.equal(await page.locator("#stage [data-layer=board] circle").count(),875);
+  await page.locator("#board-guide").uncheck();
+  assert.equal(await page.locator("#stage [data-layer=board]").count(),0);
+  await page.locator("#board-guide").check();
+  await page.locator("#viewer-zoom").selectOption("2");
+  assert(await page.locator("#stage svg").evaluate(e=>Math.abs(e.getBoundingClientRect().width-2*Number(e.dataset.originalWidth))<2));
+  await page.locator("#viewer-zoom").selectOption("fit");
   // Importación y simulación 0.9.7 en el navegador.
   await page.locator("#query").fill("mux2a1ConNAND");
   await page.locator("#list button").first().click();
