@@ -53,6 +53,23 @@ try{
   await page.locator("#switches").getByRole("button",{name:"S1 = 1",exact:true}).click();
   await waitText(page,"#leds","LED1 0");
   assert(await page.evaluate(ref=>ref.hole===document.querySelector('[data-terminal="S1"]')&&ref.sw===document.querySelector("#switches button")&&ref.wire===document.querySelector("#wires .list-row"),stable));await stable.dispose();
+  // Zoom, búsqueda directa, resaltado de red y desplazamiento por teclado.
+  await page.locator("#board-zoom").selectOption("fit");
+  assert(await page.locator("#stage").evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+  await page.locator("#board-zoom").selectOption("1.5");
+  assert(await page.locator("#stage svg").evaluate(e=>Math.abs(e.getBoundingClientRect().width-1950)<2));
+  await page.locator("#terminal-search").fill("A11");
+  await page.locator("#terminal-go").click();
+  assert.equal(await page.locator('[data-terminal="U10.0"]').getAttribute("data-highlight"),"true");
+  assert.equal(await page.locator('[data-terminal="U10.4"]').getAttribute("data-highlight"),"true");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute("data-terminal")),"U11.0");
+  assert.equal(await page.locator("#stage .hole[tabindex='0']").count(),1);
+  await page.locator("#clear-highlight").click();
+  assert.equal(await page.locator('#stage .hole[data-highlight="true"]').count(),0);
+  await page.locator("#wires .list-row").first().getByRole("button",{name:"Localizar"}).click();
+  assert.equal(await page.locator("#stage .wire-highlight").count(),1);
+  await page.locator("#board-zoom").selectOption("1");
   await page.locator("#demo").selectOption("COUNTDISPLAY");
   await page.locator("#switches").getByRole("button",{name:"S1 = 0",exact:true}).click();
   await page.locator("#source-CLK1").click();
@@ -63,6 +80,7 @@ try{
   for(let i=0;i<10;i++){await page.locator("#source-CLK1").click();await page.locator("#source-CLK1").click();}
   await page.waitForFunction(()=>[1,2,3].map(d=>document.querySelector('#sevenseg [data-digit="'+d+'"] svg').getAttribute("aria-label")).join("|")==="Display: 1,1,1,1,1,1,0|Display: 0,1,1,0,0,0,0|Display: 1,1,1,1,1,1,0");
   assert(await page.locator("#analyzer svg").count(),"Falta cronograma");
+  const perf=await page.evaluate(()=>{const clk=document.querySelector("#source-CLK1"),hole=document.querySelector('[data-terminal="U0.0"]'),start=performance.now();for(let i=0;i<100;i++)clk.click();return {ms:performance.now()-start,stable:hole===document.querySelector('[data-terminal="U0.0"]')}});assert(perf.stable);console.log(engine+" "+viewport.width+"px: 100 cambios de reloj en "+Math.round(perf.ms)+" ms; SVG conservado.");
   // Catálogo completo y filtro de limitaciones.
   await open("trainer/");
   await waitText(page,"#total","152 montajes");
