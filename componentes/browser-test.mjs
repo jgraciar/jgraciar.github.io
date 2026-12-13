@@ -97,6 +97,16 @@ async function check(url, viewport) {
       assert.ok((await page.locator('#ledresult').innerText()).trim());
       await page.locator('#ledvs').fill('12');
     });
+    await record('Buscador: ilustración contextual de referencia',async()=>{
+      await page.locator('#semicode').fill('1N4007');
+      const detail=page.locator('#semiresults details[data-atlas="diodeblack"]').first();
+      await detail.locator('summary').click();
+      await detail.locator('svg').waitFor();
+      assert.match(await detail.innerText(),/Vishay 1N4007/);
+      assert.match(await detail.innerText(),/5,2 × 2,7 × 2,7 mm/);
+      assert.match(await detail.locator('a').getAttribute('href'),/vishay\.com\/docs\/88503/);
+      await detail.locator('summary').click();
+    });
     await record('Buscador: referencia y filtro exacto', async () => {
       await page.locator('#semicode').fill('1N4007');
       assert.match(await page.locator('#semiresults').innerText(), /1N4007/);

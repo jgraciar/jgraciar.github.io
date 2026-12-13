@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.38.
+Última actualización: versión 0.39.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -72,6 +72,12 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.39 — conexión del atlas y buscador
+- Vinculación de los 220 registros de semiconductores a sus ilustraciones de encapsulado, con desplegable por candidato y carga bajo demanda. Casos especiales para TVS bidireccional, LED bicolor de dos patillas y Zener axial. Se diferencia explícitamente la ilustración genérica de la ficha eléctrica individual; no se infiere patillaje ni dimensiones exactas de cada referencia.
+- 25 perfiles dimensionales, cinco nuevos: SOT54/TO-92 (NXP PDTA114T fig. 6, máximos), DO-35 y DO-41 (Vishay 81857 p. 3 y 88503 p. 4, máximos de cuerpo), SOT186A/TO-220F (Nexperia 30/01/2017, nominales) y PDIP N de 16 terminales (Texas Instruments catálogo de encapsulados, altura máxima de catálogo). Enlaces específicos y distinción entre máximos y nominales; no se presentan cotas universales.
+- Regresión 9085 comprobaciones superadas, incluidas las correspondencias de todos los registros y sus fuentes dimensionales. Nuevas pruebas de ilustración contextual pendientes de Chromium. La revisión visual completa sigue pendiente de las capturas de v0.38.
+
 
 ### v0.38 — potencia, encapsulados y revisión visual
 - Atlas ampliado de 72 a 77 ilustraciones: DPAK, TO-247, SMB, SMC y SO16. Ocho perfiles dimensionales adicionales (20 en total), conforme a las fichas Nexperia SOT78, SOT404, SOD1001-1, SOT428, SOT429, SOD1002-1, SOD1003-1 y SOT109-1. Dimensiones de esos perfiles concretos, no universales. Fuentes: https://www.nexperia.com/packages/ (enlaces individuales en cada ficha).
