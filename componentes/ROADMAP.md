@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.21.
+Última actualización: versión 0.22.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -35,8 +35,8 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Ampliar el buscador SMD con datos verificables y enlaces a fichas técnicas; no presentar códigos ambiguos como identificaciones inequívocas.
 - [ ] Completar diodos (incluidos Zener), LED, BJT, MOSFET, tiristores y TRIAC, con polaridades, características y patillajes documentados.
 - [ ] Ampliar dimensiones y variantes de encapsulados.
-- [ ] Mejorar ilustraciones y realismo gráfico sin confundir dibujos con fotografías. (Prioridad: iniciada en v0.21 con sombreado interactivo de bandas y marcados; pendiente completar todas las familias).
-- [ ] Biblioteca de fotografías reales, con licencia y atribución verificadas, clasificadas por tecnología y encapsulado. (Prioridad: iniciada en v0.21 con 15 archivos de Wikimedia Commons; pendiente ampliar cobertura, verificar carga y almacenar copias locales si procede).
+- [ ] Mejorar ilustraciones y realismo gráfico sin confundir dibujos con fotografías. (Prioridad: iniciada en v0.21 con sombreado interactivo de bandas y marcados; ampliada en v0.22 a 25 perfiles de encapsulados, pendiente completar todas las familias y revisar calidad visual).
+- [ ] Biblioteca de fotografías reales, con licencia y atribución verificadas, clasificadas por tecnología y encapsulado. (Prioridad: iniciada en v0.21 con 15 archivos de Wikimedia Commons; ampliada a 22 en v0.22, pendiente completar cobertura, verificar carga y almacenar copias locales si procede).
 
 ### Herramientas de cálculo
 - [x] Diagramas fasoriales interactivos. (v0.9; motor comprobado, validación visual pendiente).
@@ -60,6 +60,13 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.22
+- Galería ampliada de 15 a 22 fotografías de Wikimedia Commons: RGB radial, interior RGB, WS2812B, fusible rearmable desmontado, trimmers cerámicos y SMD, shunts SMD. Fichas originales de los 15 archivos anteriores accesibles en Wikimedia y metadatos de los siete nuevos contrastados. Añadido soporte para CC BY 2.0, CC0 y CC BY-SA 4.0, además de licencias previas.
+- Biblioteca de encapsulados ampliada de 20 a 25 perfiles; selector de vista plana o sombreada. Nuevos DIP-16, display DIP-10, LED 5050 direccionable, LED bicolor y trimmer capacitivo. Ilustraciones SVG con degradados y sombras, no fotografías.
+- Entrenamiento visual complementario con 18 preguntas (seis por nivel GB/GM/GS), aleatorización, corrección inmediata, descripción alternativa, omisión sin puntuación y atribución de cada imagen. La exportación de fotografías en exámenes impresos y DOCX permanece pendiente.
+- 2.081 comprobaciones automatizadas de perfiles de ilustración, integridad de registros, destinos, preguntas visuales y regresión (75 exámenes y 750 preguntas previas); sintaxis JavaScript válida. No se ha comprobado la visualización real de las imágenes ni las interacciones DOM en navegador. El acceso a GitHub Pages desde las herramientas de prueba ha fallado; no implica que la web esté caída para otros usuarios.
+- Se conservan las 17 tareas previas. Fotografías locales, cobertura gráfica completa, pruebas visuales, integración de fotos en examen formal y verificación de despliegue siguen pendientes.
 
 ### v0.21
 - Primera galería de 15 fotografías reales de Wikimedia Commons, con autor, licencia de dominio público o CC BY-SA según ficha, atribución, enlace original y sin modificación. Filtros por familia y texto; enlaces al calculador correspondiente y accesos contextuales desde las secciones.
