@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.22.
+Última actualización: versión 0.24.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -28,7 +28,7 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 
 ## Pendientes acumulativos
 
-**Prioridad acordada (13/12/2026):** aplazar las ampliaciones de exámenes, bancos de preguntas, adaptación curricular y exportación de fotografías en exámenes hasta la fase final. Mantener intactas las funciones de evaluación existentes. Priorizar: 1) biblioteca fotográfica y disponibilidad de archivos locales; 2) ilustraciones realistas y encapsulados; 3) cobertura y revisión de marcados de resistencias, condensadores e inductancias, fichas técnicas y buscador SMD; 4) fiabilidad de calculadores, navegación y validación visual y funcional en escritorio y móvil; 5) evaluación y exámenes. Las pruebas de regresión de lo existente se mantienen.
+**Prioridad acordada (13/12/2026, última revisión):** aplazar tanto las fotografías reales (incluida la descarga de originales) como las ampliaciones de exámenes, bancos de preguntas, adaptación curricular y exportación de fotografías en exámenes hasta la fase final. Mantener intactas las funciones existentes. Priorizar: 1) ilustraciones generadas de aspecto realista, encapsulados y marcados interactivos; 2) cobertura y revisión de marcados de resistencias, condensadores e inductancias, fichas técnicas y buscador SMD; 3) ampliación de componentes; 4) fiabilidad de calculadores, navegación y validación visual y funcional; 5) fotografías reales y evaluación. Las pruebas de regresión de lo existente se mantienen.
 
 ### Marcados y componentes
 - [ ] Ampliar y verificar todas las variantes de resistencias, incluidas las especiales, históricas y militares.
@@ -37,8 +37,8 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Ampliar el buscador SMD con datos verificables y enlaces a fichas técnicas; no presentar códigos ambiguos como identificaciones inequívocas.
 - [ ] Completar diodos (incluidos Zener), LED, BJT, MOSFET, tiristores y TRIAC, con polaridades, características y patillajes documentados.
 - [ ] Ampliar dimensiones y variantes de encapsulados.
-- [ ] Mejorar ilustraciones y realismo gráfico sin confundir dibujos con fotografías. (Prioridad: iniciada en v0.21 con sombreado interactivo de bandas y marcados; ampliada en v0.22 a 25 perfiles de encapsulados, pendiente completar todas las familias y revisar calidad visual).
-- [ ] Biblioteca de fotografías reales, con licencia y atribución verificadas, clasificadas por tecnología y encapsulado. (Prioridad: iniciada en v0.21 con 15 archivos de Wikimedia Commons; ampliada a 22 en v0.22, pendiente completar cobertura, verificar carga y almacenar copias locales si procede).
+- [ ] Mejorar ilustraciones y realismo gráfico sin confundir dibujos con fotografías. (Prioridad: iniciada en v0.21 con sombreado interactivo de bandas y marcados; ampliada en v0.22 a 25 perfiles de encapsulados, ampliada en v0.24 con un atlas de 46 ilustraciones vectoriales originales y vistas contextuales; pendiente completar la cobertura y revisar calidad visual).
+- [ ] Biblioteca de fotografías reales, con licencia y atribución verificadas, clasificadas por tecnología y encapsulado. (Fase final: iniciada en v0.21 con 15 archivos de Wikimedia Commons; ampliada a 22 en v0.22 y 30 en v0.23. Originales locales y comprobación de licencias y carga pendientes).
 
 ### Herramientas de cálculo
 - [x] Diagramas fasoriales interactivos. (v0.9; motor comprobado, validación visual pendiente).
@@ -62,6 +62,16 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.24
+- Atlas local de 46 ilustraciones vectoriales generadas de componentes, con formas específicas, terminales, materiales, sombreado, perspectiva y reflejos. Sin recursos fotográficos externos en el atlas; se declara que las imágenes son ilustraciones, no fotografías ni dibujos a escala. Filtros de familia y búsqueda, acceso directo al calculador correspondiente y vistas contextuales en 19 secciones.
+- Navegación: acceso prioritario al atlas; galería fotográfica provisional y entrenamiento fotográfico conservados en el grupo de consulta/docencia. No se eliminan recursos anteriores.
+- Se comprobaron sintaxis JavaScript, 46 SVG, referencias a degradados y filtros, 782 identificadores únicos y destinos de navegación. Motores de examen, Word y entrenamiento fotográfico no modificados. Sin validación visual real en navegador.
+- Por indicación expresa del usuario, fotografías y exámenes pasan a la fase final. La mejora gráfica vectorial y la revisión técnica de marcados y componentes tienen prioridad.
+
+### v0.23
+- Antes del cambio de prioridad, se amplió la galería a 30 registros de fotografías, se añadieron filtro por montaje, carga local opcional mediante manifiesto y selector de forma para la ilustración de códigos impresos. Se corrigieron identificadores repetidos en los SVG de encapsulados.
+- Añadida utilidad sync_photos.py para descarga y comprobación de originales; no se han descargado ni incorporado archivos binarios. Su ejecución y la validación de fuentes se aplazan a la fase final. Motores de evaluación conservados sin cambios.
 
 ### v0.22
 - Galería ampliada de 15 a 22 fotografías de Wikimedia Commons: RGB radial, interior RGB, WS2812B, fusible rearmable desmontado, trimmers cerámicos y SMD, shunts SMD. Fichas originales de los 15 archivos anteriores accesibles en Wikimedia y metadatos de los siete nuevos contrastados. Añadido soporte para CC BY 2.0, CC0 y CC BY-SA 4.0, además de licencias previas.
