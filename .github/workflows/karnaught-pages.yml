@@ -34,6 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           node karnaught/test.js
+          node karnaught/published-artifact.test.mjs
           node karnaught/trainer/test.mjs
           for test in karnaught/trainer/*.test.mjs; do
             node "$test"
@@ -61,26 +62,11 @@ jobs:
         with:
           script: |
             const {owner,repo}=context.repo;
-            const workflowIds=['pages.yml','pages-calculadora-hotfix.yml','karnaught-pages.yml'];
-            const candidates=[];
-            for(const workflow_id of workflowIds){
-              const {data}=await github.rest.actions.listWorkflowRuns({owner,repo,workflow_id,status:'success',branch:'main',per_page:1});
-              if(data.workflow_runs.length)candidates.push(data.workflow_runs[0]);
-            }
-            candidates.sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at)||b.id-a.id);
-            const latest=candidates[0];
-            if(!latest){core.setFailed('No hay un despliegue completo anterior verificado.');return;}
-            const deployments=await github.rest.repos.listDeployments({owner,repo,environment:'github-pages',per_page:30});
-            let current=null;
-            for(const d of deployments.data){
-              const {data}=await github.rest.repos.listDeploymentStatuses({owner,repo,deployment_id:d.id,per_page:10});
-              if(data[0]?.state==='success'){current=d;break;}
-            }
-            if(!current||current.sha!==latest.head_sha){core.setFailed('No se puede identificar con seguridad el artefacto actualmente publicado. Se conserva el sitio.');return;}
-            const {data}=await github.rest.actions.listWorkflowRunArtifacts({owner,repo,run_id:latest.id});
-            if(!data.artifacts.some(a=>a.name==='github-pages'&&!a.expired)){core.setFailed('El artefacto del portal publicado ha caducado. No se usará una versión anterior.');return;}
-            core.setOutput('run_id',String(latest.id));
-            core.info('Se reutiliza el portal publicado: '+latest.html_url);
+            const {pathToFileURL}=require('node:url');
+            const path=require('node:path');
+            const {publishedArtifact}=await import(pathToFileURL(path.resolve('karnaught/published-artifact.mjs')).href);
+            const run_id=await publishedArtifact({github,owner,repo,info:core.info});
+            core.setOutput('run_id',String(run_id));
       - name: Recuperar el portal publicado sin recompilar otros proyectos
         uses: actions/download-artifact@v4
         with:
