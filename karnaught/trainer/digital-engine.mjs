@@ -110,7 +110,7 @@ models["74LS247"].outputs.forEach((p,i)=>models["74LS247"].labels[p]="/"+ "abcde
 export const seqNames=[];
 function sequential(name,size,family,description,units,powerPins=[size,size/2]){
  const [vcc,gnd]=powerPins,labels={[vcc]:"VCC",[gnd]:"GND"},inputs=[],outputs=[];
- for(let i=0;i<units.length;i++){const u=units[i];for(const [k,p] of Object.entries(u.in)){labels[p]=(i+1)+k;inputs.push(p)}for(const [k,p] of Object.entries(u.out)){labels[p]=(i+1)+k;outputs.push(p)}}
+ for(let i=0;i<units.length;i++){const u=units[i];for(const [k,p] of Object.entries(u.in)){if(inputs.includes(p)){if(!units.slice(0,i).some(prev=>prev.in[k]===p))throw Error("Entrada compartida incompatible");labels[p]=k+" común"}else{labels[p]=(i+1)+k;inputs.push(p)}}for(const [k,p] of Object.entries(u.out)){labels[p]=(i+1)+k;outputs.push(p)}}
  if(new Set([...inputs,...outputs,vcc,gnd]).size!==inputs.length+outputs.length+2)throw Error("Pinout secuencial inválido");
  models[name]={family,op:"SEQ",pins:[],units,inputs,outputs,labels,size,vcc,gnd,category:"Biestables",description};seqNames.push(name);
 }
@@ -241,6 +241,19 @@ for(const suffix of [168,169]){
  {kind:"SYNCDIRECTION",mod:suffix===168?10:16,in:{UP:1,CLK:2,A:3,B:4,C:5,D:6,"/CEP":7,"/LOAD":9,"/CET":10},out:{QA:14,QB:13,QC:12,QD:11,"/TC":15}}
  ]);models[name].category="Contadores";
 }
+// TI SDLS037; Motorola FAST AND LS TTL DATA, LS113A y LS114A.
+sequential("74LS109",16,"LS","Doble J–K complementada, flanco ascendente, PRE y CLR",[
+ {kind:"JK",edge:1,in:{"/CLR":1,J:2,"/K":3,CLK:4,"/PRE":5},out:{Q:6,"/Q":7}},
+ {kind:"JK",edge:1,in:{"/CLR":15,J:14,"/K":13,CLK:12,"/PRE":11},out:{Q:10,"/Q":9}}
+]);
+sequential("74LS113",14,"LS","Doble JK, flanco descendente y PRE, sin CLR",[
+ {kind:"JK",edge:0,in:{CLK:1,K:2,J:3,"/PRE":4},out:{Q:5,"/Q":6}},
+ {kind:"JK",edge:0,in:{CLK:13,K:12,J:11,"/PRE":10},out:{Q:9,"/Q":8}}
+]);
+sequential("74LS114",14,"LS","Doble JK, flanco descendente, PRE independiente y CLK/CLR comunes",[
+ {kind:"JK",edge:0,in:{CLK:13,"/CLR":1,K:2,J:3,"/PRE":4},out:{Q:5,"/Q":6}},
+ {kind:"JK",edge:0,in:{CLK:13,"/CLR":1,K:12,J:11,"/PRE":10},out:{Q:9,"/Q":8}}
+]);
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
 const inverse=v=>known(v)?1-v:"X";
@@ -494,7 +507,7 @@ export function stepSequential(u,a,old={},powered=true){
  if(u.kind==="COUNT"||u.kind==="SHIFT"||u.kind==="UNIVERSAL"||u.kind==="PIPO")return stepWord(u,a,old,powered);
  const clk=logicValue(a.CLK),hold=logicValue(old.q);
  if(!powered)return {q:"X",Q:"Z","/Q":"Z",clk:"X",powered:false,invalid:false};
- const clr=logicValue(a["/CLR"]),pre=u.kind==="SR"?gate("AND",[a["/S"],...("/S2" in u.in?[a["/S2"]]:[])]):("/PRE" in u.in?logicValue(a["/PRE"]):1);
+ const clr="/CLR" in u.in?logicValue(a["/CLR"]):1,pre=u.kind==="SR"?gate("AND",[a["/S"],...("/S2" in u.in?[a["/S2"]]:[])]):("/PRE" in u.in?logicValue(a["/PRE"]):1);
  let q=old.powered?hold:"X",invalid=false;
  if(clr===0&&pre===0){invalid=true;q="X"}
  else if(clr===0&&pre===1)q=0;
@@ -502,14 +515,14 @@ export function stepSequential(u,a,old={},powered=true){
  else if(clr!==1||pre!==1)q="X";
  else if(u.kind!=="SR"){
   const before=old.clk;
-  const capture=()=>{if(u.kind==="D")return logicValue(a.D);const j=logicValue(a.J),k=logicValue(a.K);const choices=v=>known(v)?[v]:[0,1];const possible=new Set();for(const jj of choices(j))for(const kk of choices(k))for(const qq of choices(q))possible.add(jj?(kk?1-qq:1):(kk?0:qq));return possible.size===1?[...possible][0]:"X"};
+  const capture=()=>{if(u.kind==="D")return logicValue(a.D);const j=logicValue(a.J),k="/K" in u.in?inverse(logicValue(a["/K"])):logicValue(a.K);const choices=v=>known(v)?[v]:[0,1];const possible=new Set();for(const jj of choices(j))for(const kk of choices(k))for(const qq of choices(q))possible.add(jj?(kk?1-qq:1):(kk?0:qq));return possible.size===1?[...possible][0]:"X"};
   if(old.powered&&before===1-u.edge&&clk===u.edge)q=capture();
   else if(old.powered&&before!==clk&&(!known(before)||!known(clk))&&(before===1-u.edge||clk===u.edge)){const candidate=capture();if(candidate!==q)q="X"}
  }
  return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
 }
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670",7377:"74LS377",7378:"74LS378",7379:"74LS379",7075:"74LS75",7077:"7477",7298:"74LS298",7259:"74LS259",7352:"74LS352",7247:"74LS247",7137:"74LS137",7256:"74LS256",7168:"74LS168",7169:"74LS169"};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280",7107:"74LS107",7175:"74LS175",7073:"74LS73",7076:"74LS76",7190:"74LS190",7191:"74LS191",7166:"74LS166",7390:"74LS390",7181:"74LS181",7170:"74LS170",7670:"74LS670",7377:"74LS377",7378:"74LS378",7379:"74LS379",7075:"74LS75",7077:"7477",7298:"74LS298",7259:"74LS259",7352:"74LS352",7247:"74LS247",7137:"74LS137",7256:"74LS256",7168:"74LS168",7169:"74LS169",7109:"74LS109",7113:"74LS113",7114:"74LS114"};
 export function gate(op,inputs,groups){
  if(op==="MSI"){if(groups.pullHigh)inputs=inputs.map((v,i)=>v==="Z"&&groups.pullHigh.includes(i)?1:v);let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return groups.openCollector&&first===1?"Z":first;}
 
