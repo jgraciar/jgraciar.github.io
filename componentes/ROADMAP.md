@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.36.
+Última actualización: versión 0.37.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -72,6 +72,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.37 — dimensiones y vistas inferiores
+- Doce perfiles de encapsulados con dimensiones de cuerpo y número de contactos contrastados en páginas de Nexperia. Las vistas inferiores DFN1006-2 (SOD882) y DFN1006-3 (SOT883) reproducen la disposición relativa de dos y tres contactos a partir de sus planos de 20/05/2022, p. 2; no asignan funciones eléctricas ni sustituyen la huella de montaje. Dimensiones no a escala en el dibujo. Fuentes: https://assets.nexperia.com/documents/package-information/SOD882.pdf y https://assets.nexperia.com/documents/package-information/SOT883.pdf y enlaces individuales a las páginas de encapsulados.
+- v0.36 validada y publicada en ejecución 49142818411. Regresión v0.37: 8773 comprobaciones superadas; añadidas pruebas de navegador del atlas, filtros, vistas y dimensiones, pendientes de ejecución. Fase 2 abierta.
+
 
 ### v0.36 — atlas y encapsulados
 - Atlas ampliado de 62 a 72 ilustraciones originales; biblioteca de encapsulados ampliada, SOD-123F y SOD-323 separados, nuevas variantes SOT, SOD, SMA, DFN y LED bicolor de dos patillas. La biblioteca utiliza el mismo motor gráfico del atlas, con vistas realista y esquemática; no se introducen fotografías. Fuentes dimensionales y planos: páginas de encapsulados Nexperia SOT416, SOD123F y SOD323; otras variantes se presentan como ilustraciones no a escala sin dimensiones inventadas. No se asigna patillaje por la forma.

@@ -52,6 +52,27 @@ async function check(url, viewport) {
         assert.ok(await page.locator('#'+section).evaluate(el=>el.open));
       });
     }
+    await record('Atlas: dimensiones y contactos inferiores',async()=>{
+      await page.locator('#visFamily').selectOption('s');
+      await page.locator('#visSearch').fill('DFN1006-2');
+      const card=page.locator('#visGrid .vis-card');
+      assert.equal(await card.count(),1);
+      assert.match(await card.innerText(),/1 × 0,6 × 0,48 mm/);
+      await card.locator('summary').click();
+      assert.equal(await card.locator('[data-contact]').count(),2);
+      await page.locator('#visSearch').fill('SOT-883');
+      assert.equal(await card.count(),1);
+      await card.locator('summary').click();
+      assert.equal(await card.locator('[data-contact]').count(),3);
+      await page.locator('#visSearch').fill('');
+      await page.locator('#visFamily').selectOption('');
+      assert.equal(await page.locator('#visGrid .vis-card').count(),72);
+      await page.locator('#pkgfilter').selectOption('s');
+      await page.locator('#pkgView').selectOption('flat');
+      assert.ok(await page.locator('#pkgs svg[aria-label*="dibujo esquemático"]').count()>20);
+      await page.locator('#pkgView').selectOption('real');
+      await page.locator('#pkgfilter').selectOption('');
+    });
     await record('LED: resultado cambia con la tensión', async () => {
       const before = await page.locator('#ledresult').innerText();
       await page.locator('#ledvs').fill('24');
