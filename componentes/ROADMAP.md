@@ -57,17 +57,28 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [x] Reorganizar la navegación por familias y herramientas. (v0.10; implementado; validación en Chromium de escritorio y móvil en v0.35).
 - [ ] Mejorar representaciones gráficas y accesibilidad.
 - [x] Primera validación funcional y visual en Chromium de escritorio y móvil: 82 pruebas superadas en v0.35, incluida impresión, descargas DOCX y CSV. Repetir y ampliar cobertura durante la validación final de futuras versiones; no equivale a certificar todos los controles, navegadores o dispositivos físicos.
-- [ ] Verificar despliegue público en GitHub Pages.
+- [x] Verificar despliegue público en GitHub Pages (v0.35; 82 pruebas locales y 82 públicas sin fallos, HTML público idéntico al validado y demás proyectos preservados). Repetir tras cada publicación.
 - [ ] Mantener pruebas de regresión de las funciones ya implementadas y referencias técnicas/curriculares.
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
+## Fases de desarrollo
+
+1. **Validación y corrección de errores — cerrada (13/12/2026).** Regresión numérica, Chromium de escritorio y móvil, exportación, impresión y publicación verificadas. No se certifica Microsoft Word ni todos los navegadores o dispositivos físicos; la accesibilidad exhaustiva y la validación final de futuras versiones se conservan como tareas posteriores.
+2. **Ilustraciones y encapsulados — siguiente fase.** Completar cobertura de componentes, dimensiones, patillajes, polaridad y representaciones realistas.
+3. Marcados e identificación — pendiente.
+4. Ampliación del catálogo de componentes — pendiente.
+5. Biblioteca de fotografías reales — aplazada.
+6. Docencia, entrenamiento y exámenes — aplazada.
+7. Validación final y mantenimiento — pendiente.
+
 ## Historial de desarrollo
 
-### v0.35 — validación local superada; publicación pendiente
-- Primera ejecución Chromium: 77 pruebas superadas y cuatro fallidas. Dos fallos de LED por repetir el valor inicial de 12 V en la prueba; un desbordamiento de 645 px para pantalla de 394 px; una carga fallida del sitio público. Se corrigió el ensayo LED (24 V y validación de entrada inválida), se ajustaron las restricciones de ancho y se añadió diagnóstico de elementos desbordados. Pendiente comprobar la corrección mediante Chromium.
-- Causa de publicación identificada: el flujo de Pages construye un artefacto independiente que no incluía la carpeta componentes. Nuevo script de empaquetado con comprobación byte a byte del HTML y enlace en portada, integrado en pages.yml. Separadas las pruebas del archivo local de las pruebas posteriores al despliegue. El despliegue y las nuevas pruebas están pendientes de resultado.
+### v0.35 — fase 1 cerrada
+- Cierre confirmado en [ejecución independiente 49141374018](https://github.com/jgraciar/jgraciar.github.io/actions/runs/49141374018): 8.564 comprobaciones de regresión, 82 pruebas locales y 82 pruebas públicas en Chromium sin fallos. HTML público idéntico al código validado. Todos los archivos de los demás proyectos conservados byte a byte; únicamente se sustituyó Componentes y se comprobó su enlace en portada. Las modificaciones de Componentes ya no activan la compilación ni las pruebas de Circuit JGR. Las fotografías externas se excluyen deliberadamente de esta validación por estar aplazadas. Las tareas restantes no se eliminan.
+- Primera ejecución Chromium: 77 pruebas superadas y cuatro fallidas. Dos fallos de LED por repetir el valor inicial de 12 V en la prueba; un desbordamiento de 645 px para pantalla de 394 px; una carga fallida del sitio público. Se corrigió el ensayo LED (24 V y validación de entrada inválida), se ajustaron las restricciones de ancho y se añadió diagnóstico de elementos desbordados. Corrección comprobada mediante Chromium.
+- Causa de publicación identificada: el flujo de Pages construye un artefacto independiente que no incluía la carpeta componentes. Nuevo script de empaquetado con comprobación byte a byte del HTML y enlace en portada, integrado en pages.yml. Separadas las pruebas del archivo local de las pruebas posteriores al despliegue. Despliegue y pruebas confirmados posteriormente en la ejecución independiente indicada.
 - Validación local superada: [82 pruebas Chromium, escritorio 1366×768 y móvil 394×853](https://github.com/jgraciar/jgraciar.github.io/actions/runs/49140001375), cero fallos. Incluye descargas DOCX, CSV, apertura efectiva de los cuatro DOCX de prueba con LibreOffice Writer, conversión e impresión en A4 de examen y solucionario. Revisión visual de las 16 páginas PDF de las ocho exportaciones y capturas de ambos tamaños: sin recortes evidentes. No se ha comprobado Microsoft Word directamente ni se declara una certificación exhaustiva de accesibilidad. La maquetación de examen y los ajustes de densidad de impresión se mantienen para la fase docente final.
-- 8.564 comprobaciones de regresión repetidas sobre v0.35 sin fallos. Fase 1: validación local superada; queda verificar acceso y pruebas Chromium tras despliegue. Mantener sin cambios todas las tareas de ampliación.
+- 8.564 comprobaciones de regresión repetidas sobre v0.35 sin fallos. Fase 1: validación local y pública superadas. Mantener sin cambios todas las tareas de ampliación.
 - 27.214 comprobaciones numéricas y estructurales superadas previamente; incluidas 80 exportaciones DOCX verificadas como paquetes ZIP (imágenes de prueba, no apertura real). No se añaden funcionalidades de catálogo, fotografías o exámenes ni se retiran tareas pendientes.
 
 
