@@ -33,6 +33,28 @@ try{
   await page.locator("#example").selectOption("XOR");
   await page.getByRole("button",{name:"A = 0",exact:true}).click();
   await waitText(page,"#out","Q = 1");
+  // Truth-table row drives inputs; direct connection controls and SVG export.
+  await page.locator("#truth tbody tr").nth(3).click();
+  await waitText(page,"#out","Q = 0");
+  assert.equal(await page.locator("#truth tbody tr.active-truth").count(),1);
+  await page.locator("#schema-zoom").selectOption("fit");
+  assert(await page.locator("#stage").evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+  await page.locator("#schema-zoom").selectOption("1");
+  await page.locator("#from-node").selectOption("A");
+  await page.locator("#to-node").selectOption("g1");
+  await page.locator("#to-port").selectOption("0");
+  await page.locator("#disconnect-node").click();
+  await waitText(page,"#out","Q = X");
+  await page.locator("#connect-nodes").click();
+  await waitText(page,"#out","Q = 0");
+  await page.locator("#locate-node").click();
+  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.node),"g1");
+  const svgDownload=page.waitForEvent("download");
+  await page.locator("#export-svg").click();
+  const file=await svgDownload,markup=await readFile(await file.path(),"utf8");
+  assert.match(markup,/<svg[^>]*xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  assert.match(markup,/<path/);
+  assert(await page.evaluate(x=>!new DOMParser().parseFromString(x,"image/svg+xml").querySelector("parsererror"),markup));
   await page.locator("#back").click();
   await page.waitForURL("**/karnaught/");
   await waitText(page,"#status","Tabla importada");
