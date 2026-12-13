@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.34.
+Última actualización: versión 0.35.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -62,6 +62,12 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.35 — validación en curso
+- Primera ejecución Chromium: 77 pruebas superadas y cuatro fallidas. Dos fallos de LED por repetir el valor inicial de 12 V en la prueba; un desbordamiento de 645 px para pantalla de 394 px; una carga fallida del sitio público. Se corrigió el ensayo LED (24 V y validación de entrada inválida), se ajustaron las restricciones de ancho y se añadió diagnóstico de elementos desbordados. Pendiente comprobar la corrección mediante Chromium.
+- Causa de publicación identificada: el flujo de Pages construye un artefacto independiente que no incluía la carpeta componentes. Nuevo script de empaquetado con comprobación byte a byte del HTML y enlace en portada, integrado en pages.yml. Separadas las pruebas del archivo local de las pruebas posteriores al despliegue. El despliegue y las nuevas pruebas están pendientes de resultado.
+- 27.214 comprobaciones numéricas y estructurales superadas previamente; incluidas 80 exportaciones DOCX verificadas como paquetes ZIP (imágenes de prueba, no apertura real). No se añaden funcionalidades de catálogo, fotografías o exámenes ni se retiran tareas pendientes.
+
 
 ### v0.34
 - Se han tratado los 49 registros de semiconductores que estaban pendientes: 48 contrastados al menos en referencia, patillaje o polaridad y los parámetros publicados que se han podido comprobar, y uno restringido por falta de confirmación (MMBT3904 / 1A, no se confunde con MMBT3904L / 1AM). Base de 220 registros: 181 revisados en v0.32–0.34, 38 con revisión previa anotada, 1 restringido. No se declaran verificados los campos omitidos, ni se afirma revisión exhaustiva de todas las fichas de pasivos. Se conservan las tareas de cobertura y revisión de fuentes.

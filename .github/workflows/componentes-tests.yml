@@ -1,6 +1,10 @@
 name: Pruebas de Componentes
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Publicar Circuit JGR 1.0']
+    types: [completed]
+    branches: [main]
   push:
     paths:
       - 'componentes/**'
@@ -9,6 +13,7 @@ permissions:
   contents: read
 jobs:
   browser:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -16,6 +21,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright
+      - run: node componentes/regression.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
       - run: npx playwright install --with-deps chromium
-      - run: node componentes/browser-test.mjs
+      - name: Validar aplicación local
+        if: github.event_name != 'workflow_run'
+        run: node componentes/browser-test.mjs
+      - name: Validar aplicación publicada
+        if: github.event_name == 'workflow_run'
+        run: node componentes/browser-test.mjs --deployed
