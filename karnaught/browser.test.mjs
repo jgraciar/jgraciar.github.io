@@ -48,6 +48,11 @@ try{
   await page.locator("#switches").getByRole("button",{name:"S1 = 0",exact:true}).click();
   await page.locator("#switches").getByRole("button",{name:"S2 = 0",exact:true}).click();
   await waitText(page,"#leds","LED1 1");
+  // Los cambios de señal no deben recrear los orificios, los interruptores ni el listado de cables.
+  const stable=await page.evaluateHandle(()=>({hole:document.querySelector('[data-terminal="S1"]'),sw:document.querySelector("#switches button"),wire:document.querySelector("#wires .list-row")}));
+  await page.locator("#switches").getByRole("button",{name:"S1 = 1",exact:true}).click();
+  await waitText(page,"#leds","LED1 0");
+  assert(await page.evaluate(ref=>ref.hole===document.querySelector('[data-terminal="S1"]')&&ref.sw===document.querySelector("#switches button")&&ref.wire===document.querySelector("#wires .list-row"),stable));await stable.dispose();
   await page.locator("#demo").selectOption("COUNTDISPLAY");
   await page.locator("#switches").getByRole("button",{name:"S1 = 0",exact:true}).click();
   await page.locator("#source-CLK1").click();

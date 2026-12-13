@@ -27,5 +27,5 @@ export function mountAnalyzer(root){
   });if(!active.length)label(10,45,"Selecciona las señales que quieres observar.");
   info.textContent=samples.length+" pasos registrados (máximo 128); se muestran los últimos "+shown.length+". X: indeterminado · Z: alta impedancia.";if(atEnd)stage.scrollLeft=stage.scrollWidth;else stage.scrollLeft=old;
  }
- return {clear(){samples=[];latest={};options=[];channels=[];rebuild();draw()},capture(signals){latest={...signals};const next=Object.keys(signals);if(next.join("|")!==options.join("|")){options=next;channels=channels.map(k=>options.includes(k)?k:"");if(!channels.some(Boolean))channels=[...options.filter(k=>/^CLK/.test(k)),...options.filter(k=>/^LED/.test(k)),...options.filter(k=>/^S/.test(k))].slice(0,8);rebuild()}if(recording)samples=appendSample(samples,latest);draw()}};
+ return {clear(){samples=[];latest={};options=[];channels=[];rebuild();draw()},capture(signals){latest={...signals};const next=Object.keys(signals),changed=next.join("|")!==options.join("|");if(changed){options=next;channels=channels.map(k=>options.includes(k)?k:"");if(!channels.some(Boolean))channels=[...options.filter(k=>/^CLK/.test(k)),...options.filter(k=>/^LED/.test(k)),...options.filter(k=>/^S/.test(k))].slice(0,8);rebuild()}const before=samples;if(recording)samples=appendSample(samples,latest);if(before!==samples||changed)draw()}};
 }
