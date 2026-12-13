@@ -6,6 +6,10 @@ name: Publicar Circuit JGR 1.0
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'componentes/**'
+      - 'scripts/publish-componentes.mjs'
+      - '.github/workflows/componentes-tests.yml'
   workflow_dispatch:
 
 permissions:
@@ -108,7 +112,6 @@ jobs:
           node adaptacion/scripts/publish-interface-preview.mjs site-root
           node adaptacion/scripts/publish-wormhoff.mjs site-root adaptacion
           node adaptacion/scripts/publish-componentes.mjs site-root adaptacion
-          node adaptacion/componentes/regression.cjs
           test -s site-root/componentes/index.html
           grep -Fq 'href="./componentes/"' site-root/index.html
           node adaptacion/tests/calculadora-decimales.test.mjs site-root/calculadora

@@ -24,8 +24,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages-calculadora-hotfix
-  cancel-in-progress: true
+  group: github-pages
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -71,6 +71,7 @@ jobs:
           mkdir -p site-root
           tar -xf verified-site/artifact.tar -C site-root
           cp service-worker.js site-root/service-worker.js
+          node scripts/publish-componentes.mjs site-root .
           node --input-type=module -e '
             import {readFileSync,writeFileSync} from "node:fs";
             import {brotliDecompressSync} from "node:zlib";
