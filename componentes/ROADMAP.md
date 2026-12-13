@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.29.
+Última actualización: versión 0.30.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -62,6 +62,12 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.30
+- Ocho transistores digitales RET Nexperia PDTC114E y PDTA114E con R1 y R2 de 10 kΩ nominales, códigos de marcado, patillajes, límites y esquemas internos NPN/PNP. Fuentes: fichas de familia de 21-12-2011, tablas 1–5. Se diferencia entrada a través de R1 de base directa.
+- Dos protectores ESD bidireccionales PESD5V0S1BA y PESD5V0S1BL, con marcados E6 y F1, encapsulados SOD-323 y SOD-882, tensiones de trabajo, ruptura y limitación y condiciones de impulso. Fuentes: fichas Nexperia de 26 y 29-04-2024. No se confunden límites de impulso con potencia continua.
+- Nuevos filtros RET NPN, RET PNP y TVS/ESD; diagramas de vista superior transparente para encapsulados SOT-883 y SOD-882. Atlas ampliado de 53 a 56 ilustraciones generadas. Base de 128 registros de semiconductores.
+- 149 comprobaciones automatizadas de búsqueda, esquemas, patillajes, atlas y conservación de los motores de evaluación. Sintaxis válida; validación en navegador real pendiente. Fotografías y exámenes siguen aplazados. La ampliación no revalida los registros antiguos ni completa los marcados históricos. Próximas líneas: diodos rápidos, rectificadores, TVS de potencia y condensadores militares.
 
 ### v0.29
 - Perfiles de referencias militares Vishay CMF RN50/55/60/65/70 (MIL-R-10509) y RL07/20 (MIL-PRF-22684), incluidos formatos históricos sin sufijo de embalaje. Interpretación de resistencia, tolerancia, característica térmica RN, potencia a 70 y 125 °C y tensión máxima. Comprobación de intervalos por estilo y característica; no se certifica disponibilidad de toda combinación. Fuente contrastada: Vishay documento 31027, revisión 02-02-2022, páginas 1–2.
