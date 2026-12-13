@@ -12,12 +12,12 @@
 <details class="panel" id="rlstepSection"><summary><strong>Transitorio RL · establecimiento y extinción de corriente</strong></summary><div class="layout"><div><label>R total (Ω)<input id="rlR" value="100"></label><label>Inductancia (mH)<input id="rlL" value="100"></label><label>Intensidad inicial (mA)<input id="rlI0" value="0"></label><label>Tensión final de la fuente (V)<input id="rlU" value="12"></label><label>Tiempo (múltiplos de τ) <span id="rlTlabel"></span><input id="rlT" type="range" min="0" max="5" step=".05" value="1"></label><nav><button id="rlOn">Establecimiento</button><button id="rlOff">Extinción con camino cerrado R-L</button></nav><label>Corriente objetivo (mA)<input id="rlTarget" value="60"></label></div><div><div id="rlIGraph"></div><div id="rlVGraph"></div><div id="rlResult" aria-live="polite"></div></div></div><p class="small">Modelo ideal de circuito serie R-L con camino de corriente cerrado después de la conmutación. Abrir una bobina energizada puede producir sobretensiones: este modelo no representa arco, saturación, pérdidas en núcleo ni diodo de rueda libre.</p></details><details class="panel" id="magSection"><summary><strong>Transformadores, autotransformadores e inductancias acopladas</strong></summary><label>Modelo<select id="magmode"><option value="tr">Transformador ideal de dos devanados</option><option value="auto">Autotransformador ideal con toma</option><option value="coupled">Dos inductancias acopladas</option></select></label><div class="layout"><div id="magfields"></div><div><div id="magart"></div><div id="magresult" aria-live="polite"></div></div></div><p id="magnote" class="small"></p></details>
 <details class="panel" id="coresSection"><summary><strong>Núcleos de ferrita y bobinas de choque</strong></summary><label>Familia<select id="coremode"><option value="core">Núcleos de ferrita TDK</option><option value="choke">Choque de modo común Coilcraft</option></select></label><div class="layout"><div id="corefields"></div><div><div id="coreart"></div><div id="coreresult" aria-live="polite"></div></div></div><p id="corenote" class="small"></p><div id="coresource"></div></details>
 <details class="panel" id="rlcstepSection"><summary><strong>Transitorio RLC serie · segundo orden</strong></summary><p>Escalón de tensión con condiciones iniciales de corriente y tensión del condensador.</p><div class="layout"><div><div class="calc-fields"><label>R total (Ω)<input id="r2R" value="20"></label><label>L (mH)<input id="r2L" value="100"></label><label>C (µF)<input id="r2C" value="100"></label><label>Uc inicial (V)<input id="r2U0" value="0"></label><label>i inicial (mA)<input id="r2I0" value="0"></label><label>Tensión final de fuente (V)<input id="r2U" value="12"></label></div><nav><button id="r2under">Subamortiguado</button><button id="r2critical">Crítico</button><button id="r2over">Sobreamortiguado</button><button id="r2free">Descarga libre</button></nav><label>Tiempo de observación <span id="r2time"></span><input id="r2T" type="range" min="0" max="1000" value="250"></label></div><div><div id="r2vg"></div><div id="r2ig"></div><div id="r2result" aria-live="polite"></div></div></div><p class="small">Modelo lineal ideal con circuito cerrado y R positiva. No incluye saturación, ESR, arco ni apertura de bobinas energizadas. El régimen crítico se identifica dentro de la precisión numérica. Las gráficas no representan un ensayo de seguridad.</p></details><details class="panel" id="networkSection"><summary><strong>Redes de resistencias · Bourns 4600X SIP</strong></summary><p>Interpretación de referencias comerciales y marcados abreviados. No confundir el código de configuración con el valor de resistencia.</p><div class="layout"><div><label>Referencia o marcado<input id="rncode" value="4608X-101-103LF"></label><label>Ejemplos<select id="rnexample"><option>4608X-101-103LF</option><option>4608X-102-472LF</option><option>4608X-104-221/331L</option><option>8X-1-103</option><option>8X-2-472</option><option>8X-4-221/331</option></select></label><div class="calc-fields"><label>Primera patilla<select id="rnpin1"></select></label><label>Segunda patilla<select id="rnpin2"></select></label></div></div><div><div id="rnart"></div><div id="rnscheme"></div><div id="rnresult" aria-live="polite"></div></div></div><details><summary>Matriz de resistencia nominal entre patillas</summary><p>Resto de terminales al aire; el símbolo ∞ indica circuito abierto en el modelo ideal.</p><div class="table-scroll"><table id="rnmatrix"></table></div></details><p class="small">La tolerancia de un marcado abreviado no siempre se identifica sin referencia completa. Las potencias son límites de catálogo a 70 °C; deben respetarse simultáneamente el límite individual y el del conjunto. Las combinaciones reconocidas por el formato no certifican disponibilidad comercial.</p><a href="https://www.bourns.com/pdfs/4600X.pdf">Bourns 4600X · ficha técnica, revisión 10/1/2020</a></details><details class="panel" id="arraySection"><summary><strong>Redes de resistencias SMD · Bourns CAT16/CAY16</strong></summary><p>Cuatro resistencias independientes en un encapsulado. Selecciona la familia antes de interpretar el marcado.</p><div class="layout"><div><label>Formato<select id="arrfamily"><option>CAT16</option><option>CAY16</option></select></label><label>Referencia completa o código numérico<input id="arrcode" value="CAT16-103J4LF"></label><label>Tensión continua por elemento (V)<input id="arru" value="5" inputmode="decimal"></label><label>Terminal superior (vista superior)<select id="arrfirst"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Terminal inferior<select id="arrsecond"><option>5</option><option>6</option><option>7</option><option selected>8</option></select></label></div><div><div id="arrart"></div><div id="arrschem"></div><div id="arrresult" aria-live="polite"></div></div></div><p class="small">Numeración didáctica en sentido antihorario desde el extremo izquierdo superior; el circuito interno son cuatro resistencias entre contactos enfrentados. Se usa 62 mW por elemento a 70 °C según la ficha consultada. No se garantiza una referencia comercial por coincidir con el formato; tampoco se deduce tolerancia de un código abreviado. La disipación simultánea puede exigir una reducción adicional.</p><a href="https://www.bourns.com/data/global/pdfs/CAT16.pdf">Bourns CAT/CAY16 · especificaciones y dimensiones</a></details>
-<details class="panel" id="smdcapSection"><summary><strong>Condensadores electrolíticos y de polímero SMD</strong></summary><label>Familia<select id="scfamily"><option value="uwg">Nichicon UWG · aluminio electrolítico</option><option value="oscon">Panasonic OS-CON · aluminio de polímero sólido</option></select></label><div class="layout"><div><label>Referencia exacta o inscripción (UWG)<input id="sccode" value="100 16V"></label><label>Referencias de catálogo<select id="scref"></select></label><label>Frecuencia del rizado (Hz)<input id="scfreq" value="100000" inputmode="decimal"></label><label>Corriente eficaz de rizado (mA)<input id="sci" value="100" inputmode="decimal"></label><label>Tensión de servicio CC (V)<input id="scu" value="5" inputmode="decimal"></label></div><div><div id="scart"></div><div id="scresult" aria-live="polite"></div></div></div><p id="scnote" class="small"></p><div id="scsource"></div></details><details class="panel" id="hybridSection"><summary><strong>Condensadores de tántalo de polímero e híbridos de aluminio</strong></summary><p>Referencias exactas KEMET KO-CAP y Panasonic ZK/ZK(U); una inscripción abreviada no identifica necesariamente la tecnología.</p><div class="layout"><div><label>Familia<select id="hyfamily"><option value="ta">KEMET · tántalo de polímero</option><option value="hy">Panasonic · aluminio híbrido</option></select></label><label>Referencia completa<input id="hycode" value="T520T107M006ATE070"></label><label>Seleccionar referencia<select id="hyref"></select></label><label>Tensión continua aplicada (V)<input id="hyu" value="3.3" inputmode="decimal"></label><label>Corriente eficaz de rizado (mA)<input id="hyi" value="100" inputmode="decimal"></label><label>Frecuencia del rizado (Hz)<input id="hyf" value="100000" inputmode="decimal"></label></div><div><div id="hyart"></div><div id="hyresult" aria-live="polite"></div></div></div><p id="hynote" class="small"></p><div id="hysource"></div><details><summary>Comparar referencias de la familia</summary><div class="table-scroll"><table id="hytable"></table></div></details></details><details class="panel" id="smdsizeSection"><summary><strong>Dimensiones de componentes SMD</strong></summary><p>Comparación nominal de encapsulados rectangulares de resistencias y condensadores. Los códigos imperiales y métricos no son intercambiables.</p><label>Buscar código<input id="sizefilter" placeholder="0603, 1608…"></label><div class="table-scroll"><table id="sizetable"></table></div><p class="small">Dimensiones nominales L × W. Altura, tolerancia dimensional, huella y potencia dependen de la serie.</p></details><details class="panel" id="semiSection"><summary><strong>Identificación de semiconductores</strong></summary><p>Busca por inscripción o referencia. El resultado es una lista de candidatos documentados, no una identificación inequívoca.</p><div class="layout"><label>Inscripción / referencia<input id="semicode" value="A7" autocomplete="off"></label><label>Encapsulado<select id="semipkg"><option value="">Todos</option><option>SOT-23</option><option>SOT-323</option><option>SOD-123F</option><option>SOD-323</option><option>TO-92</option><option>DO-35</option><option>DO-41</option><option>TO-220AB</option><option>TO-220AB aislado</option><option>D²PAK</option><option>SOD-323F</option><option>SOD-882</option><option>SOT-416</option><option>SOD-523</option><option>LED radial 5 mm</option><option>LED RGB radial 5 mm</option><option>5050 direccionable</option><option>LED bicolor radial 5 mm</option><option>Display DIP-10</option><option>DIP-16</option></select></label></div><div class="layout"><label>Fabricante<select id="semimaker"><option value="">Todos</option><option>Nexperia</option><option>onsemi / Fairchild</option><option>Vishay</option><option>STMicroelectronics</option><option>Infineon</option><option>Kingbright</option><option>Worldsemi</option><option>Texas Instruments</option></select></label><label>Tipo<select id="semitype"><option value="">Todos</option><option>Diodo</option><option>Schottky</option><option>BJT NPN</option><option>BJT PNP</option><option>Zener</option><option>MOSFET N</option><option>MOSFET P</option><option>Tiristor SCR</option><option>TRIAC</option><option>LED</option><option>LED RGB</option><option>LED direccionable</option><option>LED bicolor</option><option>Display 7 segmentos</option><option>Decodificador BCD</option></select></label></div><label><input id="semipins" type="checkbox" checked style="display:inline;width:auto;margin-right:8px"> Mostrar patillaje documentado</label><p id="semicount" class="small"></p><div id="semiresults" aria-live="polite"></div><p class="small">Los códigos SMD pueden coincidir entre fabricantes y familias. Los caracteres de lote, fecha y fábrica no se interpretan automáticamente. Verifica también el circuito y el patillaje antes de sustituir un componente.</p></details>
+<details class="panel" id="smdcapSection"><summary><strong>Condensadores electrolíticos y de polímero SMD</strong></summary><label>Familia<select id="scfamily"><option value="uwg">Nichicon UWG · aluminio electrolítico</option><option value="oscon">Panasonic OS-CON · aluminio de polímero sólido</option></select></label><div class="layout"><div><label>Referencia exacta o inscripción (UWG)<input id="sccode" value="100 16V"></label><label>Referencias de catálogo<select id="scref"></select></label><label>Frecuencia del rizado (Hz)<input id="scfreq" value="100000" inputmode="decimal"></label><label>Corriente eficaz de rizado (mA)<input id="sci" value="100" inputmode="decimal"></label><label>Tensión de servicio CC (V)<input id="scu" value="5" inputmode="decimal"></label></div><div><div id="scart"></div><div id="scresult" aria-live="polite"></div></div></div><p id="scnote" class="small"></p><div id="scsource"></div></details><details class="panel" id="hybridSection"><summary><strong>Condensadores de tántalo de polímero e híbridos de aluminio</strong></summary><p>Referencias exactas KEMET KO-CAP y Panasonic ZK/ZK(U); una inscripción abreviada no identifica necesariamente la tecnología.</p><div class="layout"><div><label>Familia<select id="hyfamily"><option value="ta">KEMET · tántalo de polímero</option><option value="hy">Panasonic · aluminio híbrido</option></select></label><label>Referencia completa<input id="hycode" value="T520T107M006ATE070"></label><label>Seleccionar referencia<select id="hyref"></select></label><label>Tensión continua aplicada (V)<input id="hyu" value="3.3" inputmode="decimal"></label><label>Corriente eficaz de rizado (mA)<input id="hyi" value="100" inputmode="decimal"></label><label>Frecuencia del rizado (Hz)<input id="hyf" value="100000" inputmode="decimal"></label></div><div><div id="hyart"></div><div id="hyresult" aria-live="polite"></div></div></div><p id="hynote" class="small"></p><div id="hysource"></div><details><summary>Comparar referencias de la familia</summary><div class="table-scroll"><table id="hytable"></table></div></details></details><details class="panel" id="smdsizeSection"><summary><strong>Dimensiones de componentes SMD</strong></summary><p>Comparación nominal de encapsulados rectangulares de resistencias y condensadores. Los códigos imperiales y métricos no son intercambiables.</p><label>Buscar código<input id="sizefilter" placeholder="0603, 1608…"></label><div class="table-scroll"><table id="sizetable"></table></div><p class="small">Dimensiones nominales L × W. Altura, tolerancia dimensional, huella y potencia dependen de la serie.</p></details><details class="panel" id="semiSection"><summary><strong>Identificación de semiconductores</strong></summary><p>Busca por inscripción o referencia. El resultado es una lista de candidatos documentados, no una identificación inequívoca.</p><div class="layout"><label>Inscripción / referencia<input id="semicode" value="A7" autocomplete="off"></label><label>Encapsulado<select id="semipkg"><option value="">Todos</option><option>SOT-23</option><option>SOT-323</option><option>SOD-123F</option><option>SOD-323</option><option>TO-92</option><option>DO-35</option><option>DO-41</option><option>TO-220AB</option><option>TO-220AB aislado</option><option>D²PAK</option><option>SOD-323F</option><option>SOD-882</option><option>SOT-416</option><option>SOT-883</option><option>SOD-523</option><option>LED radial 5 mm</option><option>LED RGB radial 5 mm</option><option>5050 direccionable</option><option>LED bicolor radial 5 mm</option><option>Display DIP-10</option><option>DIP-16</option></select></label></div><div class="layout"><label>Fabricante<select id="semimaker"><option value="">Todos</option><option>Nexperia</option><option>onsemi / Fairchild</option><option>Vishay</option><option>STMicroelectronics</option><option>Infineon</option><option>Kingbright</option><option>Worldsemi</option><option>Texas Instruments</option></select></label><label>Tipo<select id="semitype"><option value="">Todos</option><option>Diodo</option><option>Schottky</option><option>TVS / ESD</option><option>RET NPN</option><option>RET PNP</option><option>BJT NPN</option><option>BJT PNP</option><option>Zener</option><option>MOSFET N</option><option>MOSFET P</option><option>Tiristor SCR</option><option>TRIAC</option><option>LED</option><option>LED RGB</option><option>LED direccionable</option><option>LED bicolor</option><option>Display 7 segmentos</option><option>Decodificador BCD</option></select></label></div><label><input id="semipins" type="checkbox" checked style="display:inline;width:auto;margin-right:8px"> Mostrar patillaje documentado</label><p id="semicount" class="small"></p><div id="semiresults" aria-live="polite"></div><p class="small">Los códigos SMD pueden coincidir entre fabricantes y familias. Los caracteres de lote, fecha y fábrica no se interpretan automáticamente. Verifica también el circuito y el patillaje antes de sustituir un componente.</p></details>
 <details class="panel" id="visualSection"><summary><strong>Atlas de componentes · ilustraciones generadas</strong></summary><p>Ilustraciones vectoriales originales con materiales, volumen, perspectiva y reflejos. No son fotografías, no están a escala y no identifican una referencia comercial concreta. Los patillajes y marcados reales se consultan en sus fichas o en los calculadores.</p><div class="layout"><label>Familia<select id="visFamily"><option value="">Todas</option><option value="r">Resistencias y sensores</option><option value="c">Condensadores</option><option value="l">Bobinas y magnéticos</option><option value="s">Semiconductores y visualización</option><option value="p">Protección</option></select></label><label>Buscar<input id="visSearch" type="search" placeholder="Ej. shunt, ferrita, SOT, tántalo"></label></div><p id="visCount" aria-live="polite"></p><div id="visGrid"></div></details><details class="panel" id="photosSection"><summary><strong>Biblioteca de fotografías reales de componentes</strong></summary><p>Fotografías de referencia de Wikimedia Commons, con autor, licencia y enlace a la ficha original. No son imágenes generadas ni sustituyen las fichas técnicas. Se usa una copia local si está disponible; en caso contrario, se carga desde Wikimedia Commons. El enlace original se conserva.</p><div class="layout"><label>Familia<select id="photoFamily"><option value="">Todas</option><option value="r">Resistencias y sensores</option><option value="c">Condensadores</option><option value="l">Bobinas y magnéticos</option><option value="s">Semiconductores y displays</option></select></label><label>Buscar<input id="photoSearch" type="search" placeholder="Ej. varistor, SMD, ferrita"></label></div><label>Montaje o formato<select id="photoMount"><option value="">Todos</option><option value="tht">Terminales pasantes / axiales</option><option value="smd">Montaje superficial (SMD)</option><option value="mixed">Comparativa de formatos</option><option value="other">Núcleos y otros formatos</option></select></label><p id="photoCount" aria-live="polite"></p><p id="photoLocalStatus" class="small"></p><div id="photoGrid"></div></details><details class="panel" id="photoQuizSection"><summary><strong>Entrenamiento de identificación por fotografías reales</strong></summary><p>Actividad de reconocimiento y razonamiento técnico. Las fotografías proceden de la biblioteca y conservan sus atribuciones. El resultado no forma parte del examen general ni acredita por sí solo un criterio de evaluación.</p><div class="layout"><label>Nivel<select id="photoQuizLevel"><option value="gb">Grado Básico</option><option value="gm">Grado Medio</option><option value="gs">Grado Superior</option></select></label><div><button id="photoQuizStart">Nueva ronda</button><p id="photoQuizScore" aria-live="polite"></p></div></div><div id="photoQuizBody"></div><button id="photoQuizNext" disabled>Siguiente pregunta</button></details><details class="panel" id="pkgSection"><summary><strong>Biblioteca gráfica de encapsulados</strong></summary><p>Ilustraciones originales, no fotografías ni dibujos a escala. Selecciona por familia para comparar formas y terminales. La vista realista añade volumen, perspectiva y reflejos sin cambiar el patillaje.</p><label>Representación<select id="pkgView"><option value="real">Ilustración realista</option><option value="flat">Dibujo esquemático</option></select></label><label>Familia<select id="pkgfilter"><option value="">Todas</option><option value="r">Resistencias</option><option value="c">Condensadores</option><option value="l">Inductancias</option><option value="s">Semiconductores</option></select></label><div class="pkg-grid" id="pkgs"></div></details><details class="panel" id="indSection"><summary><strong>Inductancias y bobinas</strong></summary><p>Selecciona el sistema de marcado según el componente.</p><div class="layout"><div><label>Sistema<select id="lm"><option value="b">Bandas IEC 61605</option><option value="c">Código IEC / SMD (µH)</option><option value="cps">Coilcraft CPS · código de referencia (nH)</option><option value="sumida">Sumida CDRH74 · marcado impreso</option><option value="rf">Tres puntos Coilcraft</option><option value="v">Valor → código y colores</option></select></label><div id="lb"><div id="la"></div><div id="ls"></div><label id="lseriesbox" hidden>Serie Coilcraft para valores inferiores a 10 nH<select id="lseries"><option value="">No identificada</option><option>1008CT</option><option>1008HT</option><option>1008HQ</option><option>1206CS</option></select></label></div><div id="lc" hidden><p class="small">Referencias: <a href="https://cps.coilcraft.com/en-us/faq/">Coilcraft CPS</a> · <a href="https://products.sumida.com/products/pdf/CDRH74%20%28en%29.pdf">Sumida CDRH74</a>. Los códigos pueden utilizar unidades diferentes según la serie.</p><label>Inscripción<input id="lmark" value="4R7J"></label><p class="small">101, 4R7J, R47, 4N7, 47N.</p></div><div id="lv" hidden><label>Valor con unidad<input id="lvalue" value="4,7 µH"></label><label>Tolerancia<select id="lt"><option value="10">5 %</option><option value="11">10 %</option><option value="1">1 %</option><option value="2">2 %</option><option value="13">20 %</option></select></label></div></div><div><h2>Resultado</h2><div id="lr" aria-live="polite"></div></div></div><p class="small">El marcado no determina corriente máxima, resistencia DC ni frecuencia de autorresonancia.</p></details>
 <details class="panel" id="referenceSection"><summary><strong>Tablas de referencia interactivas</strong></summary><label>Tabla<select id="refkind"><option value="r">Resistencias · colores</option><option value="l">Inductancias · colores</option><option value="e">Resistencias · EIA-96</option><option value="c">Condensadores · tolerancias</option></select></label><label>Filtrar<input id="reffilter" placeholder="Color, código o valor"></label><div class="table-scroll"><table id="reftable"></table></div></details>
 <details class="panel" id="assocSection"><summary><strong>Asociaciones de componentes</strong></summary><p>Calcula el valor equivalente y los extremos de tolerancia de resistencias, condensadores y bobinas ideales sin acoplamiento magnético.</p><div class="layout"><div><div class="calc-fields"><label>Componente<select id="assocKind"><option value="r">Resistencias</option><option value="c">Condensadores</option><option value="l">Inductancias</option></select></label><label>Conexión<select id="assocMode"><option value="series">Serie</option><option value="parallel">Paralelo</option></select></label></div><div id="assocInputs"></div><button id="assocAdd">Añadir componente</button><p class="calc-note">Entre 2 y 12 componentes. La tolerancia se expresa como porcentaje simétrico. El intervalo es el peor caso, no una distribución estadística.</p></div><div><div id="assocDiagram"></div><div id="assocResult" class="calc-result" aria-live="polite"></div></div></div></details>
 <details class="panel" id="dividerSection"><summary><strong>Divisores de tensión y de corriente</strong></summary><p>Circuitos resistivos en corriente continua. Se puede incluir una carga en el divisor de tensión.</p><div class="layout"><div><label>Tipo<select id="divMode"><option value="voltage">Divisor de tensión</option><option value="current">Divisor de corriente</option></select></label><label id="divSourceLabel">Tensión de entrada (V)<input id="divSource" value="12" inputmode="decimal"></label><label>R₁ (Ω)<input id="divR1" value="1000" inputmode="decimal"></label><label>R₂ (Ω)<input id="divR2" value="2200" inputmode="decimal"></label><div id="divLoadBox"><label><input id="divHasLoad" type="checkbox" style="display:inline;width:auto;margin-right:8px"> Conectar carga en paralelo con R₂</label><label>R de carga (Ω)<input id="divLoad" value="4700" inputmode="decimal" disabled></label></div></div><div><div id="divDiagram"></div><div id="divResult" aria-live="polite"></div></div></div><p class="calc-note">Fuente ideal; resistencias lineales. La salida se mide sobre R₂. Comprueba las potencias nominales y el efecto de la carga antes del montaje.</p></details><details class="panel" id="acSection"><summary><strong>Circuitos RLC en corriente alterna</strong></summary><p>Régimen senoidal permanente, componentes ideales, tensión eficaz. Introduce los componentes presentes; se puede desactivar L o C.</p><div class="layout"><div><div class="calc-fields"><label>Conexión<select id="acMode"><option value="series">Serie</option><option value="parallel">Paralelo</option></select></label><label>Tensión eficaz U (V)<input id="acU" value="230" inputmode="decimal"></label><label>Frecuencia f (Hz)<input id="acF" value="50" inputmode="decimal"></label><label>R (Ω)<input id="acR" value="100" inputmode="decimal"></label></div><label><input id="acHasL" type="checkbox" checked style="display:inline;width:auto;margin-right:8px"> Bobina</label><label>L (mH)<input id="acL" value="100" inputmode="decimal"></label><label><input id="acHasC" type="checkbox" checked style="display:inline;width:auto;margin-right:8px"> Condensador</label><label>C (µF)<input id="acC" value="100" inputmode="decimal"></label></div><div><div id="acDiagram"></div><div id="acResult" aria-live="polite"></div></div></div><div class="vector-layout"><div><h2>Diagrama fasorial</h2><label>Referencia angular<select id="phasorRef"><option value="natural">Propia del circuito (I en serie / U en paralelo)</option><option value="voltage">Tensión U (0°)</option><option value="current">Intensidad I (0°)</option></select></label><div id="acPhasor"></div><div id="acPhasorLegend" class="vector-legend"></div><p id="acPhasorNote" class="calc-note"></p></div><div><h2>Triángulo de potencias</h2><div id="acPower"></div><p id="acPowerNote" class="calc-note"></p></div></div><p class="calc-note">El ángulo φ corresponde a la impedancia, positivo en cargas inductivas y negativo en capacitivas. El modelo no incluye pérdidas adicionales, saturación, ESR ni transitorios. No es una autorización de montaje a tensión de red.</p></details>
-<details class="panel" id="filterSection"><summary><strong>Filtros pasivos RC y RL de primer orden</strong></summary><p>Calcula frecuencia de corte, ganancia, fase y atenuación. Fuente ideal y salida sin carga.</p><div class="layout"><div><div class="calc-fields"><label>Familia<select id="filterKind"><option value="rc">RC</option><option value="rl">RL</option></select></label><label>Respuesta<select id="filterMode"><option value="low">Paso bajo</option><option value="high">Paso alto</option></select></label></div><label>R (Ω)<input id="filterR" value="1000" inputmode="decimal"></label><label id="filterValueLabel">C (µF)<input id="filterValue" value="100" inputmode="decimal"></label><label>Frecuencia de análisis (Hz)<input id="filterF" value="50" inputmode="decimal"></label><label>Tensión eficaz de entrada (V)<input id="filterU" value="5" inputmode="decimal"></label></div><div><div id="filterDiagram"></div><div id="filterResult" aria-live="polite"></div></div></div><div id="filterGraph"></div><p class="calc-note">Respuesta normalizada en frecuencia logarítmica. Las fórmulas son las del modelo ideal de primer orden.</p></details><details class="panel" id="examSection"><summary><strong>Modo examen · Formación Profesional</strong></summary><p>Selecciona el nivel y ciclo. Número configurable de preguntas; calificación sobre 10 al entregar. Autoevaluación local, no supervisada.</p><div class="layout"><label>Nivel<select id="examlevel"><option value="gb">Grado Básico</option><option value="gm" selected>Grado Medio</option><option value="gs">Grado Superior</option></select></label><label>Ciclo de referencia<select id="examcycle"></select></label></div><p id="examcurr" class="small"></p><label>Temario<select id="examtype"><option value="mix">Mixto</option><option value="r">Resistencias</option><option value="c">Condensadores</option><option value="l">Inductancias</option><option value="units">Conversiones de unidades</option><option value="inverse">Valor → marcado (resistencias y condensadores)</option><option value="circuits">Asociaciones y circuitos</option><option value="rgb">LED RGB y control PWM</option><option value="opto">LED direccionables y displays</option><option value="bcd">BCD y multiplexado</option><option value="sensors">NTC, PTC, LDR y VDR</option><option value="variable">Potenciómetros y protecciones</option><option value="capextra">Condensadores especiales y transitorios RC</option><option value="advancedpassive">Electrolíticos, arranque y transitorios RL</option><option value="magnetic">Transformadores, ferritas y transitorios RLC</option></select></label><div class="layout"><label>Número de preguntas<select id="examcount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label>Marco curricular<select id="examregion"><option value="cv">Comunitat Valenciana</option><option value="es">Estatal</option></select></label></div><label>Filtrar por RA / CE<select id="examcefilter"><option value="">Todos los disponibles</option></select></label><p class="small">El filtro selecciona solo las preguntas con esa vinculación curricular; los contenidos complementarios se ofrecen por separado.</p><label><input id="examshowce" type="checkbox" checked style="display:inline;width:auto;margin-right:8px"> Mostrar RA y CE junto a cada pregunta</label><nav><button id="examstart">Generar examen</button><button id="examprint" disabled>Imprimir examen / PDF</button><button id="examkey" disabled>Imprimir solucionario / PDF</button><button id="examdocx" disabled>Examen Word (.docx)</button><button id="examkeydocx" disabled>Solucionario Word (.docx)</button><button id="examcsv" disabled>Descargar resultados CSV</button></nav><p class="small" id="wordStatus" aria-live="polite"></p><div id="examquestions"></div><button id="examsubmit" hidden>Entregar y corregir</button><p id="examresult" aria-live="polite"></p><div id="examcoverage"></div><p class="small">La selección de ejercicios es una concreción didáctica parcial de las enseñanzas mínimas estatales; no sustituye la programación ni la evaluación práctica del módulo.</p></details><details class="panel" id="seriesSection"><summary><strong>Series comerciales E3 a E192</strong></summary><p>Valores preferentes IEC 60063 para resistencias y condensadores. Selecciona la serie y unidad.</p><div class="layout"><label>Serie<select id="eseries"><option value="3">E3</option><option value="6">E6</option><option value="12">E12</option><option value="24" selected>E24</option><option value="48">E48</option><option value="96">E96</option><option value="192">E192</option></select></label><label>Valor buscado<input id="evalue" value="4,8" inputmode="decimal"></label></div><label>Unidad<select id="eunit"><option>Ω</option><option selected>kΩ</option><option>MΩ</option><option>mΩ</option><option>pF</option><option>nF</option><option>µF</option><option>mF</option><option>F</option></select></label><p id="eseriesResult" aria-live="polite"></p><p id="edecade" class="small"></p></details><details class="panel" id="trainingSection"><summary><strong>Entrenamiento</strong></summary><p>Identifica el valor del componente. En resistencias con bandas, indica también la tolerancia.</p><label>Tipo de ejercicio<select id="qtype"><option value="mix">Mixto</option><option value="r4">Resistencia de 4 bandas</option><option value="r5">Resistencia de 5 bandas</option><option value="rs">Resistencia SMD (3 cifras)</option><option value="cs">Condensador SMD (3 cifras)</option></select></label><div id="qart"></div><p id="qdesc"></p><div class="layout"><label>Valor nominal<input id="qvalue" inputmode="decimal"></label><label>Unidad<select id="qunit"></select></label></div><label id="qtolrow">Tolerancia (± %)<input id="qtol" inputmode="decimal"></label><nav><button id="qcheck">Comprobar</button><button id="qnext">Siguiente ejercicio</button><button id="qreset">Reiniciar puntuación</button></nav><p id="qfeedback" aria-live="polite"></p><p id="qscore">0 de 0 respuestas correctas.</p></details><details class="panel"><summary>Referencias y límites de interpretación</summary><p><a href="https://webstore.iec.ch/en/publication/65655">IEC 60062:2016 + AMD1:2019</a> · códigos de resistencias y condensadores.</p><p><a href="https://www.te.com/en/products/passive-active-electronic-components/resistors/intersection/resistor-color-codes.html">TE Connectivity</a> · bandas de resistencias.</p><p><a href="https://www.mikroe.com/ebooks/components-of-electronic-devices/2-1-1-marking-the-block-capacitors">MIKROE</a> · perfiles históricos de película y tántalo.</p><p><a href="https://www.digikey.com/en/resources/conversion-calculators/conversion-calculator-smd-capacitor-code">DigiKey</a> · marcados SMD de condensadores.</p><p><a href="https://www.govinfo.gov/content/pkg/GOVPUB-W-9d93fba570f2cb32caca4f6bd2fe883a/html/GOVPUB-W-9d93fba570f2cb32caca4f6bd2fe883a.htm">Manual histórico RMA</a> · mica de seis puntos.</p><p><a href="https://www.vishay.com/docs/28372/e-series.pdf">Vishay: series E3–E192 (IEC 60063)</a> · valores preferentes.</p><p><a href="https://www.k4pyr.com/wp-content/uploads/2019/08/smd_code_book.pdf">SMD Codebook</a> · marcados compactos.</p><p><a href="https://www.theiteh.com/catalog/standards/iec/a20c8967-9282-42b3-9573-c1318e1966fe/iec-61605-2016">IEC 61605:2016</a> · inductancias. <a href="https://product.tdk.com/en/contact/faq/inductors-0032.html">TDK: códigos impresos</a>. <a href="https://www.coilcraft.com/en-us/other/rf-inductors-color-coding/">Coilcraft: puntos RF</a>.</p><p>Los marcados históricos, militares y propios de fabricantes no son universales. Los componentes sin inscripción requieren documentación o medición; la potencia de una resistencia no se deduce de sus bandas. Las tensiones y polaridades deben comprobarse en la ficha técnica antes del montaje.</p></details><footer><p class="small">Componentes · versión 0.29 · aplicación local sin dependencias externas</p></footer></main><script>(function ui(E){
+<details class="panel" id="filterSection"><summary><strong>Filtros pasivos RC y RL de primer orden</strong></summary><p>Calcula frecuencia de corte, ganancia, fase y atenuación. Fuente ideal y salida sin carga.</p><div class="layout"><div><div class="calc-fields"><label>Familia<select id="filterKind"><option value="rc">RC</option><option value="rl">RL</option></select></label><label>Respuesta<select id="filterMode"><option value="low">Paso bajo</option><option value="high">Paso alto</option></select></label></div><label>R (Ω)<input id="filterR" value="1000" inputmode="decimal"></label><label id="filterValueLabel">C (µF)<input id="filterValue" value="100" inputmode="decimal"></label><label>Frecuencia de análisis (Hz)<input id="filterF" value="50" inputmode="decimal"></label><label>Tensión eficaz de entrada (V)<input id="filterU" value="5" inputmode="decimal"></label></div><div><div id="filterDiagram"></div><div id="filterResult" aria-live="polite"></div></div></div><div id="filterGraph"></div><p class="calc-note">Respuesta normalizada en frecuencia logarítmica. Las fórmulas son las del modelo ideal de primer orden.</p></details><details class="panel" id="examSection"><summary><strong>Modo examen · Formación Profesional</strong></summary><p>Selecciona el nivel y ciclo. Número configurable de preguntas; calificación sobre 10 al entregar. Autoevaluación local, no supervisada.</p><div class="layout"><label>Nivel<select id="examlevel"><option value="gb">Grado Básico</option><option value="gm" selected>Grado Medio</option><option value="gs">Grado Superior</option></select></label><label>Ciclo de referencia<select id="examcycle"></select></label></div><p id="examcurr" class="small"></p><label>Temario<select id="examtype"><option value="mix">Mixto</option><option value="r">Resistencias</option><option value="c">Condensadores</option><option value="l">Inductancias</option><option value="units">Conversiones de unidades</option><option value="inverse">Valor → marcado (resistencias y condensadores)</option><option value="circuits">Asociaciones y circuitos</option><option value="rgb">LED RGB y control PWM</option><option value="opto">LED direccionables y displays</option><option value="bcd">BCD y multiplexado</option><option value="sensors">NTC, PTC, LDR y VDR</option><option value="variable">Potenciómetros y protecciones</option><option value="capextra">Condensadores especiales y transitorios RC</option><option value="advancedpassive">Electrolíticos, arranque y transitorios RL</option><option value="magnetic">Transformadores, ferritas y transitorios RLC</option></select></label><div class="layout"><label>Número de preguntas<select id="examcount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label>Marco curricular<select id="examregion"><option value="cv">Comunitat Valenciana</option><option value="es">Estatal</option></select></label></div><label>Filtrar por RA / CE<select id="examcefilter"><option value="">Todos los disponibles</option></select></label><p class="small">El filtro selecciona solo las preguntas con esa vinculación curricular; los contenidos complementarios se ofrecen por separado.</p><label><input id="examshowce" type="checkbox" checked style="display:inline;width:auto;margin-right:8px"> Mostrar RA y CE junto a cada pregunta</label><nav><button id="examstart">Generar examen</button><button id="examprint" disabled>Imprimir examen / PDF</button><button id="examkey" disabled>Imprimir solucionario / PDF</button><button id="examdocx" disabled>Examen Word (.docx)</button><button id="examkeydocx" disabled>Solucionario Word (.docx)</button><button id="examcsv" disabled>Descargar resultados CSV</button></nav><p class="small" id="wordStatus" aria-live="polite"></p><div id="examquestions"></div><button id="examsubmit" hidden>Entregar y corregir</button><p id="examresult" aria-live="polite"></p><div id="examcoverage"></div><p class="small">La selección de ejercicios es una concreción didáctica parcial de las enseñanzas mínimas estatales; no sustituye la programación ni la evaluación práctica del módulo.</p></details><details class="panel" id="seriesSection"><summary><strong>Series comerciales E3 a E192</strong></summary><p>Valores preferentes IEC 60063 para resistencias y condensadores. Selecciona la serie y unidad.</p><div class="layout"><label>Serie<select id="eseries"><option value="3">E3</option><option value="6">E6</option><option value="12">E12</option><option value="24" selected>E24</option><option value="48">E48</option><option value="96">E96</option><option value="192">E192</option></select></label><label>Valor buscado<input id="evalue" value="4,8" inputmode="decimal"></label></div><label>Unidad<select id="eunit"><option>Ω</option><option selected>kΩ</option><option>MΩ</option><option>mΩ</option><option>pF</option><option>nF</option><option>µF</option><option>mF</option><option>F</option></select></label><p id="eseriesResult" aria-live="polite"></p><p id="edecade" class="small"></p></details><details class="panel" id="trainingSection"><summary><strong>Entrenamiento</strong></summary><p>Identifica el valor del componente. En resistencias con bandas, indica también la tolerancia.</p><label>Tipo de ejercicio<select id="qtype"><option value="mix">Mixto</option><option value="r4">Resistencia de 4 bandas</option><option value="r5">Resistencia de 5 bandas</option><option value="rs">Resistencia SMD (3 cifras)</option><option value="cs">Condensador SMD (3 cifras)</option></select></label><div id="qart"></div><p id="qdesc"></p><div class="layout"><label>Valor nominal<input id="qvalue" inputmode="decimal"></label><label>Unidad<select id="qunit"></select></label></div><label id="qtolrow">Tolerancia (± %)<input id="qtol" inputmode="decimal"></label><nav><button id="qcheck">Comprobar</button><button id="qnext">Siguiente ejercicio</button><button id="qreset">Reiniciar puntuación</button></nav><p id="qfeedback" aria-live="polite"></p><p id="qscore">0 de 0 respuestas correctas.</p></details><details class="panel"><summary>Referencias y límites de interpretación</summary><p><a href="https://webstore.iec.ch/en/publication/65655">IEC 60062:2016 + AMD1:2019</a> · códigos de resistencias y condensadores.</p><p><a href="https://www.te.com/en/products/passive-active-electronic-components/resistors/intersection/resistor-color-codes.html">TE Connectivity</a> · bandas de resistencias.</p><p><a href="https://www.mikroe.com/ebooks/components-of-electronic-devices/2-1-1-marking-the-block-capacitors">MIKROE</a> · perfiles históricos de película y tántalo.</p><p><a href="https://www.digikey.com/en/resources/conversion-calculators/conversion-calculator-smd-capacitor-code">DigiKey</a> · marcados SMD de condensadores.</p><p><a href="https://www.govinfo.gov/content/pkg/GOVPUB-W-9d93fba570f2cb32caca4f6bd2fe883a/html/GOVPUB-W-9d93fba570f2cb32caca4f6bd2fe883a.htm">Manual histórico RMA</a> · mica de seis puntos.</p><p><a href="https://www.vishay.com/docs/28372/e-series.pdf">Vishay: series E3–E192 (IEC 60063)</a> · valores preferentes.</p><p><a href="https://www.k4pyr.com/wp-content/uploads/2019/08/smd_code_book.pdf">SMD Codebook</a> · marcados compactos.</p><p><a href="https://www.theiteh.com/catalog/standards/iec/a20c8967-9282-42b3-9573-c1318e1966fe/iec-61605-2016">IEC 61605:2016</a> · inductancias. <a href="https://product.tdk.com/en/contact/faq/inductors-0032.html">TDK: códigos impresos</a>. <a href="https://www.coilcraft.com/en-us/other/rf-inductors-color-coding/">Coilcraft: puntos RF</a>.</p><p>Los marcados históricos, militares y propios de fabricantes no son universales. Los componentes sin inscripción requieren documentación o medición; la potencia de una resistencia no se deduce de sus bandas. Las tensiones y polaridades deben comprobarse en la ficha técnica antes del montaje.</p></details><footer><p class="small">Componentes · versión 0.30 · aplicación local sin dependencias externas</p></footer></main><script>(function ui(E){
 window.ComponentesEngine=E;
 const $=id=>document.getElementById(id);let kind='r',mode='bands',bands=[],key='r4';
 const opt=(v,t)=>new Option(t,v);
@@ -503,13 +503,32 @@ function pinDiagram(m){
  else if(m.type==='LED direccionable'){d='<rect x="57" y="27" width="86" height="86" rx="3" fill="#ddd" stroke="#888"/><circle cx="100" cy="70" r="32" fill="#f3f4f6" stroke="#888"/><path d="M132 113l11 -11" stroke="#333" stroke-width="2"/>'+lead(46,37,11,12)+lead(46,91,11,12)+lead(143,91,11,12)+lead(143,37,11,12)+label(28,30,1,pin[0])+label(28,118,2,pin[1])+label(171,118,3,pin[2])+label(171,30,4,pin[3]);}
  else if(m.type==='LED bicolor'){d='<path d="M56 84V48a44 44 0 0 1 88 0v36z" fill="#b9c9d6" fill-opacity=".4" stroke="#8598a7"/>';pin.forEach((s,i)=>{const x=65+i*35;d+=lead(x-3,84,6,i===1?37:25)+label(x,i===1?143:128,i+1,s)});}
  else if(pin.length===4){d='<path d="M56 84V48a44 44 0 0 1 88 0v36z" fill="#c6d9e8" fill-opacity=".4" stroke="#8598a7"/><rect x="50" y="80" width="100" height="9" rx="3" fill="#9fb4c5"/>';pin.forEach((s,i)=>{const x=62+i*25;d+=lead(x-3,89,6,i===1?32:22)+label(x,i%2?143:128,i+1,s)});}
+ else if(m.pkg==='SOT-883'){d='<rect x="45" y="36" width="110" height="74" rx="3" fill="#343a40" stroke="#828b95"/>'+lead(51,42,23,22)+lead(51,82,23,22)+lead(126,42,23,62)+label(28,36,1,pin[0])+label(28,119,2,pin[1])+label(175,77,3,pin[2]);}
+ else if(m.pkg==='SOD-882'){d='<rect x="44" y="40" width="112" height="65" rx="4" fill="#343a40" stroke="#828b95"/>'+lead(51,46,26,53)+lead(123,46,26,53)+label(63,123,1,pin[0])+label(137,123,2,pin[1]);}
  else if(pin.length===2){const axial=m.pkg.startsWith('DO-');d=lead(12,65,43,9)+lead(145,65,43,9)+'<rect x="48" y="42" width="104" height="55" rx="'+(axial?16:4)+'" fill="'+(m.pkg==='DO-35'?'#ca925d':'#343a40')+'"/><rect x="55" y="42" width="12" height="55" fill="#b7c1ce"/>'+label(35,120,1,pin[0])+label(165,120,2,pin[1]);}
  else if(m.pkg==='TO-92')d=lead(63,80,9,38)+lead(95,80,9,38)+lead(127,80,9,38)+'<rect x="48" y="28" width="104" height="57" rx="12" fill="#343a40"/>'+label(67,132,1,pin[0])+label(99,145,2,pin[1])+label(131,132,3,pin[2]);
  else if(m.pkg.startsWith('SOT-'))d=lead(94,18,12,22)+lead(55,80,12,22)+lead(133,80,12,22)+'<rect x="38" y="38" width="124" height="44" rx="5" fill="#343a40" stroke="#828b95"/>'+label(100,14,3,pin[2])+label(61,117,1,pin[0])+label(139,117,2,pin[1]);
  else {const surface=m.pkg==='D²PAK';d='<rect x="48" y="19" width="104" height="45" rx="5" fill="'+(m.tab==='Aislada'?'#626c74':'#b3bdc6')+'" stroke="#78818a"/>'+(!surface?'<circle cx="100" cy="31" r="8" fill="var(--panel)" stroke="#78818a"/>':'')+lead(58,85,12,25)+lead(94,85,12,surface?8:25)+lead(130,85,12,25)+'<rect x="40" y="45" width="120" height="47" rx="4" fill="#343a40" stroke="#828b95"/>'+label(64,125,1,pin[0])+label(100,139,2,pin[1])+label(136,125,3,pin[2])+'<text x="100" y="13" text-anchor="middle" fill="currentColor" font-size="10">Aleta · '+m.tab+'</text>';}
  return `<svg viewBox="0 0 200 146" role="img" aria-label="Patillaje ${m.pkg}: ${pin.map((p,i)=>(i+1)+" "+p).join(", ")}">${d}</svg>`;
 }
- function semis(){const root=$('semiresults');root.replaceChildren();let matches=X.search($('semicode').value,$('semipkg').value,$('semimaker').value,$('semitype').value);$('semicount').textContent=matches.length+' candidatos en una base de '+X.data.length+' registros.';for(const m of matches){let d=document.createElement('div');d.className='semi-result';add(d,'strong',(m.referenceOnly?'Referencia: ':m.pattern?m.pattern+' → ':m.code+' → ')+m.part);add(d,'p',m.maker+' · '+m.pkg+' · '+m.type);add(d,'p',m.desc);if(m.type==='Schottky'&&window.ComponentesAtlas){let pic=document.createElement('div');pic.className='vis-preview';pic.innerHTML=window.ComponentesAtlas.render('schottky',m.part);d.append(pic)}if(m.pattern)add(d,'p','% representa el código de fábrica, según la ficha técnica. La coincidencia con un carácter variable no confirma el origen.','small');if(m.sourceChecked)add(d,'p',m.sourceChecked,'small');if(m.pins&&$('semipins').checked){let card=document.createElement('div');card.className='pin-card';let pic=document.createElement('div');pic.innerHTML=pinDiagram(m);card.append(pic);let detail=document.createElement('div');add(detail,'strong',['LED RGB','LED bicolor'].includes(m.type)?'Esquema de terminales; orientación física en ficha':['LED direccionable','Decodificador BCD'].includes(m.type)?'Vista superior':m.type==='Display 7 segmentos'?'Vista frontal (punto decimal a la derecha)':m.pkg.startsWith('DO-')?'Orientación por banda de cátodo':m.pkg.startsWith('SOT-')||m.pkg.startsWith('SOD-')||m.pkg==='D²PAK'?'Vista superior':'Vista frontal (terminales hacia abajo)');const terms={G:'Puerta',S:'Fuente',D:'Drenador',K:'Cátodo',A:'Ánodo',A1:'Terminal principal 1',A2:'Terminal principal 2',B:'Base',E:'Emisor',C:'Colector',NC:'Sin conexión',VDD:'Alimentación',VSS:'Masa',DIN:'Entrada de datos',DOUT:'Salida de datos',a:'Segmento a',b:'Segmento b',c:'Segmento c',d:'Segmento d',e:'Segmento e',f:'Segmento f',g:'Segmento g',DP:'Punto decimal',R:'Canal rojo',GR:'Canal verde',BL:'Canal azul',KC:'Cátodo común',AC:'Ánodo común',A1d:'Ánodo diodo 1',A2d:'Ánodo diodo 2',K1:'Cátodo diodo 1',K2:'Cátodo diodo 2',K2d:'Cátodo diodo 2','K1/A2':'Unión cátodo 1 / ánodo 2'};add(detail,'p',m.pins.map((p,i)=>(i+1)+' · '+p+' ('+(m.type==='Decodificador BCD'?({A:'Entrada 1',B:'Entrada 2',C:'Entrada 4',D:'Entrada 8',LT:'Prueba de lámparas',BI:'Apagado','BI/RBO':'Apagado entrada/salida',RBI:'Supresión de cero',LE:'Retención',VCC:'Alimentación',GND:'Masa',VDD:'Alimentación',VSS:'Masa'})[p]||terms[p]||p:terms[p]||p)+')').join(' · '));if(m.tab)add(detail,'p','Aleta: '+m.tab);if(m.pinNote)add(detail,'p',m.pinNote);card.append(detail);d.append(card)}if(!m.pins&&m.pinNote)add(d,'p',m.pinNote,'small');if(m.ratings){let ul=document.createElement('ul');for(const [k,v] of m.ratings)add(ul,'li',k+': '+v);d.append(ul);add(d,'p','Datos de referencia, no límites simultáneamente admisibles. Consultar condiciones, disipación y curvas de la ficha.','small')}let a=add(d,'a',m.type==='LED'?'Catálogo del fabricante':'Ficha del fabricante');a.href=m.url;a.rel='noopener';a.target='_blank';root.append(d)}if(!matches.length)add(root,'p','No hay coincidencias en la base local. Consulta el catálogo del fabricante; no significa que el código no exista.')}
+function internalDiagram(m){
+ const wire=(d)=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const text=(x,y,s)=>`<text x="${x}" y="${y}" fill="currentColor" text-anchor="middle" font-size="11">${s}</text>`;
+ const node=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.8" fill="currentColor"/>`;
+ let d="";
+ if(m.internal==="retN"||m.internal==="retP"){
+ let pnp=m.internal==="retP";
+ d=wire("M14 67H37M81 67H123M123 67H143M143 43V91M143 53L179 27V14H218M143 81L179 107V120H218M123 67V82M123 104V120H179")+
+ '<g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="37" y="60" width="44" height="14"/><rect x="117" y="82" width="12" height="22"/></g>'+
+ (pnp?'<path d="M151 87l13 3-6 10z" fill="currentColor"/>':'<path d="M174 103l-13-3 6-10z" fill="currentColor"/>')+
+ node(123,67)+node(179,120)+text(24,56,"1 IN")+text(59,50,"R1")+text(92,97,"R2")+text(204,10,"3 C")+text(204,135,"2 E")+text(120,147,"R1 = R2 = 10 kΩ (típ.)");
+ }else if(m.internal==="tvsBi"){
+ d=wire("M12 60H66M92 60H148M174 60H228M66 46V74M66 46l-5 5M66 74l5-5M174 46V74M174 46l-5 5M174 74l5-5")+
+ '<g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M92 46L66 60L92 74Z"/><path d="M148 46L174 60L148 74Z"/></g>'+text(28,46,"1 K1")+text(212,46,"2 K2")+text(120,95,"Protección bidireccional");
+ }else return "";
+ return `<svg viewBox="0 0 240 ${m.internal==='tvsBi'?108:153}" role="img" aria-label="Circuito interno ${m.type}">${d}</svg>`;
+}
+ function semis(){const root=$('semiresults');root.replaceChildren();let matches=X.search($('semicode').value,$('semipkg').value,$('semimaker').value,$('semitype').value);$('semicount').textContent=matches.length+' candidatos en una base de '+X.data.length+' registros.';for(const m of matches){let d=document.createElement('div');d.className='semi-result';add(d,'strong',(m.referenceOnly?'Referencia: ':m.pattern?m.pattern+' → ':m.code+' → ')+m.part);add(d,'p',m.maker+' · '+m.pkg+' · '+m.type);add(d,'p',m.desc);if(m.type==='Schottky'&&window.ComponentesAtlas){let pic=document.createElement('div');pic.className='vis-preview';pic.innerHTML=window.ComponentesAtlas.render('schottky',m.part);d.append(pic)}if(m.pattern)add(d,'p','% representa el código de fábrica, según la ficha técnica. La coincidencia con un carácter variable no confirma el origen.','small');if(m.sourceChecked)add(d,'p',m.sourceChecked,'small');if(m.pins&&$('semipins').checked){let card=document.createElement('div');card.className='pin-card';let pic=document.createElement('div');pic.innerHTML=pinDiagram(m);card.append(pic);let detail=document.createElement('div');add(detail,'strong',['LED RGB','LED bicolor'].includes(m.type)?'Esquema de terminales; orientación física en ficha':['LED direccionable','Decodificador BCD'].includes(m.type)?'Vista superior':m.type==='Display 7 segmentos'?'Vista frontal (punto decimal a la derecha)':m.pkg.startsWith('DO-')?'Orientación por banda de cátodo':['SOT-883','SOD-882'].includes(m.pkg)?'Vista superior transparente (contactos inferiores)':m.pkg.startsWith('SOT-')||m.pkg.startsWith('SOD-')||m.pkg==='D²PAK'?'Vista superior':'Vista frontal (terminales hacia abajo)');const terms={IN:'Entrada a través de R1',G:'Puerta',S:'Fuente',D:'Drenador',K:'Cátodo',A:'Ánodo',A1:'Terminal principal 1',A2:'Terminal principal 2',B:'Base',E:'Emisor',C:'Colector',NC:'Sin conexión',VDD:'Alimentación',VSS:'Masa',DIN:'Entrada de datos',DOUT:'Salida de datos',a:'Segmento a',b:'Segmento b',c:'Segmento c',d:'Segmento d',e:'Segmento e',f:'Segmento f',g:'Segmento g',DP:'Punto decimal',R:'Canal rojo',GR:'Canal verde',BL:'Canal azul',KC:'Cátodo común',AC:'Ánodo común',A1d:'Ánodo diodo 1',A2d:'Ánodo diodo 2',K1:'Cátodo diodo 1',K2:'Cátodo diodo 2',K2d:'Cátodo diodo 2','K1/A2':'Unión cátodo 1 / ánodo 2'};add(detail,'p',m.pins.map((p,i)=>(i+1)+' · '+p+' ('+(m.type==='Decodificador BCD'?({A:'Entrada 1',B:'Entrada 2',C:'Entrada 4',D:'Entrada 8',LT:'Prueba de lámparas',BI:'Apagado','BI/RBO':'Apagado entrada/salida',RBI:'Supresión de cero',LE:'Retención',VCC:'Alimentación',GND:'Masa',VDD:'Alimentación',VSS:'Masa'})[p]||terms[p]||p:terms[p]||p)+')').join(' · '));if(m.internal){let diagram=document.createElement('div');diagram.innerHTML=internalDiagram(m);detail.append(diagram)}if(m.tab)add(detail,'p','Aleta: '+m.tab);if(m.pinNote)add(detail,'p',m.pinNote);card.append(detail);d.append(card)}if(!m.pins&&m.pinNote)add(d,'p',m.pinNote,'small');if(m.ratings){let ul=document.createElement('ul');for(const [k,v] of m.ratings)add(ul,'li',k+': '+v);d.append(ul);add(d,'p','Datos de referencia, no límites simultáneamente admisibles. Consultar condiciones, disipación y curvas de la ficha.','small')}let a=add(d,'a',m.type==='LED'?'Catálogo del fabricante':'Ficha del fabricante');a.href=m.url;a.rel='noopener';a.target='_blank';root.append(d)}if(!matches.length)add(root,'p','No hay coincidencias en la base local. Consulta el catálogo del fabricante; no significa que el código no exista.')}
  $('pkgfilter').onchange=lib;$('pkgView').onchange=lib;$('sclass').onchange=safety;for(const id of ['scap','sxvolt','syvolt'])$(id).oninput=safety;$('semicode').oninput=semis;$('semipins').onchange=semis;for(const id of ['semipkg','semimaker','semitype'])$(id).onchange=semis;
  for(const [id,t] of [['gotosafety','safetySection'],['gotosemi','semiSection'],['gotopkg','pkgSection']])$(id).onclick=()=>{$(t).open=true;$(t).scrollIntoView({behavior:'smooth'})};
  lib();safety();semis();
@@ -3629,6 +3648,390 @@ function pinDiagram(m){
   ],
   "pinNote": "Terminal 3: unión entre el cátodo del primer diodo y el ánodo del segundo.",
   "sourceChecked": "Ficha Nexperia de 01-07-2022, tablas 1, 2, 4 y 5."
+ },
+ {
+  "part": "PDTC114EE",
+  "code": "09",
+  "maker": "Nexperia",
+  "pkg": "SOT-416",
+  "type": "RET NPN",
+  "pins": [
+   "IN",
+   "E",
+   "C"
+  ],
+  "desc": "Transistor NPN con resistencias integradas: R1 entre entrada y base, R2 entre base y emisor.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/PDTC114E_SER.pdf",
+  "ratings": [
+   [
+    "VCEO (base abierta)",
+    "50 V"
+   ],
+   [
+    "IO límite",
+    "100 mA"
+   ],
+   [
+    "R1 mín./típ./máx.",
+    "7 / 10 / 13 kΩ"
+   ],
+   [
+    "R2/R1 mín./típ./máx.",
+    "0,8 / 1 / 1,2"
+   ]
+  ],
+  "pinNote": "La patilla 1 es la entrada antes de R1, no la base directa. La patilla 2 corresponde al emisor; su conexión depende de la polaridad y del circuito.",
+  "internal": "retN",
+  "sourceChecked": "Ficha de familia, revisión 21-12-2011, tablas 1–5."
+ },
+ {
+  "part": "PDTC114EM",
+  "code": "DS",
+  "maker": "Nexperia",
+  "pkg": "SOT-883",
+  "type": "RET NPN",
+  "pins": [
+   "IN",
+   "E",
+   "C"
+  ],
+  "desc": "Transistor NPN con resistencias integradas: R1 entre entrada y base, R2 entre base y emisor.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/PDTC114E_SER.pdf",
+  "ratings": [
+   [
+    "VCEO (base abierta)",
+    "50 V"
+   ],
+   [
+    "IO límite",
+    "100 mA"
+   ],
+   [
+    "R1 mín./típ./máx.",
+    "7 / 10 / 13 kΩ"
+   ],
+   [
+    "R2/R1 mín./típ./máx.",
+    "0,8 / 1 / 1,2"
+   ]
+  ],
+  "pinNote": "La patilla 1 es la entrada antes de R1, no la base directa. La patilla 2 corresponde al emisor; su conexión depende de la polaridad y del circuito.",
+  "internal": "retN",
+  "sourceChecked": "Ficha de familia, revisión 21-12-2011, tablas 1–5."
+ },
+ {
+  "part": "PDTC114ET",
+  "code": "16",
+  "pattern": "%16",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "RET NPN",
+  "pins": [
+   "IN",
+   "E",
+   "C"
+  ],
+  "desc": "Transistor NPN con resistencias integradas: R1 entre entrada y base, R2 entre base y emisor.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/PDTC114E_SER.pdf",
+  "ratings": [
+   [
+    "VCEO (base abierta)",
+    "50 V"
+   ],
+   [
+    "IO límite",
+    "100 mA"
+   ],
+   [
+    "R1 mín./típ./máx.",
+    "7 / 10 / 13 kΩ"
+   ],
+   [
+    "R2/R1 mín./típ./máx.",
+    "0,8 / 1 / 1,2"
+   ]
+  ],
+  "pinNote": "La patilla 1 es la entrada antes de R1, no la base directa. La patilla 2 corresponde al emisor; su conexión depende de la polaridad y del circuito.",
+  "internal": "retN",
+  "sourceChecked": "Ficha de familia, revisión 21-12-2011, tablas 1–5."
+ },
+ {
+  "part": "PDTC114EU",
+  "code": "09",
+  "pattern": "%09",
+  "maker": "Nexperia",
+  "pkg": "SOT-323",
+  "type": "RET NPN",
+  "pins": [
+   "IN",
+   "E",
+   "C"
+  ],
+  "desc": "Transistor NPN con resistencias integradas: R1 entre entrada y base, R2 entre base y emisor.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/PDTC114E_SER.pdf",
+  "ratings": [
+   [
+    "VCEO (base abierta)",
+    "50 V"
+   ],
+   [
+    "IO límite",
+    "100 mA"
+   ],
+   [
+    "R1 mín./típ./máx.",
+    "7 / 10 / 13 kΩ"
+   ],
+   [
+    "R2/R1 mín./típ./máx.",
+    "0,8 / 1 / 1,2"
+   ]
+  ],
+  "pinNote": "La patilla 1 es la entrada antes de R1, no la base directa. La patilla 2 corresponde al emisor; su conexión depende de la polaridad y del circuito.",
+  "internal": "retN",
+  "sourceChecked": "Ficha de familia, revisión 21-12-2011, tablas 1–5."
+ },
+ {
+  "part": "PDTA114EE",
+  "code": "03",
+  "maker": "Nexperia",
+  "pkg": "SOT-416",
+  "type": "RET PNP",
+  "pins": [
+   "IN",
+   "E",
+   "C"
+  ],
+  "desc": "Transistor PNP con resistencias integradas: R1 entre entrada y base, R2 entre base y emisor.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/PDTA114E_SER.pdf",
+  "ratings": [
+   [
+    "VCEO (base abierta)",
+    "−50 V"
+   ],
+   [
+    "IO límite",
+    "−100 mA"
+   ],
+   [
+    "R1 mín./típ./máx.",
+    "7 / 10 / 13 kΩ"
+   ],
+   [
+    "R2/R1 mín./típ./máx.",
+    "0,8 / 1 / 1,2"
+   ]
+  ],
+  "pinNote": "La patilla 1 es la entrada antes de R1, no la base directa. La patilla 2 corresponde al emisor; su conexión depende de la polaridad y del circuito.",
+  "internal": "retP",
+  "sourceChecked": "Ficha de familia, revisión 21-12-2011, tablas 1–5."
+ },
+ {
+  "part": "PDTA114EM",
+  "code": "E5",
+  "maker": "Nexperia",
+  "pkg": "SOT-883",
+  "type": "RET PNP",
+  "pins": [
+   "IN",
+   "E",
+   "C"
+  ],
+  "desc": "Transistor PNP con resistencias integradas: R1 entre entrada y base, R2 entre base y emisor.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/PDTA114E_SER.pdf",
+  "ratings": [
+   [
+    "VCEO (base abierta)",
+    "−50 V"
+   ],
+   [
+    "IO límite",
+    "−100 mA"
+   ],
+   [
+    "R1 mín./típ./máx.",
+    "7 / 10 / 13 kΩ"
+   ],
+   [
+    "R2/R1 mín./típ./máx.",
+    "0,8 / 1 / 1,2"
+   ]
+  ],
+  "pinNote": "La patilla 1 es la entrada antes de R1, no la base directa. La patilla 2 corresponde al emisor; su conexión depende de la polaridad y del circuito.",
+  "internal": "retP",
+  "sourceChecked": "Ficha de familia, revisión 21-12-2011, tablas 1–5."
+ },
+ {
+  "part": "PDTA114ET",
+  "code": "03",
+  "pattern": "%03",
+  "maker": "Nexperia",
+  "pkg": "SOT-23",
+  "type": "RET PNP",
+  "pins": [
+   "IN",
+   "E",
+   "C"
+  ],
+  "desc": "Transistor PNP con resistencias integradas: R1 entre entrada y base, R2 entre base y emisor.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/PDTA114E_SER.pdf",
+  "ratings": [
+   [
+    "VCEO (base abierta)",
+    "−50 V"
+   ],
+   [
+    "IO límite",
+    "−100 mA"
+   ],
+   [
+    "R1 mín./típ./máx.",
+    "7 / 10 / 13 kΩ"
+   ],
+   [
+    "R2/R1 mín./típ./máx.",
+    "0,8 / 1 / 1,2"
+   ]
+  ],
+  "pinNote": "La patilla 1 es la entrada antes de R1, no la base directa. La patilla 2 corresponde al emisor; su conexión depende de la polaridad y del circuito.",
+  "internal": "retP",
+  "sourceChecked": "Ficha de familia, revisión 21-12-2011, tablas 1–5."
+ },
+ {
+  "part": "PDTA114EU",
+  "code": "03",
+  "pattern": "%03",
+  "maker": "Nexperia",
+  "pkg": "SOT-323",
+  "type": "RET PNP",
+  "pins": [
+   "IN",
+   "E",
+   "C"
+  ],
+  "desc": "Transistor PNP con resistencias integradas: R1 entre entrada y base, R2 entre base y emisor.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/PDTA114E_SER.pdf",
+  "ratings": [
+   [
+    "VCEO (base abierta)",
+    "−50 V"
+   ],
+   [
+    "IO límite",
+    "−100 mA"
+   ],
+   [
+    "R1 mín./típ./máx.",
+    "7 / 10 / 13 kΩ"
+   ],
+   [
+    "R2/R1 mín./típ./máx.",
+    "0,8 / 1 / 1,2"
+   ]
+  ],
+  "pinNote": "La patilla 1 es la entrada antes de R1, no la base directa. La patilla 2 corresponde al emisor; su conexión depende de la polaridad y del circuito.",
+  "internal": "retP",
+  "sourceChecked": "Ficha de familia, revisión 21-12-2011, tablas 1–5."
+ },
+ {
+  "part": "PESD5V0S1BA",
+  "code": "E6",
+  "pkg": "SOD-323",
+  "maker": "Nexperia",
+  "type": "TVS / ESD",
+  "pins": [
+   "K1",
+   "K2"
+  ],
+  "internal": "tvsBi",
+  "desc": "Protector bidireccional de una línea de señal frente a transitorios.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/PESD5V0S1BA.pdf",
+  "pinNote": "Dos cátodos externos; funcionamiento bidireccional. No interpretar la marca de orientación como polaridad de un diodo rectificador.",
+  "ratings": [
+   [
+    "VRWM a 25 °C",
+    "5 V"
+   ],
+   [
+    "VBR a 1 mA, 25 °C",
+    "5,5–9,5 V"
+   ],
+   [
+    "VCL máx. a 1 A, pulso 8/20 µs, 25 °C",
+    "10 V"
+   ],
+   [
+    "VCL máx. a 12 A, pulso 8/20 µs, 25 °C",
+    "14 V"
+   ],
+   [
+    "IPPM límite, pulso no repetitivo 8/20 µs",
+    "12 A"
+   ],
+   [
+    "PPPM límite, pulso no repetitivo 8/20 µs",
+    "130 W"
+   ],
+   [
+    "Capacidad típica/máxima a 1 MHz, 0 V, 25 °C",
+    "35 / 45 pF"
+   ],
+   [
+    "Fuga típica/máxima a 5 V, 25 °C",
+    "5 / 100 nA"
+   ]
+  ],
+  "sourceChecked": "Ficha 26-04-2024, tablas 1–6. Los límites de potencia y corriente no son una potencia continua ni una combinación admisible universal."
+ },
+ {
+  "part": "PESD5V0S1BL",
+  "code": "F1",
+  "pkg": "SOD-882",
+  "maker": "Nexperia",
+  "type": "TVS / ESD",
+  "pins": [
+   "K1",
+   "K2"
+  ],
+  "internal": "tvsBi",
+  "desc": "Protector bidireccional de una línea de señal frente a transitorios.",
+  "url": "https://assets.nexperia.com/documents/data-sheet/PESD5V0S1BL.pdf",
+  "pinNote": "Dos cátodos externos; funcionamiento bidireccional. No interpretar la marca de orientación como polaridad de un diodo rectificador.",
+  "ratings": [
+   [
+    "VRWM a 25 °C",
+    "5 V"
+   ],
+   [
+    "VBR a 1 mA, 25 °C",
+    "5,5–9,5 V"
+   ],
+   [
+    "VCL máx. a 1 A, pulso 8/20 µs, 25 °C",
+    "10 V"
+   ],
+   [
+    "VCL máx. a 12 A, pulso 8/20 µs, 25 °C",
+    "14 V"
+   ],
+   [
+    "IPPM límite, pulso no repetitivo 8/20 µs",
+    "12 A"
+   ],
+   [
+    "PPPM límite, pulso no repetitivo 8/20 µs",
+    "130 W"
+   ],
+   [
+    "Capacidad típica/máxima a 1 MHz, 0 V, 25 °C",
+    "35 / 45 pF"
+   ],
+   [
+    "Fuga típica/máxima a 5 V, 25 °C",
+    "5 / 100 nA"
+   ]
+  ],
+  "sourceChecked": "Ficha 29-04-2024, tablas 1–6. Los límites de potencia y corriente no son una potencia continua ni una combinación admisible universal."
  }
 ];
  const safety={X1:['Entre conductores activos','Impulsos de servicio superiores a 2,5 kV y hasta 4 kV.'],X2:['Entre conductores activos','Impulsos de servicio hasta 2,5 kV.'],X3:['Entre conductores activos','Impulsos de servicio hasta 1,2 kV; comprobar edición normativa y serie.'],Y1:['Puente de aislamiento doble o reforzado','Ensayo de impulso de referencia: 8 kV.'],Y2:['Puente de aislamiento básico o suplementario','Ensayo de impulso de referencia: 5 kV.'],Y4:['Puente de aislamiento básico o suplementario','Clase histórica de baja tensión; ensayo de referencia 2,5 kV. Comprobar edición normativa.']};
@@ -4163,7 +4566,7 @@ document.querySelectorAll('.toolnav a').forEach(a=>a.addEventListener('click',()
  function jump(target,family,visualType){let e=$(target);if(!e)return;if(target==="maincalc"){document.querySelector('[data-kind="'+(family==="c"?"c":"r")+'"]')?.click();let shapes={chip:'chip',mlcc:'mlcc',tant:'tant',film:'box',power:'axial'};if(shapes[visualType]){document.querySelector('[data-mode="code"]')?.click();$('printedShape').value=shapes[visualType];$('printedShape').onchange()}else if(visualType==='mica'){document.querySelector('[data-mode="bands"]')?.click();$('profile').value='mica';$('profile').onchange()}}else if(e.tagName==="DETAILS")e.open=true;e.scrollIntoView({behavior:"smooth"})}
  function draw(){let f=$("visFamily").value,q=norm($("visSearch").value),rows=A.entries.filter(x=>(!f||x[2]===f)&&norm(x.join(" ")).includes(q));$("visCount").textContent=rows.length+" ilustraciones de "+A.entries.length;let root=$("visGrid");root.replaceChildren();for(let [id,name,fam,target,desc] of rows){let d=document.createElement("article");d.className="vis-card";let art=document.createElement("div");art.innerHTML=A.render(id,name);let title=document.createElement("h3");title.textContent=name;let p=document.createElement("p");p.textContent=desc;let b=document.createElement("button");b.textContent="Abrir calculador";b.onclick=()=>jump(target,fam,id);d.append(art,title,p,b);root.append(d)}}
  $("gotovisual").onclick=()=>{$("visualSection").open=true;$("visualSection").scrollIntoView({behavior:"smooth"})};$("visFamily").onchange=draw;$("visSearch").oninput=draw;
- let groups={hybridSection:["tantalumpoly","hybridcan"],arraySection:["smdnet"],smdcapSection:["smdcan","polycan"],networkSection:["sipnet"],sensorSection:["ntc","ptc","ldr","vdr"],potSection:["pot","trim"],protectSection:["fus","pptc"],shuntSection:["shunt"],capextraSection:["captrim","varcap","super","motor"],startcapSection:["start"],electroSection:["can"],safetySection:["safety"],indSection:["ind","coil","toroid"],coresSection:["core","choke"],magSection:["transformer","autotr"],ledSection:["led"],rgbSection:["rgb"],bicolorSection:["bicolor"],pixelsSection:["pixel5050"],displaySection:["disp10"],bcdSection:["dip16"],semiSection:["diode","diodeblack","sot","to92","to220","d2pak"]};
+ let groups={hybridSection:["tantalumpoly","hybridcan"],arraySection:["smdnet"],smdcapSection:["smdcan","polycan"],networkSection:["sipnet"],sensorSection:["ntc","ptc","ldr","vdr"],potSection:["pot","trim"],protectSection:["fus","pptc"],shuntSection:["shunt"],capextraSection:["captrim","varcap","super","motor"],startcapSection:["start"],electroSection:["can"],safetySection:["safety"],indSection:["ind","coil","toroid"],coresSection:["core","choke"],magSection:["transformer","autotr"],ledSection:["led"],rgbSection:["rgb"],bicolorSection:["bicolor"],pixelsSection:["pixel5050"],displaySection:["disp10"],bcdSection:["dip16"],semiSection:["diode","diodeblack","sot","to92","to220","d2pak","ret","tvsdfn","retleadless"]};
  for(let [section,ids] of Object.entries(groups)){let el=$(section);if(!el)continue;let details=document.createElement("details"),s=document.createElement("summary");s.textContent="Aspecto físico · ilustraciones generadas";details.append(s);let grid=document.createElement("div");grid.className="pkg-grid";for(let id of ids){let row=A.entries.find(x=>x[0]===id),d=document.createElement("div");d.className="vis-preview";d.innerHTML=A.render(id,row[1]);let p=document.createElement("p");p.textContent=row[1];d.append(p);grid.append(d)}details.append(grid);el.append(details)}
  window.ComponentesAtlas=A;draw()
 })((function visualAtlas(){
@@ -4209,6 +4612,9 @@ document.querySelectorAll('.toolnav a').forEach(a=>a.addEventListener('click',()
  ["diode","Diodo axial de vidrio DO-35","s","semiSection","Cápsula de vidrio y banda de cátodo habitual."],
  ["diodeblack","Diodo rectificador DO-41","s","semiSection","Cuerpo moldeado y banda de cátodo."],
  ["schottky","Diodo Schottky SOT-23","s","semiSection","Encapsulado de tres contactos; configuración simple, serie o común según referencia."],
+ ["ret","Transistor digital con resistencias integradas","s","semiSection","Encapsulado SOT-23 ilustrativo; resistencias internas según referencia."],
+ ["tvsdfn","Protector ESD DFN1006-2","s","semiSection","Dos contactos inferiores; ilustración sin terminales salientes."],
+ ["retleadless","Transistor digital SOT-883","s","semiSection","Tres contactos inferiores, sin patillas externas."],
  ["sod","Diodo SMD","s","semiSection","Cuerpo moldeado y dos contactos."],
  ["sot","Transistor SOT-23","s","semiSection","Tres terminales; función por ficha."],
  ["to92","Transistor TO-92","s","semiSection","Cuerpo semicilíndrico y tres terminales."],
@@ -4282,11 +4688,12 @@ document.querySelectorAll('.toolnav a').forEach(a=>a.addEventListener('click',()
  const half=(x,y,mirror=false)=>`<g transform="${mirror?'translate(235 0) scale(-1 1)':''}"><path d="M${x} ${y}h27v18h44v15h-44v25h44v15h-44v19h-27Z" fill="${g("ferrite")}" stroke="#333d45" stroke-width="1.5"/><path d="M${x} ${y}l10 -7h27l-10 7Z" fill="#a2aab0"/></g>`;p=half(45,32)+half(45,32,true)
  }else if(type==="transformer"||type==="autotr"){
  p=leads(type==="autotr"?[69,117,165]:[58,88,145,175],113,151)+iso(48,34,136,94,15,"grey")+`<rect x="70" y="49" width="93" height="64" fill="#edf1f5" stroke="#57616a"/>`+rect(85,42,64,78,"yellow",4)+Array.from({length:10},(_,i)=>rect(90,49+i*6,54,4,"copper",1)).join("")+rect(78,36,78,10,"black",3)+rect(78,116,78,10,"black",3);for(let i=0;i<8;i++)p+=`<path d="M50 ${41+i*11}H68M165 ${41+i*11}H182" stroke="#39434d" stroke-opacity=".45"/>`;
- }else if(["sot","schottky","to92","to220","to220i","d2pak","dip16"].includes(type)){
- if(type==="sot"||type==="schottky"){p=rect(83,27,17,31,"steel",2)+rect(72,98,17,31,"steel",2)+rect(145,98,17,31,"steel",2)+iso(59,51,118,54,16,"black")+txt(117,81,type==="schottky"?"": "1A",16)}
+ }else if(["sot","schottky","ret","to92","to220","to220i","d2pak","dip16"].includes(type)){
+ if(type==="sot"||type==="schottky"||type==="ret"){p=rect(83,27,17,31,"steel",2)+rect(72,98,17,31,"steel",2)+rect(145,98,17,31,"steel",2)+iso(59,51,118,54,16,"black")+txt(117,81,type==="sot"?"1A":"",16)}
  else if(type==="dip16"){p=Array.from({length:8},(_,i)=>rect(39+i*21,34,10,20,"steel",1)+rect(39+i*21,113,10,22,"steel",1)).join("")+iso(30,53,174,62,12,"black")+`<path d="M30 72a10 10 0 0 1 0 20" fill="#9ba5ae"/><circle cx="45" cy="64" r="3" fill="#9ba5ae"/>`}
  else if(type==="to92"){p=leads([88,116,144],106,151)+`<path d="M77 106V60a39 27 0 0 1 78 0v46Z" fill="${g("black")}" stroke="#27323a"/>`+ellipse(116,60,39,13,"grey")+txt(116,88,"BJT",12)}
  else{p=(type==="d2pak"?rect(77,114,14,17,"steel",1)+rect(141,114,14,17,"steel",1):leads([87,116,145],109,151))+iso(74,16,85,53,10,type==="to220i"?"black":"steel");if(type!=="d2pak")p+=`<circle cx="116" cy="38" r="10" fill="#edf1f5" stroke="#697581" stroke-width="2"/>`;p+=iso(63,57,106,62,12,"black")+txt(116,92,type==="d2pak"?"D²PAK":"TO-220",12)}
+ }else if(type==="tvsdfn"||type==="retleadless"){p=iso(67,50,106,65,13,"black")+rect(69,111,19,7,"steel",1)+rect(151,111,19,7,"steel",1);if(type==="retleadless")p+=rect(108,111,19,7,"steel",1);p+=txt(120,88,type==="tvsdfn"?"":"",16);
  }else if(["led","rgb","bicolor"].includes(type)){
  let xs=type==="rgb"?[80,103,127,150]:type==="bicolor"?[89,116,143]:[101,132];p=leads(xs,100,151)+rect(72,91,88,15,"clear",6)+`<path d="M78 93V62a38 35 0 0 1 76 0v31Z" fill="${g(type==="led"?"red":"clear")}" fill-opacity=".72" stroke="#7894a4"/>`;
  p+=rect(106,73,20,20,"steel",4)+`<path d="M93 93V79H107M138 93V78H126" stroke="#788995" stroke-width="3" fill="none"/>`;let colors=type==="rgb"?["#f04444","#35b965","#4384e4"]:type==="bicolor"?["#f04444","#35b965"]:["#f04444"];p+=colors.map((c,i)=>`<circle cx="${116+(i-(colors.length-1)/2)*15}" cy="75" r="5" fill="${c}"/>`).join("")+`<ellipse cx="99" cy="50" rx="10" ry="19" fill="#fff" opacity=".4"/>`
