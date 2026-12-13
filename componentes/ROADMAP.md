@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.14.
+Última actualización: versión 0.15.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -60,6 +60,15 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.15
+- Decodificadores BCD SN7447A, SN7448, SN74LS47, SN74LS48 y CD4511B: tablas de verdad y patillajes DIP-16 de Texas Instruments; controles LT, BI, RBI/RBO y LE según dispositivo. Diferenciación de salidas activas bajas de colector abierto y salidas activas altas, códigos no válidos y fuentes de dígitos 6/9.
+- Multiplexado ideal de 1–4 dígitos con barrido manual, frecuencia de refresco y selección, intervalos, ciclo de trabajo y corrientes de pico/media.
+- Calculador shunt con marcados RKM de baja resistencia, caída de tensión, tolerancia y potencia; sin inferir potencia o tecnología a partir del marcado.
+- Perfil Vishay Draloric de condensadores cerámicos monocapa, documento 22019, revisión 09-11-2000: formatos directos/abreviados p/n y tolerancias absolutas o porcentuales según capacidad, con códigos asimétricos.
+- Modalidad BCD/multiplexado en exámenes de los tres niveles, como contenido complementario pendiente de verificar CE individual.
+- 113 referencias de componentes; 3.886 comprobaciones automatizadas, incluidas 2.500 preguntas en 200 exámenes. Sintaxis JavaScript válida. Sin validación visual ni del despliegue en navegador real.
+- Se conservan las 17 tareas abiertas. La ampliación de marcados pasivos y fabricantes, fotografías, currículo y validación visual siguen pendientes. No se da por completa la cobertura de componentes especiales.
 
 ### v0.14
 - Simulador WS2812B-V5/W: 1–64 píxeles individuales, selección de color, secuencias, trama GRB de 24 bits MSB primero y duración nominal con reset de diseño de 300 µs. Estimación de corriente y potencia configurable (no especificación universal del dispositivo).
