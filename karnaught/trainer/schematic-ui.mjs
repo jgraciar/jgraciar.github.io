@@ -1,3 +1,4 @@
+import {toBoard} from "./schematic-board.mjs";
 import {empty,validate,run,truth,connect,disconnect,remove,add,fromKarnaugh,example,layout} from "./schematic-model.mjs";
 const $=id=>document.getElementById(id);
 let g=example("AND"),inputs={},history=[],source=null,selected=null,comparison=null,mode="";
@@ -69,6 +70,7 @@ $("cancel").onclick=()=>{source=null;draw();note("Conexión cancelada.")};$("und
 for(const k of ["canonical","simplified"])$(k).onclick=()=>attempt(()=>{if(!comparison)return;g=comparison[k];mode=k;source=null;selected=null;paint();note(k==="canonical"?"Forma canónica con los indiferentes completados.":"Circuito de la expresión simplificada.")});
 $("save").onclick=()=>attempt(()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(g,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="karnaught-esquema.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
 $("open").onclick=()=>$("file").click();$("file").onchange=async()=>{try{const f=$("file").files[0];if(!f)return;if(f.size>1000000)throw Error("Archivo demasiado grande");const next=JSON.parse(await f.text());change(next,"Esquema abierto.")}catch(e){note(e.message,true)}finally{$("file").value=""}};
+$("send-board").onclick=()=>attempt(()=>{const b=toBoard(g,inputs);sessionStorage.setItem("karnaught.board.transfer",JSON.stringify(b));location.href="./board.html"});
 $("back").onclick=()=>attempt(()=>{const t=truth(g);if(!t.inputs.length)throw Error("Se requiere al menos una variable");if(t.rows.some(v=>v!==0&&v!==1))throw Error("Completa las conexiones antes de enviar la tabla");sessionStorage.setItem("karnaught.truth.transfer",JSON.stringify(t));location.href="../"});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){source=null;draw();note("Conexión cancelada.")}});
 try{const raw=sessionStorage.getItem("karnaught.schematic.transfer");if(raw){sessionStorage.removeItem("karnaught.schematic.transfer");comparison=fromKarnaugh(JSON.parse(raw));g=comparison.simplified;mode="simplified";note("Circuito generado desde Karnaugh.")}else note("Ejemplo AND cargado.")}catch(e){note(e.message,true)}paint();

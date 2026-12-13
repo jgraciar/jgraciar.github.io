@@ -25,6 +25,14 @@ try{
   await page.locator("#back").click();
   await page.waitForURL("**/karnaught/");
   await waitText(page,"#status","Tabla importada");
+  await open("trainer/schematic.html");
+  await page.locator("#example").selectOption("XOR");
+  await page.getByRole("button",{name:"A = 0",exact:true}).click();
+  await page.locator("#send-board").click();
+  await page.waitForURL("**/board.html");
+  await waitText(page,"#leds","LED1 1");
+  await page.locator("#switches").getByRole("button",{name:"S2 = 0",exact:true}).click();
+  await waitText(page,"#leds","LED1 0");
   await open("trainer/");
   await waitText(page,"#total","152 montajes");
   await page.locator("#query").fill("Test7408_Directo");
