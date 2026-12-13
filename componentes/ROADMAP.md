@@ -24,7 +24,7 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [x] Examen diferenciado GB/GM/GS para cinco ciclos iniciales.
 - [x] Selección de 5, 10, 15 o 20 preguntas, temario, RA/CE, corrección sobre 10.
 - [x] Generación inversa de marcados y ejercicios de conversión de unidades.
-- [x] Impresión de examen y solucionario / PDF desde navegador y exportación CSV de resultados (implementadas, pendientes de prueba visual).
+- [x] Impresión de examen y solucionario / PDF desde navegador y exportación CSV de resultados (validación de Chromium, CSV y revisión visual de PDF superadas en v0.35).
 
 ## Pendientes acumulativos
 
@@ -50,22 +50,24 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Completar y contrastar la adaptación curricular valenciana; verificar individualmente RA y CE con normativa vigente y distinguir evidencias parciales de contenidos complementarios.
 - [ ] Ampliar banco de preguntas GB/GM/GS, especialmente los filtros de CE con insuficiente variedad.
 - [ ] Ampliar los ejercicios de generación inversa, conversiones y notación científica.
-- [x] Exportar examen a Word editable (.docx). (v0.10; implementado, comprobación en navegador y aplicaciones de escritorio pendiente).
-- [x] Exportar solucionario a Word editable (.docx). (v0.10; implementado, comprobación en navegador y aplicaciones de escritorio pendiente).
+- [x] Exportar examen a Word editable (.docx). (v0.10; validación en Chromium y apertura/conversión con LibreOffice Writer en v0.35).
+- [x] Exportar solucionario a Word editable (.docx). (v0.10; validación en Chromium y apertura/conversión con LibreOffice Writer en v0.35).
 
 ### Interfaz, calidad y publicación
-- [x] Reorganizar la navegación por familias y herramientas. (v0.10; implementado, comprobación en navegador y aplicaciones de escritorio pendiente).
+- [x] Reorganizar la navegación por familias y herramientas. (v0.10; implementado; validación en Chromium de escritorio y móvil en v0.35).
 - [ ] Mejorar representaciones gráficas y accesibilidad.
-- [ ] Pruebas visuales y funcionales en navegadores de escritorio y móvil; comprobar impresión, descarga CSV y demás controles.
+- [x] Primera validación funcional y visual en Chromium de escritorio y móvil: 82 pruebas superadas en v0.35, incluida impresión, descargas DOCX y CSV. Repetir y ampliar cobertura durante la validación final de futuras versiones; no equivale a certificar todos los controles, navegadores o dispositivos físicos.
 - [ ] Verificar despliegue público en GitHub Pages.
 - [ ] Mantener pruebas de regresión de las funciones ya implementadas y referencias técnicas/curriculares.
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
 
-### v0.35 — validación en curso
+### v0.35 — validación local superada; publicación pendiente
 - Primera ejecución Chromium: 77 pruebas superadas y cuatro fallidas. Dos fallos de LED por repetir el valor inicial de 12 V en la prueba; un desbordamiento de 645 px para pantalla de 394 px; una carga fallida del sitio público. Se corrigió el ensayo LED (24 V y validación de entrada inválida), se ajustaron las restricciones de ancho y se añadió diagnóstico de elementos desbordados. Pendiente comprobar la corrección mediante Chromium.
 - Causa de publicación identificada: el flujo de Pages construye un artefacto independiente que no incluía la carpeta componentes. Nuevo script de empaquetado con comprobación byte a byte del HTML y enlace en portada, integrado en pages.yml. Separadas las pruebas del archivo local de las pruebas posteriores al despliegue. El despliegue y las nuevas pruebas están pendientes de resultado.
+- Validación local superada: [82 pruebas Chromium, escritorio 1366×768 y móvil 394×853](https://github.com/jgraciar/jgraciar.github.io/actions/runs/49140001375), cero fallos. Incluye descargas DOCX, CSV, apertura efectiva de los cuatro DOCX de prueba con LibreOffice Writer, conversión e impresión en A4 de examen y solucionario. Revisión visual de las 16 páginas PDF de las ocho exportaciones y capturas de ambos tamaños: sin recortes evidentes. No se ha comprobado Microsoft Word directamente ni se declara una certificación exhaustiva de accesibilidad. La maquetación de examen y los ajustes de densidad de impresión se mantienen para la fase docente final.
+- 8.564 comprobaciones de regresión repetidas sobre v0.35 sin fallos. Fase 1: validación local superada; queda verificar acceso y pruebas Chromium tras despliegue. Mantener sin cambios todas las tareas de ampliación.
 - 27.214 comprobaciones numéricas y estructurales superadas previamente; incluidas 80 exportaciones DOCX verificadas como paquetes ZIP (imágenes de prueba, no apertura real). No se añaden funcionalidades de catálogo, fotografías o exámenes ni se retiran tareas pendientes.
 
 

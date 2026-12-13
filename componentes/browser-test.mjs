@@ -1,6 +1,10 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+const checkOffice = process.argv.includes('--office');
+const artifacts = resolve('componentes-test-output');
 const local = new URL('./index.html', import.meta.url).href;
 const deployed = 'https://jgraciar.github.io/componentes/';
 const browser = await chromium.launch({ headless: true });
@@ -9,6 +13,8 @@ let failures = [];
 async function check(url, viewport) {
   const page = await browser.newPage({ viewport, acceptDownloads: true });
   const errors = [];
+  const output=join(artifacts,(url.startsWith('https:')?'publicado':'local')+'-'+viewport.width);
+  await mkdir(output,{recursive:true});
   page.setDefaultTimeout(5000);
   page.on('pageerror', e => errors.push(e.message));
   // Photographs are deliberately out of scope; leave the application usable offline.
@@ -69,8 +75,20 @@ async function check(url, viewport) {
       for (const id of ['examdocx','examkeydocx']) {
         const [download] = await Promise.all([page.waitForEvent('download', {timeout: 20000}), page.locator('#'+id).click()]);
         assert.match(download.suggestedFilename(), /\.docx$/i);
-        const bytes = await readFile(await download.path());
-        assert.equal(bytes.subarray(0,4).toString('hex'), '504b0304');
+        const file=join(output,id+'.docx');
+        await download.saveAs(file);
+        const bytes=await readFile(file);
+        assert.equal(bytes.subarray(0,4).toString('hex'),'504b0304');
+        if(checkOffice){
+          execFileSync('soffice',['-env:UserInstallation=file:///tmp/componentes-office-'+viewport.width,'--headless','--convert-to','pdf','--outdir',output,file],{timeout:45000,stdio:'pipe'});
+          const pdf=join(output,id+'.pdf');
+          assert.equal((await readFile(pdf)).subarray(0,5).toString(),'%PDF-');
+          const content=execFileSync('pdftotext',[pdf,'-'],{encoding:'utf8'});
+          assert.match(content,/Componentes/);
+          assert.match(content,id==='examdocx'?/Examen/:/Solucionario/);
+          assert.match(content,/5 preguntas/);
+          if(id==='examkeydocx') assert.match(content,/Solución:/);
+        }
       }
       await page.locator('#examsubmit').click();
       assert.match(await page.locator('#examresult').innerText(), /Calificación/);
@@ -78,13 +96,41 @@ async function check(url, viewport) {
       assert.match(csv.suggestedFilename(), /\.csv$/i);
       assert.ok((await readFile(await csv.path())).length > 20);
     });
+    await record('Impresión: examen y solucionario en PDF A4', async () => {
+      // Interceptar únicamente el diálogo nativo de impresión; conservar el documento generado por la aplicación.
+      await page.evaluate(()=>{
+        const original=window.open.bind(window);
+        window.open=(...args)=>{
+          const w=original(...args);
+          if(w)w.print=()=>{};
+          return w;
+        };
+      });
+      for(const [id,title] of [['examprint','Examen'],['examkey','Solucionario']]){
+        const [popup]=await Promise.all([page.waitForEvent('popup'),page.locator('#'+id).click()]);
+        try{
+          await popup.locator('h1').waitFor();
+          assert.match(await popup.locator('h1').innerText(),new RegExp(title));
+          assert.equal(await popup.locator('section').count(),5);
+          const solutions=await popup.locator('section b').filter({hasText:'Solución:'}).count();
+          assert.equal(solutions,id==='examkey'?5:0);
+          const pdf=await popup.pdf({path:join(output,id+'.pdf'),format:'A4',printBackground:true});
+          assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
+          if(checkOffice){
+            const content=execFileSync('pdftotext',[join(output,id+'.pdf'),'-'],{encoding:'utf8'});
+            assert.match(content,/5 preguntas/);
+            assert.match(content,new RegExp(title));
+          }
+        }finally{await popup.close();}
+      }
+    });
     await record('Adaptación al ancho y errores de ejecución', async () => {
       const dimensions=await page.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().right>document.documentElement.clientWidth+2&&!e.closest('.table-scroll,.rgb-result-table')).slice(0,20).map(e=>({tag:e.tagName,id:e.id,cls:typeof e.className==='string'?e.className:'',right:Math.round(e.getBoundingClientRect().right)}))}));
       assert.ok(dimensions.scroll <= dimensions.w + 2, JSON.stringify(dimensions));
       assert.equal(errors.length,0,errors.join('; '));
     });
   } catch (e) { failures.push({url, viewport, name:'Carga', error:e.message}); }
-  finally { await page.close(); }
+  finally { await page.screenshot({path:join(output,'interfaz.png'),fullPage:false}).catch(()=>{}); await page.close(); }
 }
 try {
   for (const viewport of [{width:1366,height:768},{width:394,height:853}]) await check(process.argv.includes('--deployed')?deployed:local,viewport);
