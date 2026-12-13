@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.31.
+Última actualización: versión 0.32.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -62,6 +62,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.32
+- Revisión de las 40 entradas BZX84-Q existentes y ampliación a las 107 referencias A/B/C de la tabla de marcado de Nexperia BZX84-Q_SER, rev. 1, 29-09-2021 (33 A, 37 B, 37 C). Contrastados patillaje, códigos con posición del carácter variable, intervalos garantizados de VZ a 5 mA hasta 24 V y a 2 mA desde 27 V, a 25 °C, y límites comunes Ptot y Tj. Se sustituyen los antiguos datos de esta familia por los campos comprobados; la revisión de otros parámetros específicos sigue pendiente. Fuente oficial: tablas 2, 4, 5, 8 y 9.
+- Buscador SMD: filtro de estado de revisión (107 revisados en esta versión, 38 con revisión anterior anotada, 73 pendientes), modo exacto o candidatos, orden por calidad de coincidencia, rechazo de caracteres variables no alfanuméricos. Se preservan las referencias de otras familias; no se revalidan automáticamente por tener una ficha enlazada.
+- Base ampliada de 151 a 218 registros. 651 comprobaciones automatizadas de integridad, búsqueda y conservación de motores de evaluación; sintaxis JavaScript válida. Atlas de 60 ilustraciones sin cambios. No se ha comprobado el funcionamiento en navegador real. Próxima prioridad: continuar auditoría de las familias BAV99/BAS16, BJT, MOSFET y rectificadores; revisar patillajes y gráficos internos. Fotografías y exámenes aplazados; se mantienen todas las tareas previas.
 
 ### v0.31
 - Siete rectificadores ultrarrápidos Vishay US1A/B/D/G/J/K/M, marcados UA/UB/UD/UG/UJ/UK/UM, encapsulado SMA (DO-214AC), límites y condiciones de recuperación inversa según documento 88768 de 12-08-2022, páginas 1–2.
