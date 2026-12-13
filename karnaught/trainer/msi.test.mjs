@@ -15,5 +15,5 @@ eq(gate("MSI",Array(8).fill(1).concat(["X","X","X",0]),mux.groups[0]),1);
 const dec=models["74LS138"];eq(gate("MSI",["Z","Z","Z",1,"Z","Z"],dec.groups[0]),1);
 eq(gate("MSI",[0,0,"Z",0,0,1],dec.groups[0]),"X");
 for(const name of msiNames){const s=models[name],b=demo("MSI:"+name);for(const k of [0,(1<<s.inputs.length)-1,37,85]){const a=bits(k,s.inputs.length);b.inputs=Object.fromEntries(a.map((v,i)=>["S"+(i+1),v]));const r=boardRun(b);s.outputs.forEach((p,i)=>eq(r.leds["LED"+(i+1)],gate("MSI",a,s.groups[i])))}b.power=false;eq(boardRun(b).leds.LED1,"Z")}
-eq(msiNames.length,12);
+eq(msiNames.length,15);
 console.log("MSI: "+n+" comprobaciones de tablas de verdad, estados X/Z y conexión a protoboard.");

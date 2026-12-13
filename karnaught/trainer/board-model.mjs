@@ -1,6 +1,6 @@
 // Modelo editable de protoboard. Los identificadores de orificio conservan la fila física;
 // cinco orificios verticales de cada columna y cada lado comparten la misma red.
-import {models,msiNames,seqNames,originalModels,socket,compile,simulate} from "./digital-engine.mjs";
+import {models,msiNames,seqNames,cmosNames,originalModels,socket,compile,simulate} from "./digital-engine.mjs";
 export const FORMAT="karnaught-board-1";
 export const COLS=64;
 export const palette=["#1671b9","#d23a3a","#158348","#7843a3","#c27616","#293540","#087d87"];
@@ -59,6 +59,17 @@ export function displayTerminal(digit,segment){
 }
 export function displayState(common,segments){return segments.map(v=>common==="X"||v==="X"?"X":common==="Z"||v==="Z"?0:+(v!==common))}
 export function demo(kind="AND"){
+ if(kind.startsWith("CMOS:")){
+  const name=kind.slice(5);if(!cmosNames.includes(name))throw Error("Ejemplo CMOS desconocido");
+  const s=models[name];let b=addChip(empty(),name,10);b.title=name+" · "+s.op;
+  const pin=p=>pinHole(b.chips[0],p);const wire=(a,z,c=palette[0])=>{b=addWire(b,a,z,c)};
+  wire("VCC",pin(s.vcc),palette[1]);wire("GND",pin(s.gnd),palette[5]);
+  // Conectar todas las entradas, incluidas las puertas no observadas, a niveles definidos.
+  const inputs=s.pins[0].length-1;
+  s.pins.forEach((g,i)=>{g.slice(0,-1).forEach((p,j)=>wire(i===0?"S"+(j+1):"GND",pin(p)));wire(pin(g.at(-1)),"LED"+(i+1),palette[2])});
+  return b;
+ }
+
  if(kind==="COUNTDISPLAY2"||kind==="COUNTDISPLAY3"){
   const digits=kind==="COUNTDISPLAY2"?2:3;
   let b=empty();b.title="Contador decimal de "+digits+" cifras con 74LS160 y 74LS47";

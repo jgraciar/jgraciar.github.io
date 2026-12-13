@@ -3,6 +3,12 @@ const quad=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]],nor=[[2,3,1],[5,6,4],[8,9,10],[
 export const models={};
 for(const [suffix,op,pins] of [["00","NAND",quad],["02","NOR",nor],["04","NOT",inv],["08","AND",quad],["32","OR",quad],["86","XOR",quad]])for(const family of ["LS","HC"])models["74"+family+suffix]={family,op,pins,vcc:14,gnd:7};
 models.CD4071B={family:"CMOS",op:"OR",pins:cdor,vcc:14,gnd:7};
+// CMOS serie 4000: TI SCHS015C, SCHS021D, SCHS055E y SCHS057C.
+export const cmosNames=["CD4071B"];
+const cmosTriple=[[1,2,8,9],[3,4,5,6],[11,12,13,10]],cmosDual=[[2,3,4,5,1],[9,10,11,12,13]];
+for(const [suffix,op,pins] of [["4001","NOR",cdor],["4002","NOR",cmosDual],["4025","NOR",cmosTriple],["4011","NAND",cdor],["4012","NAND",cmosDual],["4023","NAND",cmosTriple],["4070","XOR",cdor],["4077","XNOR",cdor],["4081","AND",cdor],["4082","AND",cmosDual],["4073","AND",cmosTriple]]){
+ const name="CD"+suffix+"B";models[name]={family:"CMOS",op,pins,vcc:14,gnd:7,description:op+" de "+(pins[0].length-1)+" entradas · "+pins.length+" puertas"};cmosNames.push(name);
+}
 
 const triple=[[1,2,13,12],[3,4,5,6],[9,10,11,8]],dual4=[[1,2,4,5,6],[9,10,12,13,8]];
 for(const [suffix,op,pins] of [["10","NAND",triple],["11","AND",triple],["20","NAND",dual4],["21","AND",dual4],["27","NOR",triple],["30","NAND",[[1,2,3,4,5,6,11,12,8]]]])models["74LS"+suffix]={family:"LS",op,pins,vcc:14,gnd:7};
@@ -17,11 +23,11 @@ models["7455"]={family:"TTL",op:"AOI",pins:[[1,2,3,4,10,11,12,13,8]],groups:[[4,
 export const msiNames=[];
 const bits=(v)=>v.reduce((sum,b,i)=>sum+(b<<i),0);
 const bitList=(n,k)=>Array.from({length:k},(_,i)=>(n>>i)&1);
-function msi(suffix,category,description,ip,op,fn){
- const name="74LS"+suffix,inputs=ip.map(p=>p[0]),outputs=op.map(p=>p[0]),labels=Object.fromEntries([...ip,...op,[8,"GND"],[16,"VCC"]]);
- if(new Set([...inputs,...outputs,8,16]).size!==inputs.length+outputs.length+2||[...inputs,...outputs].some(p=>p<1||p>16))throw Error("Pinout inválido: "+name);
+function msi(suffix,category,description,ip,op,fn,size=16){
+ const name="74LS"+suffix,inputs=ip.map(p=>p[0]),outputs=op.map(p=>p[0]),labels=Object.fromEntries([...ip,...op,[size/2,"GND"],[size,"VCC"]]);
+ if(new Set([...inputs,...outputs,size/2,size]).size!==inputs.length+outputs.length+2||[...inputs,...outputs].some(p=>p<1||p>size))throw Error("Pinout inválido: "+name);
  const table=Uint16Array.from({length:2**inputs.length},(_,k)=>bits(fn(bitList(k,inputs.length))));
- models[name]={family:"LS",op:"MSI",pins:outputs.map(p=>[...inputs,p]),groups:outputs.map((_,bit)=>({table,bit})),inputs,outputs,labels,category,description,vcc:16,gnd:8};
+ models[name]={family:"LS",op:"MSI",pins:outputs.map(p=>[...inputs,p]),groups:outputs.map((_,bit)=>({table,bit})),inputs,outputs,labels,category,description,size,vcc:size,gnd:size/2};
  msiNames.push(name);
 }
 const numbered=(p,l)=>p.map((x,i)=>[x,l+i]);
@@ -55,6 +61,15 @@ msi("283","Sumadores","Sumador binario completo de 4 bits",
 msi("85","Comparadores","Comparador de magnitud de 4 bits, encadenable",
  [...numbered([10,12,13,15],"A"),...numbered([9,11,14,1],"B"),[4,"I A>B"],[2,"I A<B"],[3,"I A=B"]],
  [[5,"A>B"],[7,"A<B"],[6,"A=B"]],a=>{const A=bits(a.slice(0,4)),B=bits(a.slice(4,8));if(A!==B)return[+(A>B),+(A<B),0];return a[10]?[0,0,1]:[1-a[9],1-a[8],0]});
+
+// TI SDLS057: demultiplexores 155A/156; el 156 tiene colector abierto.
+for(const suffix of ["155","156"]){
+ msi(suffix,"Decodificadores", "Doble demultiplexor 1:4"+(suffix==="156"?", colector abierto":""),[[13,"A"],[3,"B"],[1,"1C"],[2,"/1G"],[15,"/2C"],[14,"/2G"]],[...numbered([7,6,5,4],"/1Y"),...numbered([9,10,11,12],"/2Y")],a=>Array.from({length:8},(_,i)=>+((a[0]+2*a[1])!==i%4||(i<4?!a[2]||a[3]:a[4]||a[5]))));
+ if(suffix==="156")models["74LS156"].groups.forEach(g=>g.openCollector=true);
+}
+msi("280","Paridad","Generador y comprobador de paridad par/impar de 9 bits",
+ [8,9,10,11,12,13,1,2,4].map((p,i)=>[p,"ABCDEFGHI"[i]]),[[5,"Σ par"],[6,"Σ impar"]],
+ a=>{const odd=a.reduce((s,v)=>s^v,0);return[1-odd,odd]},14);
 
 // SDLS111: 74LS47. BI/RBO como entrada BI; cascada RBO pendiente.
 const glyphs=["abcdef","bc","abdeg","abcdg","bcfg","acdfg","cdefg","abc","abcdefg","abcfg","deg","cdg","bfg","adfg","defg",""];
@@ -241,7 +256,7 @@ export function stepSequential(u,a,old={},powered=true){
  return {q,Q:invalid?1:q,"/Q":invalid?1:inverse(q),clk,powered:true,invalid};
 }
 
-export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393"};
+export const originalModels={7000:"74LS00",7002:"74LS02",7004:"74LS04",7008:"74LS08",7032:"74LS32",7086:"74LS86",7010:"74LS10",7011:"74LS11",7020:"74LS20",7021:"74LS21",7027:"74LS27",7030:"74LS30",7133:"74LS133",7051:"74LS51",7054:"74LS54",7055:"7455",7151:"74LS151",7153:"74LS153",7157:"74LS157",7158:"74LS158",7138:"74LS138",7139:"74LS139",7042:"74LS42",7147:"74LS147",7148:"74LS148",7283:"74LS283",7085:"74LS85",7074:"74LS74",7112:"74LS112",7279:"74LS279",7160:"74LS160",7161:"74LS161",7162:"74LS162",7163:"74LS163",7164:"74LS164",7192:"74LS192",7193:"74LS193",7194:"74LS194",7047:"74LS47",7165:"74LS165",7174:"74LS174",7273:"74LS273",7090:"74LS90",7092:"74LS92",7093:"74LS93",7393:"74LS393",7155:"74LS155",7156:"74LS156",7280:"74LS280"};
 export function gate(op,inputs,groups){
  if(op==="MSI"){if(groups.pullHigh)inputs=inputs.map((v,i)=>v==="Z"&&groups.pullHigh.includes(i)?1:v);let fixed=0,unknown=0;for(let i=0;i<inputs.length;i++){if(inputs[i]===1)fixed|=1<<i;else if(inputs[i]!==0)unknown|=1<<i}const first=(groups.table[fixed]>>groups.bit)&1;for(let sub=unknown;sub;sub=(sub-1)&unknown)if(((groups.table[fixed|sub]>>groups.bit)&1)!==first)return "X";return groups.openCollector&&first===1?"Z":first;}
 
@@ -251,9 +266,9 @@ export function gate(op,inputs,groups){
  case"NOT":return a[0]==="X"?"X":1-a[0];
  case"AND":case"NAND":q=a.includes(0)?0:a.every(x=>x===1)?1:"X";break;
  case"OR":case"NOR":q=a.includes(1)?1:a.every(x=>x===0)?0:"X";break;
- case"XOR":q=a.includes("X")?"X":a.reduce((s,x)=>s^x,0);break;
+ case"XOR":case"XNOR":q=a.includes("X")?"X":a.reduce((s,x)=>s^x,0);break;
  default:throw Error("Operación desconocida: "+op);
- }return (op==="NAND"||op==="NOR")&&q!=="X"?1-q:q;
+ }return (op==="NAND"||op==="NOR"||op==="XNOR")&&q!=="X"?1-q:q;
 }
 export function resolve(drivers){const a=drivers.filter(x=>x!=="Z");if(!a.length)return"Z";if(a.includes("X")||a.some(x=>x!==a[0]))return"X";return a[0]}
 export function socket(n){
