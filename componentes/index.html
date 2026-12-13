@@ -332,8 +332,30 @@ function bcdQuestion(level,i){let d=i%10,ca=Math.floor(i/10)%2===0,tag="BCD y mu
 function sensorQuestion(level,i){
  const tag="Resistencias dependientes",kind=["NTC","PTC","LDR","VDR"][i%4];
  if(level==="gb"){
- let contexts=["identificar el componente","clasificar la resistencia","reconocer la función","interpretar la sigla","seleccionar el tipo"],j=Math.floor(i/4)%5,options=["NTC","PTC","LDR","VDR"],desc={NTC:"disminuye su resistencia al aumentar la temperatura en su zona de trabajo",PTC:"aumenta su resistencia al aumentar la temperatura en su zona de coeficiente positivo",LDR:"disminuye su resistencia al aumentar la iluminancia",VDR:"presenta una resistencia dependiente de la tensión aplicada"}[kind];return choice("Para "+contexts[j]+", ¿qué componente "+desc+"?",options,kind,kind+": "+desc+".",tag)}
+ const options=["NTC","PTC","LDR","VDR"],bank=[
+ ["¿Qué resistencia disminuye al calentarse en su zona de trabajo?","NTC"],
+ ["¿Qué resistencia aumenta al calentarse en su zona de coeficiente positivo?","PTC"],
+ ["¿Qué componente reduce su resistencia cuando recibe más luz?","LDR"],
+ ["¿Qué resistencia no lineal depende directamente de la tensión aplicada?","VDR"],
+ ["¿Qué componente se utiliza para detectar la luz ambiente?","LDR"],
+ ["¿Qué componente se emplea para limitar sobretensiones transitorias?","VDR"],
+ ["¿Qué sigla designa un termistor de coeficiente negativo?","NTC"],
+ ["¿Qué sigla designa un termistor de coeficiente positivo?","PTC"],
+ ["En un divisor, la resistencia del sensor disminuye al subir la temperatura. ¿Qué sensor térmico es?","NTC"],
+ ["En un detector térmico, la resistencia aumenta bruscamente al superar su zona de transición. ¿Qué componente es?","PTC"],
+ ["Un sensor de luz tiene mayor resistencia en la oscuridad. ¿De qué componente se trata?","LDR"],
+ ["¿Qué componente se caracteriza por una tensión de ensayo medida a 1 mA, en los modelos MOV de este temario?","VDR"],
+ ["¿Qué tipo de componente puede caracterizarse con R25 y una constante B en kelvin?","NTC"],
+ ["¿Qué componente cerámico puede emplearse como elemento calefactor autorregulable en su zona de coeficiente positivo?","PTC"],
+ ["¿Qué tipo de sensor puede caracterizarse mediante su resistencia a 10 lx?","LDR"],
+ ["¿Qué componente tiene especificaciones de tensión permanente y de limitación durante un impulso?","VDR"]
+ ];
+ let j=i%20;if(j<bank.length){let [p,c]=bank[j];return choice(p,options,c,"Componente: "+c+".",tag)}
+ const p=[["Temperatura aumenta. ¿Qué sucede con R de una NTC en su zona de trabajo?","Disminuye"],["Temperatura aumenta en la zona de coeficiente positivo de una PTC. ¿Qué sucede con R?","Aumenta"],["La iluminancia aumenta. ¿Qué sucede con R de una LDR ordinaria?","Disminuye"],["En un MOV, si crece la magnitud de tensión en su zona de conducción no lineal, ¿qué sucede con su resistencia estática V/I?","Disminuye"]][j-16];
+ return choice(p[0],["Aumenta","Disminuye","Permanece constante","Siempre es cero"],p[1],p[1]+".",tag)
+ }
  let r=pick([1000,2200,4700,10000,22000]),f=pick([1000,2200,4700,10000]),u=pick([3,5,9,12]);
+ if(kind==="VDR"){let vv=pick([270,360,390,430,510,620,750]),tol=10;return num("Un varistor tiene Vv = "+vv+" V a 1 mA, tolerancia ±"+tol+" %. Calcula los límites de la tensión de ensayo.",[fld("Mínimo",vv*.9,"V"),fld("Máximo",vv*1.1,"V")],"Vv,min = "+fmt(vv*.9)+" V; Vv,max = "+fmt(vv*1.1)+" V. No es la tensión máxima permanente.",tag)}
  if(level==="gm"||i%3===0){let q=u*r/(r+f);return num("Divisor con "+kind+" a una resistencia instantánea de "+r+" Ω en la rama inferior y resistencia fija superior "+f+" Ω. Alimentación "+u+" V. Calcula la tensión de salida (dos decimales).",[fld("Salida",q,"V",2)],"Uo = U·Rs/(Rf+Rs) = "+fmt(Math.round(q*100)/100)+" V.",tag)}
  if(i%3===1){let t=pick([0,10,20,30,40,50,60,70,80]),b=pick([3528,3977,4190]),x=r*Math.exp(b*(1/(t+273.15)-1/298.15));return num("NTC de R25 = "+r+" Ω y B = "+b+" K. Calcula R a "+t+" °C por el modelo β constante (dos decimales).",[fld("R",x,"Ω",2)],"R = R25·exp[B(1/T−1/298,15)] = "+fmt(Math.round(x*100)/100)+" Ω.",tag)}
  let e=pick([20,30,40,50,60,70,80,90,100]),x=r*(e/10)**(-.75);return num("LDR con R10 = "+r+" Ω y γ = 0,75. Calcula su resistencia a "+e+" lx con el modelo R=R10·(E/10)^−γ (dos decimales).",[fld("R",x,"Ω",2)],"R = "+fmt(Math.round(x*100)/100)+" Ω.",tag)
@@ -3634,8 +3656,7 @@ document.querySelectorAll('.toolnav a').forEach(a=>a.addEventListener('click',()
  function ntc(code,tol,t){let row=ntcRows.find(x=>x[0]===code);if(!row||![2,3,5].includes(tol)||!Number.isFinite(t)||t<0||t>85)throw Error("Comprueba la referencia, tolerancia y temperatura (0–85 °C).");let [_,r,b,bt]=row;let f=(a,bb)=>a*Math.exp(bb*(1/(t+273.15)-1/298.15)),corners=[r*(1-tol/100),r*(1+tol/100)].flatMap(a=>[b*(1-bt/100),b*(1+bt/100)].map(bb=>f(a,bb)));return {r25:r,b,bTol:bt,r:f(r,b),min:Math.min(...corners),max:Math.max(...corners),part:"NTCLE100E3"+code+({2:"G",3:"H",5:"J"})[tol]+"B0A"}}
  function ldr(lux,r10=24500,gamma=.75){pos(lux,"Iluminancia");pos(r10,"R10");pos(gamma,"Gamma");if(lux<10||lux>100)throw Error("Intervalo del modelo: 10–100 lx.");return r10*(lux/10)**(-gamma)}
  function ptc(t){if(!Number.isFinite(t)||t<-40||t>200)throw Error("Temperatura fuera de la curva aproximada (−40 a 200 °C).");let i=ptcPoints.findIndex(x=>x[0]>=t);if(i===0)return ptcPoints[0][1];let [a,r]=ptcPoints[i-1],[b,s]=ptcPoints[i];return Math.exp(Math.log(r)+(t-a)/(b-a)*(Math.log(s)-Math.log(r)))}
- function mov(code){let s=String(code).trim().toUpperCase(),r=movRows.find(x=>s==="S14K"+x[0]+"E2K11"||s==="B72314S2"+x[0].toString().slice(0,2)+Math.floor(x[0]%10/5)+"K101"); // exact ordering code below
- r=movRows.find(x=>s==="S14K"+x[0]+"E2K11"||s==="B72314S2"+({175:"171",230:"231",250:"251",275:"271",320:"321",385:"381",460:"461"})[x[0]]+"K101");
+ function mov(code){let s=String(code).trim().toUpperCase(),r=movRows.find(x=>s==="S14K"+x[0]+"E2K11"||s==="B72314S2"+({175:"171",230:"231",250:"251",275:"271",320:"321",385:"381",460:"461"})[x[0]]+"K101");
  if(!r)throw Error("Referencia no incluida. Usa el código completo S14K…E2K11 de la serie AdvanceD.");let [ac,dc,v,clamp]=r;return {ac,dc,v,min:v*.9,max:v*1.1,clamp,current:50,part:"S14K"+ac+"E2K11"}}
  function divider(u,r,fixed,bottom){pos(fixed,"Resistencia fija");pos(r,"Resistencia del sensor");if(!Number.isFinite(u)||u<0)throw Error("Alimentación no válida.");let i=u/(r+fixed);return {i,out:i*(bottom?r:fixed),power:i*i*r}}
  return {ntcRows,movRows,ptcPoints,ntc,ldr,ptc,mov,divider}
