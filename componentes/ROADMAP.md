@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.20.
+Última actualización: versión 0.21.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -35,8 +35,8 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Ampliar el buscador SMD con datos verificables y enlaces a fichas técnicas; no presentar códigos ambiguos como identificaciones inequívocas.
 - [ ] Completar diodos (incluidos Zener), LED, BJT, MOSFET, tiristores y TRIAC, con polaridades, características y patillajes documentados.
 - [ ] Ampliar dimensiones y variantes de encapsulados.
-- [ ] Mejorar ilustraciones y realismo gráfico sin confundir dibujos con fotografías.
-- [ ] Biblioteca de fotografías reales, con licencia y atribución verificadas, clasificadas por tecnología y encapsulado.
+- [ ] Mejorar ilustraciones y realismo gráfico sin confundir dibujos con fotografías. (Prioridad: iniciada en v0.21 con sombreado interactivo de bandas y marcados; pendiente completar todas las familias).
+- [ ] Biblioteca de fotografías reales, con licencia y atribución verificadas, clasificadas por tecnología y encapsulado. (Prioridad: iniciada en v0.21 con 15 archivos de Wikimedia Commons; pendiente ampliar cobertura, verificar carga y almacenar copias locales si procede).
 
 ### Herramientas de cálculo
 - [x] Diagramas fasoriales interactivos. (v0.9; motor comprobado, validación visual pendiente).
@@ -60,6 +60,12 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.21
+- Primera galería de 15 fotografías reales de Wikimedia Commons, con autor, licencia de dominio público o CC BY-SA según ficha, atribución, enlace original y sin modificación. Filtros por familia y texto; enlaces al calculador correspondiente y accesos contextuales desde las secciones.
+- Vista seleccionable en el calculador de bandas: ilustración sombreada interactiva, dibujo plano y fotografía de referencia. Los colores seleccionados se conservan; las fotografías no representan necesariamente el valor elegido. Ilustración de inscripción impresa con texto escapado y formas genéricas; no equivale a fotografía ni certifica encapsulado.
+- Recursos gráficos cargados externamente; no hay copias locales y no se ha comprobado su carga en navegador real. La galería conserva un enlace de respaldo a la ficha de Wikimedia. No se declaran completos el realismo gráfico ni la biblioteca.
+- Sintaxis JavaScript válida, 75 exámenes y 750 preguntas de regresión verificados; destinos de las 15 fotografías y unicidad comprobados. Se conservan las 17 tareas abiertas. Prioridad siguiente: ampliar la cobertura de fotografías (SMD, LED RGB, protecciones, bobinas y otras familias), ilustraciones realistas y comprobación visual antes de seguir añadiendo calculadores.
 
 ### v0.20
 - Transformadores monofásicos y autotransformadores ideales: relación de espiras, tensiones, corrientes, potencia aparente y activa, inducción senoidal y flujo; corriente y espiras de tramos común y serie y potencia transferida inductivamente. Sin inferir aislamiento certificado, saturación ni capacidad térmica.
