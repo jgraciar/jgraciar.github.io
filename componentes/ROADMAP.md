@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.28.
+Última actualización: versión 0.29.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -62,6 +62,11 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 - [ ] Actualizar este registro en cada versión, conservando el historial de tareas completadas.
 
 ## Historial de desarrollo
+
+### v0.29
+- Perfiles de referencias militares Vishay CMF RN50/55/60/65/70 (MIL-R-10509) y RL07/20 (MIL-PRF-22684), incluidos formatos históricos sin sufijo de embalaje. Interpretación de resistencia, tolerancia, característica térmica RN, potencia a 70 y 125 °C y tensión máxima. Comprobación de intervalos por estilo y característica; no se certifica disponibilidad de toda combinación. Fuente contrastada: Vishay documento 31027, revisión 02-02-2022, páginas 1–2.
+- Cinco entradas Schottky Nexperia BAT54, BAT54/DG, BAT54A, BAT54C y BAT54S; códigos con carácter variable de fábrica, patillajes y condiciones de límites eléctricos según fichas individuales de 01-07-2022. Filtro Schottky, prioridad a coincidencias exactas y aceptación del patrón literal de marcado. La coincidencia con un carácter variable no demuestra fábrica ni identidad. Base de 118 registros; los registros históricos previos no se consideran revalidados por esta ampliación.
+- Atlas ampliado de 52 a 53 ilustraciones generadas, con Schottky SOT-23 sin inscripción inventada y representación de patillajes existente por referencia. 98 comprobaciones automatizadas y sintaxis válida. Motores de examen, Word y entrenamiento fotográfico sin modificaciones. Validación visual/funcional en navegador pendiente. Fotografías y evaluación aplazadas. Se conservan las 17 tareas previas. Siguientes líneas: ampliar diodos y transistores SMD con fichas verificadas, condensadores militares e históricos y revisión de registros existentes.
 
 ### v0.28
 - Nuevo catálogo de 21 condensadores de tántalo de polímero KEMET KO-CAP (T520, T521, T527, T528, T529 y T530), datos contrastados con tablas TAN ENG KIT 30 y 37, incluyendo código de encapsulado, capacidad, tensión, ESR a 100 kHz/25 °C, fuga a 25 °C/5 min y factor de pérdidas a 120 Hz/25 °C. Temperatura y duración solo cuando constan en la tabla. No se inventa corriente de rizado admisible.
