@@ -160,6 +160,23 @@ async function check(url, viewport) {
       assert.match(await page.locator('#lr').innerText(),/Coilcraft XAL50xx: 222/);
       await page.locator('#lm').selectOption('b');
     });
+    await record('Inductancias XAL50xx y XAL60xx: datos eléctricos y doble candidato',async()=>{
+      await page.locator('#indSection').evaluate(el=>el.open=true);
+      await page.locator('#lm').selectOption('xal50');
+      await page.locator('#lmark').fill('472');
+      let out=await page.locator('#lr').innerText();
+      assert.match(out,/Varias referencias con el mismo marcado/);
+      assert.match(out,/XAL5030-472/);assert.match(out,/XAL5050-472/);
+      assert.match(out,/36 \/ 40 mΩ/);assert.match(out,/21,95 \/ 24,15 mΩ/);
+      await page.locator('#lmark').fill('XAL5050-472MEC');
+      out=await page.locator('#lr').innerText();
+      assert.doesNotMatch(out,/Varias referencias/);assert.match(out,/5,1 mm/);
+      assert.match(out,/21,95 \/ 24,15 mΩ/);assert.doesNotMatch(out,/36 \/ 40 mΩ/);
+      await page.locator('#lm').selectOption('xal60');
+      await page.locator('#lmark').fill('XAL6060-333MEC');
+      out=await page.locator('#lr').innerText();assert.match(out,/95,68 \/ 105 mΩ/);assert.match(out,/2,7 \/ 3,6 A/);
+      await page.locator('#lm').selectOption('b');
+    });
     await record('Inductancias XAL40xx: catálogo eléctrico y marcados',async()=>{
       await page.locator('#indSection').evaluate(el=>el.open=true);
       await page.locator('#lm').selectOption('xal40');

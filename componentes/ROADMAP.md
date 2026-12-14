@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.50.
+Última actualización: versión 0.51.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -74,6 +74,10 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.51 — datos eléctricos XAL50xx y XAL60xx
+- Incorporadas las 32 referencias de los documentos Coilcraft 908 (26/02/2026) y 887 (25/02/2026), páginas 1 y 4 contrastadas visualmente: DCR típica/máxima, SRF, Isat, Irms para 20/40 °C, dimensiones y altura máxima por referencia. Marcado 472 de XAL50xx: dos candidatos (XAL5030 y XAL5050) con datos separados; no se asigna una referencia arbitrariamente. Referencia completa permite seleccionar una sola. Se endurece la sintaxis XAL50xx para separar código de cuerpo y referencia comercial. No se deducen propiedades de otros fabricantes ni límites simultáneos de operación.
+- Regresión: 15089 comprobaciones superadas; nueva prueba Chromium de doble candidato y datos eléctricos, pendiente de CI. v0.50 validada y publicada en ejecución 49174834848. Fase 3 abierta. No se cambian fotos, exámenes ni otros proyectos.
 
 ### v0.50 — inductancias de potencia Coilcraft XAL40xx
 - 13 referencias XAL4020/4030/4040, 0,22–15 µH, alturas máximas 2,1/3,1/4,1 mm, identificación por inscripción y referencia comercial, codificación inversa y ambigüedad. Tabla completa de DCR típica/máxima, frecuencia de autorresonancia, corriente de saturación e Irms para incrementos de temperatura de 20/40 °C. Datos y condiciones contrastados con documento 806 de 25/02/2026, pp. 1 y 4: https://www.coilcraft.com/getmedia/6adcb47d-8b55-416c-976e-1e22e0d2848c/xal4000.pdf. Los parámetros eléctricos solo son datos de catálogo, no límites simultáneos ni propiedades identificables de un marcado aislado.
