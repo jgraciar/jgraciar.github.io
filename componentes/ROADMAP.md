@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.51.
+Última actualización: versión 0.52.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -74,6 +74,10 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.52 — datos eléctricos Sumida CDRH74
+- Completadas 25 referencias CDRH74NP-…MC-B, 10–1000 µH, ±20 %, DCR típica y máxima a 20 °C, corriente nominal conjunta, dimensiones máximas 7,5 × 7,5 × 4,5 mm, ferrita blindada y temperatura −40 a +100 °C incluido autocalentamiento. Fuente: ficha oficial https://products.sumida.com/products/pdf/CDRH74%20%28en%29.pdf, revisión 20/09/2021, pp. 1–3, cotejadas visualmente. Diferenciación entre marcado de cuerpo y referencia completa; se rechazan combinaciones parciales o no documentadas. La tabla de resultados muestra únicamente magnitudes disponibles (sin inventar SRF, Isat o Irms). Se mantiene la codificación inversa y advertencia de ambigüedad.
+- Regresión: 15348 comprobaciones superadas; nueva prueba Chromium local y pública pendiente de CI. v0.51 validada y publicada en ejecución 49227455967. No se modifican fotografías, evaluación ni otros proyectos; fase 3 abierta.
 
 ### v0.51 — datos eléctricos XAL50xx y XAL60xx
 - Incorporadas las 32 referencias de los documentos Coilcraft 908 (26/02/2026) y 887 (25/02/2026), páginas 1 y 4 contrastadas visualmente: DCR típica/máxima, SRF, Isat, Irms para 20/40 °C, dimensiones y altura máxima por referencia. Marcado 472 de XAL50xx: dos candidatos (XAL5030 y XAL5050) con datos separados; no se asigna una referencia arbitrariamente. Referencia completa permite seleccionar una sola. Se endurece la sintaxis XAL50xx para separar código de cuerpo y referencia comercial. No se deducen propiedades de otros fabricantes ni límites simultáneos de operación.

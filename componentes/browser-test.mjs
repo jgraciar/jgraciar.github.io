@@ -177,6 +177,23 @@ async function check(url, viewport) {
       out=await page.locator('#lr').innerText();assert.match(out,/95,68 \/ 105 mΩ/);assert.match(out,/2,7 \/ 3,6 A/);
       await page.locator('#lm').selectOption('b');
     });
+    await record('Sumida CDRH74: catálogo, corriente nominal y unidades',async()=>{
+      await page.locator('#indSection').evaluate(el=>el.open=true);
+      await page.locator('#lm').selectOption('sumida');
+      await page.locator('#lmark').fill('100');
+      let out=await page.locator('#lr').innerText();
+      assert.match(out,/10 µH/);assert.match(out,/38 \/ 49 mΩ/);assert.match(out,/1,84 A/);assert.match(out,/7,5 × 7,5 × 4,5 mm/);assert.doesNotMatch(out,/NaN|undefined|Isat típica|Irms orientativa/);
+      await page.locator('#lmark').fill('102');
+      out=await page.locator('#lr').innerText();assert.match(out,/1 mH/);assert.match(out,/0,18 A/);assert.match(await page.locator('#lconflict').innerText(),/Marcado ambiguo/);
+      await page.locator('#lmark').fill('CDRH74NP-220MC-B');
+      out=await page.locator('#lr').innerText();assert.match(out,/22 µH/);assert.match(out,/77 \/ 110 mΩ/);assert.match(out,/1,23 A/);
+      await page.locator('#lmark').fill('CDRH74NP-220KC-B');
+      assert.match(await page.locator('#lr').innerText(),/no incluido/);
+      await page.locator('#lm').selectOption('v');
+      await page.locator('#lvalue').fill('22 µH');
+      assert.match(await page.locator('#lr').innerText(),/Sumida CDRH74: 220/);
+      await page.locator('#lm').selectOption('b');
+    });
     await record('Inductancias XAL40xx: catálogo eléctrico y marcados',async()=>{
       await page.locator('#indSection').evaluate(el=>el.open=true);
       await page.locator('#lm').selectOption('xal40');
