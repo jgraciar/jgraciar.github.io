@@ -13,4 +13,4 @@ for(const g of cat){const entries=JSON.parse(readFileSync(new URL("./examples/"+
  }
  console.log(g.label+": "+JSON.stringify(subtotal));
 }
-assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),152);assert.equal(counts.viewer,0);assert.equal(counts.simulation,0);assert.equal(counts.editable,150);assert.equal(counts.partial,2);assert.deepEqual(missing,{});assert.deepEqual(unknown,{});console.log("Compatibilidad global: "+JSON.stringify(counts));console.log("Modelos pendientes: "+JSON.stringify(missing));console.log("Terminales pendientes: "+JSON.stringify(unknown));
+assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),152);assert.equal(counts.viewer,0);assert.equal(counts.simulation,0);assert.equal(counts.editable,149);assert.equal(counts.partial,3);assert.deepEqual(missing,{});assert.deepEqual(unknown,{});console.log("Compatibilidad global: "+JSON.stringify(counts));console.log("Modelos pendientes: "+JSON.stringify(missing));console.log("Terminales pendientes: "+JSON.stringify(unknown));

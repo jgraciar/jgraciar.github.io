@@ -14,6 +14,7 @@ export function sceneInputs(scene){
  return {};
 }
 export function sceneClock(scene){return scene.kind==="tank"?"CLK2":"CLK1"}
+export function trafficPermission(read){return read("EXP9")===1&&read("EXP8")===0&&read("EXP12")===1&&read("EXP13")===0&&read("EXP14")===0}
 export function sceneTick(scene,read,power=true){
  if(scene.kind==="tank"){
   const pump=power&&read("EXP15")===1;
@@ -22,7 +23,7 @@ export function sceneTick(scene,read,power=true){
  if(scene.kind==="traffic"){
   let {queue,crossing,served}=scene;
   if(crossing>0){crossing--;if(crossing===0)served++}
-  if(power&&read("EXP9")===1&&read("EXP14")===0&&queue>0&&crossing===0){queue--;crossing=2}
+  if(power&&trafficPermission(read)&&queue>0&&crossing===0){queue--;crossing=2}
   return {...scene,queue,crossing,served,steps:scene.steps+1};
  }
  return scene;

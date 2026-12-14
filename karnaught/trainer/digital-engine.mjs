@@ -319,8 +319,11 @@ sequential("74804",14,"ASIC","Semáforo con sensores de paso (controlador didác
  {kind:"ASIC804",in:{CLK:1,SENSOR1:8,SENSOR2:9},out:{RA:2,YA:3,GA:4,RB:5,GB:6,Q0:10,Q1:11,Q2:12,Q3:13}}
 ]);
 for(const name of ["74801","74802","74803","74804"])models[name].category="ASIC Tourdigital";
-models["74803"].note="Patillaje de las ocho salidas inferido del archivo 74803.txt; ciclo 0–8 supuesto.";
-models["74804"].note="Interfaz documentada; fases y duraciones de esta reconstrucción didáctica no son las originales verificadas.";
+models["74803"].note="Ocho salidas progresivas comprobadas en el cableado de 74803.txt; flanco positivo, arranque en cero y retorno 8→0 supuestos, no contrastados con el ejecutable.";
+models["74803"].provisional=true;
+models["74804"].note="Interfaz documentada; controlador didáctico provisional, no apto para control de tráfico real. Duraciones: avenida ≥4, ámbar 2, todo rojo 1, calle 3–8 y despeje hasta que SENSOR1 (pin 8, EXP7)=0.";
+models["74801"].note="Secuencias diurna y nocturna documentadas; reinicio al cambiar de modo supuesto.";
+models["74802"].note="Patillaje y cuenta BCD documentados; inicio en cero, retorno 9→0 y polaridad de segmentos inferidos.";
 models["74804"].provisional=true;
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
@@ -637,16 +640,18 @@ function stepAsic(u,a,old,powered){
    else if(u.kind==="ASIC803")values=keys.map((_,i)=>+(i<phase));
    else{const glyphs=["abcdef","bc","abdeg","abcdg","bcfg","acdfg","acdefg","abc","abcdefg","abcdfg"];values=[...bitList(phase,4),...[..."abcdefg"].map(k=>+!glyphs[phase].includes(k))]}
   }else{
-   // Cinco fases: avenida verde, ámbar, todo rojo, calle verde, todo rojo.
-   // Duraciones en pulsos: mínimo 4, 2, 1, 3–8 según sensores, 1.
+   // Cinco fases didácticas: avenida verde, ámbar, todo rojo, calle verde, despeje.
+   // En 74804conEscenario.txt: SENSOR2 (pin 9, EXP6) = espera;
+   // SENSOR1 (pin 8, EXP7) = ocupación del cruce.
    if(uncertain)phase="X";
    if(rise&&Number.isInteger(phase)){
-    if(a.SENSOR1===1||a.SENSOR2===1)request=true;
-    ticks++;
-    if(phase===0&&ticks>=4&&request||phase===1&&ticks>=2||phase===2&&ticks>=1||phase===3&&(ticks>=8||ticks>=3&&a.SENSOR1===0&&a.SENSOR2===0)||phase===4&&ticks>=1){
+    const waiting=a.SENSOR2===1,clear=a.SENSOR1===0;
+    if(phase<3&&waiting)request=true;
+    if(phase>=3)request=waiting;
+    ticks=Math.min(ticks+1,15);
+    if(phase===0&&ticks>=4&&request||phase===1&&ticks>=2||phase===2&&ticks>=1||phase===3&&(ticks>=8||ticks>=3&&!waiting&&clear)||phase===4&&ticks>=1&&clear){
      phase=(phase+1)%5;ticks=0;if(phase===3)request=false;
     }
-    ticks=Math.min(ticks,15);
    }
    const lights=[[0,0,1,1,0],[0,1,0,1,0],[1,0,0,1,0],[1,0,0,0,1],[1,0,0,1,0]];
    values=Number.isInteger(phase)?[...lights[phase],...bitList(ticks,4)]:keys.map(()=>"X");

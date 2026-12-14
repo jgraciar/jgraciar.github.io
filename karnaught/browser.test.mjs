@@ -116,9 +116,13 @@ try{
   await waitText(page,"#total","152 montajes");
   await page.locator("#category").selectOption("");
   await page.locator("#audit").click();
-  await waitText(page,"#audit-status","152 revisados · 150 editables · 0 simulables · 2 parciales · 0 solo visor");
+  await waitText(page,"#audit-status","152 revisados · 149 editables · 0 simulables · 3 parciales · 0 solo visor");
   await page.locator("#compatibility-filter").selectOption("partial");
-  assert.equal(await page.locator("#list button").count(),2);
+  assert.equal(await page.locator("#list button").count(),3);
+  await page.locator("#query").fill("74803");
+  await page.locator("#list button").first().click();
+  await waitText(page,"#compatibility-detail","74803.*supuestos");
+  await page.locator("#query").fill("");
   await page.locator("#compatibility-filter").selectOption("");
   await page.locator("#version-filter").selectOption("0.9.7");
   assert.equal(await page.locator("#list button").count(),3);

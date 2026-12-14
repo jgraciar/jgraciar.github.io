@@ -13,6 +13,6 @@ export function inspectOriginal(m,name="Montaje"){
  try{fromOriginal(m,name);result.status="editable";result.reason="Conversión a protoboard disponible; no implica que el montaje esté correctamente cableado."}
  catch(e){result.status=c.unknown.length?"partial":"simulation";result.reason=e.message}
  if(c.unknown.length){result.status="partial";result.reason="Terminales sin identificar: "+c.unknown.join(", ");}
- else if(m.chips.some(ch=>models[originalModels[ch.id]]?.provisional)){result.status="partial";result.reason="Editable con ASIC provisional: lógica de transición y temporización originales sin especificar."}
+ else if(m.chips.some(ch=>models[originalModels[ch.id]]?.provisional)){result.status="partial";const notes=[...new Set(m.chips.map(ch=>originalModels[ch.id]).filter(name=>models[name]?.provisional))];result.reason="Editable con ASIC provisional: "+notes.map(name=>name+" · "+models[name].note).join("; ");}
  return result;
 }

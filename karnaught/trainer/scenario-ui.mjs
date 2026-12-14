@@ -1,4 +1,4 @@
-import {sceneNames,sceneInputs} from "./scenario-model.mjs";
+import {sceneNames,sceneInputs,trafficPermission} from "./scenario-model.mjs";
 const el=(tag,txt,parent)=>{const x=document.createElement(tag);if(txt!==null)x.textContent=txt;if(parent)parent.append(x);return x};
 function svg(tag,attrs,parent){const x=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);parent.append(x);return x}
 const txt=(s,x,y,t)=>{const a=svg("text",{x,y,"font-family":"Arial","font-size":13,fill:"#273442"},s);a.textContent=t;return a};
@@ -9,7 +9,7 @@ export function renderScene(root,scene,read,{change,tick,reset,toggle,playing,po
  const bar=el("div",null,root);bar.className="tools";
  label(bar,"Avanzar un ciclo",tick);label(bar,playing?"Detener escenario":"Ejecutar escenario",toggle);label(bar,"Reiniciar escenario",reset);
  const desc=el("p",null,root);desc.className="muted";
- desc.textContent=scene.kind==="tank"?"EXP11 nivel alto · EXP13 nivel bajo · EXP15 relé. Umbrales didácticos 80 % y 20 %.":"EXP6/7 sensores · EXP8/9 calle · EXP12/13/14 avenida. El controlador 74804 es una reconstrucción provisional.";
+ desc.textContent=scene.kind==="tank"?"EXP11 nivel alto · EXP13 nivel bajo · EXP15 relé. Umbrales didácticos 80 % y 20 %.":"EXP6 cola de espera · EXP7 ocupación del cruce · EXP8/9 calle · EXP12/13/14 avenida. Reconstrucción didáctica provisional, no utilizable como controlador real.";
  const s=svg("svg",{viewBox:"0 0 640 290",role:"img","aria-label":sceneNames[scene.kind],style:"display:block;width:100%;max-width:640px;border:1px solid #aeb8c3;border-radius:6px;background:#f8fafc"},root);
  const inputs=sceneInputs(scene),state=k=>power?read(k):"Z";
  if(scene.kind==="tank"){
@@ -33,7 +33,7 @@ export function renderScene(root,scene,read,{change,tick,reset,toggle,playing,po
   for(let i=0;i<Math.min(scene.queue,4);i++)svg("rect",{x:328,y:245+i*10,width:20,height:30,rx:4,fill:"#eeb94d",stroke:"#273442"},s);
   if(scene.crossing)svg("rect",{x:328,y:scene.crossing===2?164:90,width:20,height:32,rx:4,fill:"#eeb94d",stroke:"#273442"},s);
   svg("rect",{x:285,y:200,width:65,height:9,fill:inputs.EXP6?"#62d2ef":"#a5bac6"},s);svg("rect",{x:285,y:78,width:65,height:9,fill:inputs.EXP7?"#62d2ef":"#a5bac6"},s);
-  txt(s,15,24,"Avenida: "+["EXP12","EXP13","EXP14"].map(state).join(" / "));txt(s,15,44,"Calle: "+["EXP8","EXP9"].map(state).join(" / "));txt(s,15,260,"Vehículos en espera: "+scene.queue);txt(s,15,280,"Vehículos que han cruzado: "+scene.served);label(bar,"Añadir vehículo",()=>change("car"));
+  txt(s,15,24,"Avenida: "+["EXP12","EXP13","EXP14"].map(state).join(" / "));txt(s,15,44,"Calle: "+["EXP8","EXP9"].map(state).join(" / "));txt(s,15,260,"Vehículos en espera: "+scene.queue);txt(s,15,280,"Vehículos que han cruzado: "+scene.served);label(bar,"Añadir vehículo",()=>change("car"));el("p",power?(trafficPermission(read)?"Paso permitido en la calle.":"Paso no permitido: se requiere verde en calle y rojo en avenida, sin otras luces activas."):"Circuito sin alimentación.",root).className="muted";
  }
  el("p","Ciclos del escenario: "+scene.steps+(power?"":" · Circuito sin alimentación"),root).className="muted";
 }
