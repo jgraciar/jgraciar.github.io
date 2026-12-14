@@ -116,12 +116,13 @@ try{
   await waitText(page,"#total","152 montajes");
   await page.locator("#category").selectOption("");
   await page.locator("#audit").click();
-  await waitText(page,"#audit-status","152 revisados · 149 editables · 0 simulables · 3 parciales · 0 solo visor");
+  await waitText(page,"#audit-status","152 revisados · 152 editables · 0 simulables · 0 parciales · 0 solo visor");
   await page.locator("#compatibility-filter").selectOption("partial");
-  assert.equal(await page.locator("#list button").count(),3);
+  assert.equal(await page.locator("#list button").count(),0);
+  await page.locator("#compatibility-filter").selectOption("");
   await page.locator("#query").fill("74803");
   await page.locator("#list button").first().click();
-  await waitText(page,"#compatibility-detail","74803.*supuestos");
+  await waitText(page,"#compatibility-detail","original recuperada.*74803");
   await page.locator("#query").fill("");
   await page.locator("#compatibility-filter").selectOption("");
   await page.locator("#version-filter").selectOption("0.9.7");
@@ -192,7 +193,7 @@ try{
   await page.locator("#category").selectOption("");
   await page.locator("#query").fill("74804conEscenario");
   await page.locator("#list button").first().click();
-  await waitText(page,"#compatibility-detail","provisional");
+  await waitText(page,"#compatibility-detail","original recuperada.*74804");
   await page.locator("#editboard").click();await page.waitForURL("**/board.html");
   assert.equal(await page.locator("#scene-select").inputValue(),"traffic");
   await page.locator("#scene").getByRole("button",{name:"Añadir vehículo"}).click();
@@ -227,8 +228,8 @@ try{
     if(state==="partial")provisional++;
     assert((await page.locator("#chip-summary").textContent()).startsWith("Integrados:"));
    }
-   assert.equal(provisional,3);
-   console.log(engine+": los 152 originales se abren en el visor y permiten edición; 3 muestran advertencia provisional.");
+   assert.equal(provisional,0);
+   console.log(engine+": los 152 originales se abren en el visor y permiten edición; ninguno requiere modelo ASIC provisional.");
    // Original descargado y reimportado desde el selector de archivos.
    const rawName=await page.locator("#download").getAttribute("data-name");
    const originalDownload=page.waitForEvent("download");await page.locator("#download").click();

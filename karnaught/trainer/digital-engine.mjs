@@ -1,3 +1,4 @@
+import {stepOriginalAsic} from "./asic-original.mjs";
 // Karnaught: motor lógico propio; la correspondencia Tourdigital 0.9.5 es inferida de los montajes.
 const quad=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]],nor=[[2,3,1],[5,6,4],[8,9,10],[11,12,13]],inv=[[1,2],[3,4],[5,6],[9,8],[11,10],[13,12]],cdor=[[1,2,3],[5,6,4],[8,9,10],[12,13,11]];
 export const models={};
@@ -310,21 +311,18 @@ sequential("74802",14,"ASIC","Contador BCD y visualizador de siete segmentos",[
 ]);
 // En 74803.txt las ocho salidas progresivas están cableadas a los pines 13,12,11,10,9,8,6,5.
 // La descripción de salidas BCD del manual parece repetir la de 74802.
-sequential("74803",14,"ASIC","Contómetro de 0 a 8; reconstrucción a partir del montaje",[
+sequential("74803",14,"ASIC","Contómetro de 0 a 8 · función original recuperada",[
  {kind:"ASIC803",in:{CLK:1},out:Object.fromEntries([13,12,11,10,9,8,6,5].map((p,i)=>["L"+(i+1),p]))}
 ]);
-// El manual especifica los pines del 74804, pero no la máquina de estados ni sus tiempos.
-// La versión provisional siguiente es una actividad didáctica, no el algoritmo recuperado.
-sequential("74804",14,"ASIC","Semáforo con sensores de paso (controlador didáctico provisional)",[
+// Funciones contrastadas con el binario original 0.9.5.
+sequential("74804",14,"ASIC","Semáforo con sensores de paso · función original recuperada",[
  {kind:"ASIC804",in:{CLK:1,SENSOR1:8,SENSOR2:9},out:{RA:2,YA:3,GA:4,RB:5,GB:6,Q0:10,Q1:11,Q2:12,Q3:13}}
 ]);
-for(const name of ["74801","74802","74803","74804"])models[name].category="ASIC Tourdigital";
-models["74803"].note="Ocho salidas progresivas comprobadas en el cableado de 74803.txt; flanco positivo, arranque en cero y retorno 8→0 supuestos, no contrastados con el ejecutable.";
-models["74803"].provisional=true;
-models["74804"].note="Interfaz documentada; controlador didáctico provisional, no apto para control de tráfico real. Duraciones: avenida ≥4, ámbar 2, todo rojo 1, calle 3–8 y despeje hasta que SENSOR1 (pin 8, EXP7)=0.";
-models["74801"].note="Secuencias diurna y nocturna documentadas; reinicio al cambiar de modo supuesto.";
-models["74802"].note="Patillaje y cuenta BCD documentados; inicio en cero, retorno 9→0 y polaridad de segmentos inferidos.";
-models["74804"].provisional=true;
+for(const name of ["74801","74802","74803","74804"]){models[name].category="ASIC Tourdigital";models[name].originalValidated=true;}
+models["74801"].note="Función 0.9.5 recuperada del binario. El modo nocturno real alterna rojo B y ámbar A (difiere de la guía); el cambio de modo actúa en el siguiente flanco.";
+models["74802"].note="Función 0.9.5 recuperada: contador 0–9 y segmentos activos a nivel bajo; arranque y flanco contrastados.";
+models["74803"].note="Función 0.9.5 recuperada: activa progresivamente pines 5,6,8,9,10,11,12,13; retorno 8→0.";
+models["74804"].note="Función 0.9.5 recuperada: arranque apagado, ambos rojos, verde avenida; cualquiera de los sensores solicita paso. Ámbar 4 ciclos, verde calle 5 ciclos. No apto para tráfico real.";
 const known=v=>v===0||v===1;
 const logicValue=v=>known(v)?v:"X";
 const inverse=v=>known(v)?1-v:"X";
@@ -617,50 +615,8 @@ function stepShift95(u,a,old,powered){
  }
  return {word,s,c1,c2,powered,invalid:false,...Object.fromEntries(keys.map((k,i)=>[k,powered?word[i]:"Z"]))};
 }
-function stepAsic(u,a,old,powered){
- const keys=Object.keys(u.out),clk=logicValue(a.CLK);
- let phase=powered&&old.powered?old.phase:0,ticks=powered&&old.powered?old.ticks:0,day=logicValue(a.DAY);
- const rise=old.powered&&old.clk===0&&clk===1;
- const uncertain=old.powered&&old.clk!==clk&&(!known(old.clk)||!known(clk))&&(old.clk===0||clk===1);
- let request=powered&&old.powered?old.request:false;
- let values=[];
- if(powered){
-  if(u.kind==="ASIC801"){
-   if(!known(day))phase="X";
-   else if(!old.powered||day!==old.day)phase=0;
-   else if(uncertain)phase="X";
-   else if(rise&&Number.isInteger(phase))phase=(phase+1)%(day?4:2);
-   const sequence=day?[[1,0,0,0,0,1],[0,1,0,0,0,1],[0,0,1,1,0,0],[0,0,1,0,1,0]]:[[0,0,1,0,0,0],[0,0,0,0,1,0]];
-   values=Number.isInteger(phase)?sequence[phase]:keys.map(()=>"X");
-  }else if(u.kind==="ASIC802"||u.kind==="ASIC803"){
-   const mod=u.kind==="ASIC802"?10:9;
-   if(uncertain)phase="X";
-   else if(rise&&Number.isInteger(phase))phase=(phase+1)%mod;
-   if(!Number.isInteger(phase))values=keys.map(()=>"X");
-   else if(u.kind==="ASIC803")values=keys.map((_,i)=>+(i<phase));
-   else{const glyphs=["abcdef","bc","abdeg","abcdg","bcfg","acdfg","acdefg","abc","abcdefg","abcdfg"];values=[...bitList(phase,4),...[..."abcdefg"].map(k=>+!glyphs[phase].includes(k))]}
-  }else{
-   // Cinco fases didácticas: avenida verde, ámbar, todo rojo, calle verde, despeje.
-   // En 74804conEscenario.txt: SENSOR2 (pin 9, EXP6) = espera;
-   // SENSOR1 (pin 8, EXP7) = ocupación del cruce.
-   if(uncertain)phase="X";
-   if(rise&&Number.isInteger(phase)){
-    const waiting=a.SENSOR2===1,clear=a.SENSOR1===0;
-    if(phase<3&&waiting)request=true;
-    if(phase>=3)request=waiting;
-    ticks=Math.min(ticks+1,15);
-    if(phase===0&&ticks>=4&&request||phase===1&&ticks>=2||phase===2&&ticks>=1||phase===3&&(ticks>=8||ticks>=3&&!waiting&&clear)||phase===4&&ticks>=1&&clear){
-     phase=(phase+1)%5;ticks=0;if(phase===3)request=false;
-    }
-   }
-   const lights=[[0,0,1,1,0],[0,1,0,1,0],[1,0,0,1,0],[1,0,0,0,1],[1,0,0,1,0]];
-   values=Number.isInteger(phase)?[...lights[phase],...bitList(ticks,4)]:keys.map(()=>"X");
-  }
- }
- return {phase,ticks,request,day,clk:powered?clk:"X",powered,invalid:false,...Object.fromEntries(keys.map((k,i)=>[k,powered?values[i]:"Z"]))};
-}
 export function stepSequential(u,a,old={},powered=true){
- if(/^ASIC80[1-4]$/.test(u.kind))return stepAsic(u,a,old,powered);
+ if(/^ASIC80[1-4]$/.test(u.kind))return stepOriginalAsic(u,a,old,powered);
  if(u.kind==="SHIFT95")return stepShift95(u,a,old,powered);
  if(u.kind==="SHIFT195")return stepShift195(u,a,old,powered);
  if(u.kind==="DECADE490")return stepDecade490(u,a,old,powered);

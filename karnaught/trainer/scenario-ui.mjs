@@ -9,7 +9,7 @@ export function renderScene(root,scene,read,{change,tick,reset,toggle,playing,po
  const bar=el("div",null,root);bar.className="tools";
  label(bar,"Avanzar un ciclo",tick);label(bar,playing?"Detener escenario":"Ejecutar escenario",toggle);label(bar,"Reiniciar escenario",reset);
  const desc=el("p",null,root);desc.className="muted";
- desc.textContent=scene.kind==="tank"?"EXP11 nivel alto · EXP13 nivel bajo · EXP15 relé. Umbrales didácticos 80 % y 20 %.":"EXP6 cola de espera · EXP7 ocupación del cruce · EXP8/9 calle · EXP12/13/14 avenida. Reconstrucción didáctica provisional, no utilizable como controlador real.";
+ desc.textContent=scene.kind==="tank"?"EXP11 nivel alto · EXP13 nivel bajo · EXP15 relé. Umbrales didácticos 80 % y 20 %.":"EXP6 cola de espera · EXP7 ocupación del cruce · EXP8/9 calle · EXP12/13/14 avenida. ASIC 74804 original recuperado; escenario de vehículos aproximado y no utilizable como controlador real.";
  const s=svg("svg",{viewBox:"0 0 640 290",role:"img","aria-label":sceneNames[scene.kind],style:"display:block;width:100%;max-width:640px;border:1px solid #aeb8c3;border-radius:6px;background:#f8fafc"},root);
  const inputs=sceneInputs(scene),state=k=>power?read(k):"Z";
  if(scene.kind==="tank"){

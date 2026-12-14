@@ -1,22 +1,26 @@
-# Validación de los ASIC de Tourdigital
+# Contraste de los ASIC de Tourdigital 0.9.5
 
-Fuente primaria: GuiaPreliminar_095.pdf, p. 8, y ejemplos de la versión 0.9.5. No se ha ejecutado el programa Windows para comparar las salidas.
+Fuente: SimuladorDigital_095.exe (del archivo SimuladorDigital_version_095.zip aportado por el usuario) y GuiaPreliminar_095.pdf, p. 8. SHA-256 del ejecutable: 5fca6c30d9cfb741c5051883cd73fde3a9262ef990c94ec0c125dfeae713bae5.
 
-| ASIC | Función documentada | Qué no se ha contrastado |
-| --- | --- | --- |
-| 74801 | Modos diurno y nocturno, secuencias y flanco ascendente | Arranque y transición entre modos |
-| 74802 | Contador BCD, salida de cuatro bits y siete segmentos, flanco ascendente | Arranque, polaridad de segmentos y retorno al llegar a 9 |
-| 74803 | Contador acumulativo de ocho salidas, reloj pin 1 | Flanco exacto, estado inicial, retorno al llegar a 8 |
-| 74804 | Reloj ascendente, dos sensores, cinco luces, cuatro bits de cuenta interna | Algoritmo y duración de cada fase, tratamiento original de sensores |
+## Método
 
-El archivo 74803.txt conecta LED1–8 a pines 13,12,11,10,9,8,6,5. La guía repite el patillaje del 74802, que no coincide con esta conexión de ocho salidas. Reloj original: segundo generador (10 Hz).
+El PE32 conserva los símbolos C++ de las funciones de inicialización y transición. Se han desensamblado con GNU objdump y emulado únicamente estas ocho rutinas, sobre un búfer booleano de 20 posiciones y una pila aislada. No se ha ejecutado el programa Windows ni se distribuye su código máquina. Chip::Reset (0x406752) inicializa salidas a 0 y estados internos mediante EstadoInicial; Chip::Calcula (0x406802) traduce las señales a booleanos y llama a Funcion. Se enumeran todas las entradas binarias en cada estado alcanzable desde la inicialización, con VCC=1 y GND=0. El registro del oráculo se conserva en asic-oracle.json; asic-original.mjs es una implementación lógica propia, comparada con el oráculo en asic-transition.test.mjs.
 
-El archivo 74804conEscenario.txt conecta el pin 8 al expansor EXP7 y el pin 9 a EXP6, el pin 1 al primer generador (1 Hz), los pines 5/6 a EXP8/9 y 2/3/4 a EXP12/13/14. En nuestro escenario se interpreta EXP6 como espera y EXP7 como ocupación. Los cuatro bits de cuenta se simulan conforme al orden de pines documentado; su significado temporal exacto sigue sin contrastar.
+| ASIC | EstadoInicial | Funcion | Estados | Transiciones |
+| --- | --- | --- | ---: | ---: |
+| 74801 | 0x4180a8 | 0x4180c8 | 14 | 56 |
+| 74802 | 0x418504 | 0x418512 | 21 | 42 |
+| 74803 | 0x4189d2 | 0x418a06 | 18 | 36 |
+| 74804 | 0x418d1a | 0x418d28 | 24 | 192 |
+| Total | | | 77 | 326 |
 
-## Modelo didáctico actual del 74804
+## Diferencias recuperadas
 
-Avenida en verde al iniciar; solicitud de espera retenida hasta conceder el paso. Duraciones en flancos ascendentes: avenida verde al menos 4, ámbar 2, rojo en ambas vías 1, verde de calle al menos 3 y como máximo 8, y despeje en rojo hasta comprobar ocupación 0. No se crea una nueva solicitud por un vehículo ya atendido. No utilizar como controlador de tráfico físico.
+- 74801: se inicia en verde A/rojo B. Cambia de modo solo con flanco ascendente. En modo nocturno el binario alterna rojo B y ámbar A; la guía describe rojo A y ámbar B. En transición entre modos puede aparecer rojo en ambos sentidos.
+- 74802: cuenta 0–9, segmentos activos a nivel bajo y retorno comprobados. El estado de inicialización de las salidas es cero; la primera evaluación genera el patrón del dígito 0.
+- 74803: cuenta 0–8 y retorno comprobados; en cada flanco se activa el siguiente pin en el orden 5,6,8,9,10,11,12,13. El ejemplo los conecta en orden inverso a LED1–8.
+- 74804: arranca con todas las luces apagadas, primer flanco ambos rojos, segundo verde avenida/rojo calle. Una petición en cualquiera de los sensores pasa a ámbar; se mantiene durante cuatro ciclos (cuenta 0–3). Verde calle durante cinco ciclos (cuenta 0–4); después vuelve directamente al verde avenida. Este comportamiento histórico no es un diseño de tráfico real ni incluye un intervalo de despeje antes de volver a avenida.
 
-## Contraste con el ejecutable original
+## Alcance
 
-Registrar, con reloj manual y estado inicial reproducible, las salidas de cada pin después de cada flanco de subida y bajada. En 74803 observar al menos tres ciclos completos; en 74804 registrar peticiones breves, continuas, simultáneas y durante cada fase, incluidas las cuatro salidas de cuenta. Conservar también el estado durante cambio de modo del 74801 y polaridad del 74802. Comparar las trazas con el analizador de Karnaught (exportación CSV). No cerrar la discrepancia documental sin una traza original verificable o código fuente.
+Se han contrastado todas las transiciones binarias alcanzables de estas cuatro rutinas con alimentación lógica válida. La simulación web utiliza X/Z y desconexión a alta impedancia como extensiones propias; cuando las entradas son desconocidas se conservan todos los estados compatibles. No se ha contrastado la temporización de la aplicación Windows completa, el comportamiento eléctrico ni los gráficos de vehículos o depósito. Los escenarios conservan su modelo didáctico.
