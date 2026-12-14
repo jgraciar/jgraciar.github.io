@@ -212,6 +212,31 @@ try{
     assert.equal(await chip.inputValue(),name);
     assert(await page.locator("#chip-bench button").count(),name+" sin controles");
    }
+   // Abrir cada original con el visor real, sin sustituir el DOM por datos de prueba.
+   await page.locator("#reset-filters").click();
+   const originals=await page.locator("#list button").evaluateAll(nodes=>nodes.map(b=>({key:b.dataset.catalogKey,caption:b.textContent})));
+   assert.equal(originals.length,152);
+   let provisional=0;
+   for(const item of originals){
+    const selector='#list button[data-catalog-key="'+item.key+'"]';
+    await page.locator(selector).click();
+    await page.waitForFunction(({selector})=>document.querySelector(selector)?.getAttribute("aria-current")==="true"&&!document.querySelector("#editboard").disabled&&!document.querySelector("#download").disabled,{selector},{timeout:15000});
+    assert(await page.locator("#stage svg").count(),item.caption+" sin visor");
+    const state=await page.locator("#compatibility-detail").getAttribute("data-status");
+    assert(["editable","partial"].includes(state),item.caption+" · "+state);
+    if(state==="partial")provisional++;
+    assert((await page.locator("#chip-summary").textContent()).startsWith("Integrados:"));
+   }
+   assert.equal(provisional,3);
+   console.log(engine+": los 152 originales se abren en el visor y permiten edición; 3 muestran advertencia provisional.");
+   // Original descargado y reimportado desde el selector de archivos.
+   const rawName=await page.locator("#download").getAttribute("data-name");
+   const originalDownload=page.waitForEvent("download");await page.locator("#download").click();
+   const originalFile=await originalDownload,bytes=await readFile(await originalFile.path());
+   assert(bytes.length>0);await page.locator("#file").setInputFiles({name:rawName,mimeType:"text/plain",buffer:bytes});
+   await waitText(page,"#meta","Archivo local");assert(await page.locator("#editboard").isEnabled());
+   const repeatDownload=page.waitForEvent("download");await page.locator("#download").click();
+   const repeatFile=await repeatDownload;assert.deepEqual(await readFile(await repeatFile.path()),bytes,"La reimportación debe conservar los bytes");
    await open("trainer/board.html");
    const values=await page.locator("#demo option").evaluateAll(opts=>opts.map(o=>o.value).filter(Boolean));
    for(const kind of values){await page.locator("#demo").selectOption(kind);await waitText(page,"#status","Ejemplo cargado");assert.equal(await page.locator("#demo").inputValue(),"",kind+" no cargado");}

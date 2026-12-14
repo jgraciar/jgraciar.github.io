@@ -104,7 +104,9 @@ jobs:
       - name: Confirmar exclusivamente los archivos públicos de Karnaught
         run: |
           set -euo pipefail
-          for file in index.html trainer/index.html trainer/board.html trainer/schematic.html trainer/digital-engine.mjs; do
+          count=0
+          while IFS= read -r -d '' path; do
+            file=${path#karnaught/}
             ok=0
             for i in $(seq 1 8); do
               if curl -fsSL --max-time 20 -H 'Cache-Control: no-cache' "https://jgraciar.github.io/karnaught/$file?v=${GITHUB_SHA}" -o "$RUNNER_TEMP/karnaught-public-file" && cmp -s "karnaught/$file" "$RUNNER_TEMP/karnaught-public-file"; then
@@ -114,4 +116,7 @@ jobs:
             done
             test "$ok" = 1 || { echo "No coincide el archivo público de Karnaught: $file" >&2; exit 1; }
             echo "OK: $file publicado e idéntico al archivo validado."
-          done
+            count=$((count+1))
+          done < <(find karnaught -type f -print0 | sort -z)
+          test "$count" -gt 50
+          echo "Integridad de publicación: $count archivos de Karnaught verificados byte a byte."

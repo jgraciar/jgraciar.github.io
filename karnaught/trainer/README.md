@@ -18,4 +18,4 @@ Modelo digital ideal 0, 1, X, Z. No calcula voltaje, corriente, propagación, fa
 
 ## Validación
 
-Desde la carpeta karnaught, ejecutar node test.js, node trainer/test.mjs y todos los trainer/*.test.mjs. El flujo independiente de GitHub ejecuta esas pruebas y browser.test.mjs en Chromium y Firefox (escritorio y móvil) y publica únicamente la carpeta karnaught.
+Desde la carpeta karnaught, ejecutar node test.js, node trainer/test.mjs y todos los trainer/*.test.mjs. El flujo independiente de GitHub ejecuta esas pruebas y browser.test.mjs en Chromium y Firefox (escritorio y móvil). En escritorio abre individualmente los 152 originales, comprueba los 109 modelos y 129 montajes propios y verifica la descarga/reimportación del archivo original. El despliegue sustituye únicamente la carpeta karnaught y contrasta todos sus archivos públicos byte a byte.
