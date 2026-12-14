@@ -14,6 +14,18 @@ El PE32 conserva los símbolos C++ de las funciones de inicialización y transic
 | 74804 | 0x418d1a | 0x418d28 | 24 | 192 |
 | Total | | | 77 | 326 |
 
+## Reproducción del oráculo
+
+Con Python 3 y GNU binutils (objdump), desde la carpeta trainer:
+
+```sh
+python3 extract-asic-oracle.py /ruta/SimuladorDigital_095.exe /tmp/asic-oracle.json
+cmp asic-oracle.json /tmp/asic-oracle.json
+node asic-transition.test.mjs
+```
+
+El extractor verifica la huella SHA-256 del ejecutable antes de analizarlo. No carga ni ejecuta código nativo, no llama a las API de Windows y limita las instrucciones, las direcciones de memoria y los rangos de desensamblado. El archivo regenerado tiene 9595 bytes y SHA-256 c632a663efe7a30bbb7a3f890c1119269c02c01b6f6dc4418ff92ea6a641b8ee. Se ha comprobado que su identificador de blob Git e18553c53944e645d8d0b4acfa7de8d5a02f982a coincide con el publicado.
+
 ## Diferencias recuperadas
 
 - 74801: se inicia en verde A/rojo B. Cambia de modo solo con flanco ascendente. En modo nocturno el binario alterna rojo B y ámbar A; la guía describe rojo A y ámbar B. En transición entre modos puede aparecer rojo en ambos sentidos.
