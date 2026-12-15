@@ -154,17 +154,31 @@ jobs:
               core.info('Artefacto anterior de esta ejecución eliminado: '+a.id);
             }
       - uses: actions/upload-pages-artifact@v3
+        id: upload_pages
         with:
           path: site-root
           retention-days: 7
       - name: Comprobar que hay un único artefacto de Pages
         uses: actions/github-script@v7
+        env:
+          EXPECTED_ARTIFACT_ID: ${{ steps.upload_pages.outputs.artifact_id }}
         with:
           script: |
             const {owner,repo}=context.repo;
-            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:context.runId,per_page:100});
-            const n=artifacts.filter(a=>a.name==='github-pages'&&!a.expired).length;
-            if(n!==1)throw Error('Se esperaba exactamente un artefacto github-pages, encontrados '+n);
+            const expected=process.env.EXPECTED_ARTIFACT_ID;
+            if(!/^\d+$/.test(expected||''))throw Error('La subida no devolvió un identificador de artefacto válido.');
+            let matches=[];
+            for(let attempt=1;attempt<=12;attempt++){
+              const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:context.runId,per_page:100});
+              matches=artifacts.filter(a=>a.name==='github-pages'&&!a.expired);
+              if(matches.length===1&&String(matches[0].id)===expected){
+                core.info('Artefacto único confirmado: '+expected);
+                return;
+              }
+              core.info('Intento '+attempt+'/12: artefactos visibles '+matches.map(a=>a.id).join(', '));
+              if(attempt<12)await new Promise(resolve=>setTimeout(resolve,5000));
+            }
+            throw Error('No se confirmó un único artefacto nuevo '+expected+'; visibles: '+matches.map(a=>a.id).join(', '));
       - name: Publicar Componentes
         id: deployment
         uses: actions/deploy-pages@v4
