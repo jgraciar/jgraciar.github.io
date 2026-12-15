@@ -227,9 +227,25 @@ try{
     assert(["editable","partial"].includes(state),item.caption+" · "+state);
     if(state==="partial")provisional++;
     assert((await page.locator("#chip-summary").textContent()).startsWith("Integrados:"));
+    // Comprobar la transferencia real, no solo el estado del botón de edición.
+    const expectedTitle=(await page.locator("#name").textContent()).slice(0,200);
+    await page.locator("#editboard").click();
+    await page.waitForURL("**/board.html");
+    await waitText(page,"#status","Copia editable del montaje cargada");
+    assert.equal(await page.locator("#title").inputValue(),expectedTitle,item.caption+" · título de la copia");
+    assert.equal(await page.locator("#status").evaluate(e=>e.classList.contains("error")),false,item.caption+" · error al editar");
+    assert.equal(await page.locator('#stage svg[aria-label="Protoboard de 64 columnas"]').count(),1,item.caption+" · protoboard no dibujada");
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem("karnaught.board.transfer")),null,item.caption+" · transferencia no consumida");
+    await page.goBack({waitUntil:"domcontentloaded"});
+    await page.waitForURL("**/trainer/");
+    await waitText(page,"#total","152 montajes");
+    await page.locator("#reset-filters").click();
+    // Restaurar el montaje seleccionado, también cuando el navegador no usa BFCache.
+    await page.locator(selector).click();
+    await page.waitForFunction(({selector})=>document.querySelector(selector)?.getAttribute("aria-current")==="true"&&!document.querySelector("#editboard").disabled&&!document.querySelector("#download").disabled,{selector},{timeout:15000});
    }
    assert.equal(provisional,0);
-   console.log(engine+": los 152 originales se abren en el visor y permiten edición; ninguno requiere modelo ASIC provisional.");
+   console.log(engine+": los 152 originales se abren en el visor, se transfieren y se dibujan en el editor de protoboard; ninguno requiere modelo ASIC provisional.");
    // Original descargado y reimportado desde el selector de archivos.
    const rawName=await page.locator("#download").getAttribute("data-name");
    const originalDownload=page.waitForEvent("download");await page.locator("#download").click();
