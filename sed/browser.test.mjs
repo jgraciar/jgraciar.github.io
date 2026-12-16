@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {chromium,firefox} from "playwright";
 import {readFile} from "node:fs/promises";
-const base=process.env.KARNAUGHT_URL??"http://127.0.0.1:8767/karnaught/";
+const base=process.env.KARNAUGHT_URL??"http://127.0.0.1:8767/sed/";
 const engine=process.env.KARNAUGHT_BROWSER??"chromium";
 assert(["chromium","firefox"].includes(engine));
 const browser=await ({chromium,firefox})[engine].launch({headless:true});
@@ -56,7 +56,7 @@ try{
   assert.match(markup,/<path/);
   assert(await page.evaluate(x=>!new DOMParser().parseFromString(x,"image/svg+xml").querySelector("parsererror"),markup));
   await page.locator("#back").click();
-  await page.waitForURL("**/karnaught/");
+  await page.waitForURL("**/sed/");
   await waitText(page,"#status","Tabla importada");
   await open("trainer/schematic.html");
   await page.locator("#example").selectOption("XOR");
@@ -259,8 +259,16 @@ try{
    for(const kind of values){await page.locator("#demo").selectOption(kind);await waitText(page,"#status","Ejemplo cargado");assert.equal(await page.locator("#demo").inputValue(),"",kind+" no cargado");}
    console.log(engine+": "+names.length+" modelos de banco y "+values.length+" montajes de protoboard comprobados.");
   }
+  // Los enlaces antiguos conservan parámetros y fragmentos.
+  for(const [oldPath,newPath] of [["",""],["index.html",""],["trainer/","trainer/"],["trainer/index.html","trainer/"],["trainer/board.html","trainer/board.html"],["trainer/schematic.html","trainer/schematic.html"]]){
+   const legacy=new URL("../karnaught/"+oldPath+"?migration=1#test",base);
+   await page.goto(legacy.href);
+   await page.waitForURL(new URL(newPath+"?migration=1#test",base).href);
+   assert.equal(new URL(page.url()).search,"?migration=1");
+   assert.equal(new URL(page.url()).hash,"#test");
+  }
   await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log(engine+" · Karnaught: navegación, IEC/ANSI, catálogo, importación 0.9.7, JSON, CSV, pulsadores, escenarios, bancos de prueba y contador/display verificados en escritorio y móvil.");
+ console.log(engine+" · SED: navegación, IEC/ANSI, catálogo, importación 0.9.7, JSON, CSV, pulsadores, escenarios, bancos de prueba y contador/display verificados en escritorio y móvil.");
 }finally{await browser.close()}

@@ -1,10 +1,10 @@
-# Karnaugh Map Minimizer — Web 0.1
+# Simulador Electrónico Digital (SED) — módulo Karnaugh
 
 Adaptación web de Karnaugh Map Minimizer 0.4 (Robert Kovacevic, 2005). Fuente original: https://sourceforge.net/projects/k-map/. Licencia GNU GPL v2 o posterior; véase LICENSE.txt. Interfaz y motor web reimplementados; se conserva la distribución de celdas del original y se usa una nomenclatura coherente A–H de mayor a menor peso binario.
 
 ## Uso
 
-Abre `index.html` con un navegador moderno (Chromium, Firefox, Edge). Es autónomo: incorpora CSS y JavaScript, no depende de red, servidor ni bibliotecas externas. Para GitHub Pages, publica `index.html` en la raíz de la rama elegida. Conserva los archivos fuente y la licencia en el repositorio.
+Abre `index.html` con un navegador moderno (Chromium, Firefox, Edge). Es autónomo: incorpora CSS y JavaScript, no depende de red, servidor ni bibliotecas externas. La aplicación se publica en https://jgraciar.github.io/sed/; las rutas históricas de Karnaught redirigen al SED. Conserva los archivos fuente y la licencia en el repositorio.
 
 - Pulsa una celda de salida para alternar 0, 1, ?. También se pueden introducir estos valores mediante el teclado.
 - Selección múltiple: botón Seleccionar, Ctrl/clic o Mayús/clic; Todas selecciona o deselecciona toda la función. Los botones 0, 1, ? y Aleatorio actúan sobre la selección. Clic derecho abre el menú contextual.
