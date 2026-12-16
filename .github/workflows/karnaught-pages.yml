@@ -20,7 +20,8 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: github-pages
+  # Las pruebas de PR no compiten por la cola de publicación del portal.
+  group: ${{ github.event_name == 'pull_request' && format('sed-pr-{0}', github.event.pull_request.number) || 'github-pages' }}
   cancel-in-progress: false
 jobs:
   validate:
