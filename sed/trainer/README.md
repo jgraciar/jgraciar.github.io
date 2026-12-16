@@ -1,4 +1,4 @@
-# Entrenador digital Karnaught
+# Entrenador digital SED
 
 Biblioteca de 152 montajes Tourdigital (149 de GRISEL 0.9.5, 2 de Oscar Botero 0.9.7 y 1 multiplexor aportado). Los archivos originales se conservan; el motor JavaScript es una reimplementación, no el código fuente C++ del simulador.
 
@@ -18,4 +18,4 @@ Modelo digital ideal 0, 1, X, Z. No calcula voltaje, corriente, propagación, fa
 
 ## Validación
 
-Desde la carpeta karnaught, ejecutar node test.js, node trainer/test.mjs y todos los trainer/*.test.mjs. El flujo independiente de GitHub ejecuta esas pruebas y browser.test.mjs en Chromium y Firefox (escritorio y móvil). En escritorio abre individualmente los 152 originales, comprueba los 109 modelos y 129 montajes propios y verifica la descarga/reimportación del archivo original. El despliegue sustituye únicamente la carpeta karnaught y contrasta todos sus archivos públicos byte a byte.
+Desde la carpeta sed, ejecutar node test.js, node trainer/test.mjs y todos los trainer/*.test.mjs. El flujo independiente de GitHub ejecuta esas pruebas y browser.test.mjs en Chromium y Firefox (escritorio y móvil). En escritorio abre individualmente los 152 originales, comprueba los 109 modelos y 129 montajes propios y verifica la descarga/reimportación del archivo original. El despliegue sustituye únicamente la carpeta sed y contrasta todos sus archivos públicos byte a byte.
