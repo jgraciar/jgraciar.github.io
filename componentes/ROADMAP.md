@@ -1,7 +1,7 @@
 # Componentes — plan acumulativo de desarrollo
 
 Estado inicial de este registro: versión 0.8 (13/12/2026).
-Última actualización: versión 0.52.
+Última actualización: versión 0.53.
 
 **Regla de mantenimiento:** conservar todas las tareas acordadas. Cambiar su estado cuando haya evidencia de implementación y validación. No eliminar tareas pendientes al publicar una versión. Una implementación parcial no equivale a cobertura completa ni a una validación de la interfaz.
 
@@ -74,6 +74,10 @@ Estado inicial de este registro: versión 0.8 (13/12/2026).
 7. Validación final y mantenimiento — pendiente.
 
 ## Historial de desarrollo
+
+### v0.53 — inductancias de potencia TDK B82477P2
+- Añadidas 19 referencias (1–1000 µH, ±20 %) con campo comercial en nH, interpretación de inscripción en µH según convención TDK y fecha opcional YWWD sin deducir década. DCR máxima, corriente térmica Ith (40 K), Isat (descenso aproximado de L del 10 %), dimensiones máximas 12,5 × 12,5 × 6,5 mm y condiciones de medida. Fuente: ficha TDK de junio de 2026, pp. 2–5, tabla y plano contrastados visualmente: https://product.tdk.com/system/files/dam/doc/product/inductor/inductor/smd/data_sheet/30/ds/b82477p2.pdf y convención general https://product.tdk.com/en/contact/faq/inductors-0032.html. No se garantiza el marcado real exacto sin cotejo físico; no se atribuyen DCR típica ni SRF no tabuladas.
+- Pruebas nuevas de catálogo, codificación inversa, sintaxis, ambigüedad y navegador. Candidato pendiente de CI; sin afirmar pruebas superadas todavía. v0.52: 15348 comprobaciones y 114 pruebas locales de navegador, publicación y pruebas públicas confirmadas en https://github.com/jgraciar/jgraciar.github.io/actions/runs/49567576114. Fase 3 abierta; no se cambian fotos, exámenes ni otros proyectos.
 
 ### v0.52 — datos eléctricos Sumida CDRH74
 - Completadas 25 referencias CDRH74NP-…MC-B, 10–1000 µH, ±20 %, DCR típica y máxima a 20 °C, corriente nominal conjunta, dimensiones máximas 7,5 × 7,5 × 4,5 mm, ferrita blindada y temperatura −40 a +100 °C incluido autocalentamiento. Fuente: ficha oficial https://products.sumida.com/products/pdf/CDRH74%20%28en%29.pdf, revisión 20/09/2021, pp. 1–3, cotejadas visualmente. Diferenciación entre marcado de cuerpo y referencia completa; se rechazan combinaciones parciales o no documentadas. La tabla de resultados muestra únicamente magnitudes disponibles (sin inventar SRF, Isat o Irms). Se mantiene la codificación inversa y advertencia de ambigüedad.

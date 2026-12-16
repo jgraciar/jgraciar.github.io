@@ -177,6 +177,18 @@ async function check(url, viewport) {
       out=await page.locator('#lr').innerText();assert.match(out,/95,68 \/ 105 mΩ/);assert.match(out,/2,7 \/ 3,6 A/);
       await page.locator('#lm').selectOption('b');
     });
+    await record('TDK B82477P2: código, referencia y corrientes con condiciones propias',async()=>{
+      await page.locator('#indSection').evaluate(el=>el.open=true);
+      await page.locator('#lm').selectOption('tdkp2');
+      await page.locator('#lmark').fill('B82477P2472M000');
+      let out=await page.locator('#lr').innerText();assert.match(out,/4,7 µH/);assert.match(out,/16 mΩ/);assert.match(out,/5,4 A/);assert.match(out,/5,7 A/);assert.match(out,/10 %/);assert.match(out,/6,5 mm/);
+      await page.locator('#lmark').fill('102');
+      out=await page.locator('#lr').innerText();assert.match(out,/1 mH/);assert.match(await page.locator('#lconflict').innerText(),/Marcado ambiguo/);
+      await page.locator('#lmark').fill('B82477P2472K000');assert.match(await page.locator('#lr').innerText(),/no incluida/);
+      await page.locator('#lm').selectOption('v');await page.locator('#lvalue').fill('4,7 µH');
+      out=await page.locator('#lr').innerText();assert.match(out,/TDK B82477P2 \(inscripción\): 4R7/);assert.match(out,/B82477P2472M000/);
+      await page.locator('#lm').selectOption('b');
+    });
     await record('Sumida CDRH74: catálogo, corriente nominal y unidades',async()=>{
       await page.locator('#indSection').evaluate(el=>el.open=true);
       await page.locator('#lm').selectOption('sumida');
