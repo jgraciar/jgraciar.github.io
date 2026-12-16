@@ -15,10 +15,10 @@ Base confirmada el 15/12/2026: ejecución 49566878250 concluida con éxito; comm
 
 La fase F0 se cierra sin trasladar archivos. Por instrucción del usuario, la migración es una fase posterior separada. No se declaran validadas las rutas /sed/ ni las redirecciones hasta superar su propia regresión.
 
-## F0-M — migración atómica y regresión posterior (en validación)
-- [ ] Migrar árbol completo a sed/ en un commit coherente (preferir Git tree atómico; no copiar archivos individualmente a main en múltiples despliegues). Conservar este ROADMAP.md. Ajustar rutas relativas, enlaces, script de compilación, pruebas, nombres de claves de sesión con compatibilidad, títulos y nombre visible, metadatos y workflow de publicación independiente. No cambiar las licencias.
-- [ ] Redirecciones antiguas hacia las nuevas rutas correspondientes; conservar parámetros y fragmentos cuando proceda. No tocar otros proyectos.
-- [ ] Validar /sed/ y sus subpáginas, redirecciones y recursos publicados, pruebas del motor y navegador en Chromium y Firefox, escritorio/móvil. Confirmar que no se pierden funciones ni ejemplos. Registrar commit y ejecución.
+## F0-M — migración atómica y regresión posterior (cerrada el 16/12/2026)
+- [x] Migrar árbol completo a sed/ en un commit coherente (preferir Git tree atómico; no copiar archivos individualmente a main en múltiples despliegues). Conservar este ROADMAP.md. Ajustar rutas relativas, enlaces, script de compilación, pruebas, nombres de claves de sesión con compatibilidad, títulos y nombre visible, metadatos y workflow de publicación independiente. No cambiar las licencias.
+- [x] Redirecciones antiguas hacia las nuevas rutas correspondientes; conservar parámetros y fragmentos cuando proceda. No tocar otros proyectos.
+- [x] Validar /sed/ y sus subpáginas, redirecciones y recursos publicados, pruebas del motor y navegador en Chromium y Firefox, escritorio/móvil. Confirmar que no se pierden funciones ni ejemplos. Registrar commit y ejecución.
 
 ## F1 — compatibilidad bidireccional con originales
 - [ ] Inventariar y documentar formatos nativos 0.9.5 y 0.9.7 a partir de muestras originales, incluidas codificación Windows-1252, terminaciones de línea, unidades, geometría, cableado, identificadores, módulos, escenarios y campos desconocidos. No inventar variantes sin muestras.
@@ -55,6 +55,7 @@ La fase F0 se cierra sin trasladar archivos. Por instrucción del usuario, la mi
 En cada ejecución leer este documento completo, los commits recientes y el estado de CI. Si hay pruebas en curso, revisar y no lanzar despliegues duplicados; avanzar con trabajo independiente cuando sea seguro. Priorizar fallos y fase más temprana pendiente; F0 debe estar cerrada antes de iniciar F0-M; realizar cambios reales pequeños y coherentes, añadir pruebas, revisar diffs, validar, publicar solo con CI verde. Si main puede quedar roto, usar rama de trabajo y PR, no fusionar hasta verde. Evitar tocar otros proyectos y cambios destructivos. Actualizar casillas SOLO con pruebas y enlaces a commits/runs, registrar siguiente tarea y bloqueos; nunca confundir pruebas de parser propio con compatibilidad externa. No repetir informes sin avance. Si una limitación impide una tarea, continuar con otra y solicitar únicamente material indispensable. Cuando todo esté aceptado, dejar de generar cambios y comunicar cierre verificable. 
 
 ## Registro
+- 16/12/2026: F0-M cerrada. PR #9 integrada en 2e1d1dbbcaa4ee25c7b18876cda5b9011d1bd554; regresión PR 49732308655 y publicación main [49741312889](https://github.com/jgraciar/jgraciar.github.io/actions/runs/49741312889) satisfactorias. 92 archivos públicos comprobados byte a byte; otros proyectos preservados según registro 153232937271. Siguiente: F1, inventario de formatos nativos y serialización editada.
 - Candidato F0-M: traslado atómico de la aplicación a sed/, cuatro páginas de redirección, regresión de navegador con seis rutas antiguas y publicación aislada adaptada. Se conservan identificadores de proyectos JSON y claves de sesión históricas para compatibilidad. Cierre pendiente de CI y publicación.
 - 16/12/2026: cierre documental de F0 anterior a migración, respaldado por la ejecución 49566878250 y comprobación de identidad del árbol y workflow. F0-M separada y pendiente; no se ha trasladado el código ni ejecutado otra publicación.
 - 15/12/2026: plan inicial; aún no se ha migrado la aplicación a sed/. Última ejecución previa 49566878250 satisfactoria.
