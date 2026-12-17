@@ -59,3 +59,5 @@ En cada ejecución leer este documento completo, los commits recientes y el esta
 - Candidato F0-M: traslado atómico de la aplicación a sed/, cuatro páginas de redirección, regresión de navegador con seis rutas antiguas y publicación aislada adaptada. Se conservan identificadores de proyectos JSON y claves de sesión históricas para compatibilidad. Cierre pendiente de CI y publicación.
 - 16/12/2026: cierre documental de F0 anterior a migración, respaldado por la ejecución 49566878250 y comprobación de identidad del árbol y workflow. F0-M separada y pendiente; no se ha trasladado el código ni ejecutado otra publicación.
 - 15/12/2026: plan inicial; aún no se ha migrado la aplicación a sed/. Última ejecución previa 49566878250 satisfactoria.
+
+- 17/12/2026: candidato F1 en rama sed-f1-native-records: parser conserva registros numéricos completos (commit b61f9809d042e618c0383989e03b4e5aaa969512); prueba de comparación con los registros de los 152 originales añadida. CI pendiente. No es todavía un serializador ni valida apertura externa. Siguiente: conservar procedencia durante edición y serializar cambios representables sin perder campos desconocidos.
