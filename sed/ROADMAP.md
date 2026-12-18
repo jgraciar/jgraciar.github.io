@@ -61,3 +61,5 @@ En cada ejecución leer este documento completo, los commits recientes y el esta
 - 15/12/2026: plan inicial; aún no se ha migrado la aplicación a sed/. Última ejecución previa 49566878250 satisfactoria.
 
 - 17/12/2026: candidato F1 en rama sed-f1-native-records: parser conserva registros numéricos completos (commit b61f9809d042e618c0383989e03b4e5aaa969512); prueba de comparación con los registros de los 152 originales añadida. CI pendiente. No es todavía un serializador ni valida apertura externa. Siguiente: conservar procedencia durante edición y serializar cambios representables sin perder campos desconocidos.
+
+- 18/12/2026: publicación de PR #10 confirmada por ejecución SED 50146850810 (success). Candidato F1: serializador de registros observados 0.9.5/0.9.7, commit 9992178cc40c3fd9ff9ab90bec465aca68322072, pruebas sintéticas de edición y conservación de campos opacos. Pendiente CI, corpus completo, integración con editor y validación externa. No equivale a exportación de protoboards arbitrarios.
